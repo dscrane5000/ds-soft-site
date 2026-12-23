@@ -1,5 +1,5 @@
 /* ==========================================================================
-   대신소프트 (DS Soft) — ds-soft.co.kr
+   대신소프트 (DS SOFT) — ds-soft.co.kr
    자체 완결 스타일시트: 외부 폰트·CDN·추적 없음. 밝은 모드 기준.
    색: 크림 배경(#FAF5EA) + 진한 파랑(#1B4C8C) + 포인트 골드(#F5C518)
    ========================================================================== */
@@ -465,6 +465,7 @@ section[id] { scroll-margin-top: 72px; }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05), 0 12px 20px -14px rgba(19, 35, 61, .55);
 }
 .app-icon svg { display: block; width: 100%; height: 100%; }
+.app-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .chip {
   display: inline-flex;
