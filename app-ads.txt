@@ -1,4 +1,4 @@
-# app-ads.txt 자리 (초안) — 대신서포트 / ds-soft.co.kr
+# app-ads.txt 자리 (초안) — 대신소프트 / ds-soft.co.kr
 #
 # 아직 비워 둡니다. AdMob 계정이 만들어지고 앱 ID가 나오면 그때 아래 형식의 줄을 넣습니다.
 #   google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

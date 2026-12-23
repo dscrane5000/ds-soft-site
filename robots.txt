@@ -1,4 +1,4 @@
-# 대신서포트 (ds-soft.co.kr) — robots.txt 초안
+# 대신소프트 (ds-soft.co.kr) — robots.txt 초안
 User-agent: *
 Allow: /
 
