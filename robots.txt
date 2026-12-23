@@ -1,0 +1,5 @@
+# 대신서포트 (ds-soft.co.kr) — robots.txt 초안
+User-agent: *
+Allow: /
+
+Sitemap: https://ds-soft.co.kr/sitemap.xml
