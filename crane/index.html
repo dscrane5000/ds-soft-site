@@ -4859,8 +4859,8 @@
     document.documentElement.classList.toggle('zoom', on);
     applyZoomLayout();
     if(on){
-      /* 가능한 경우에만 전체화면을 시도한다 — 거부되어도 CSS 회전·고정 배치로 그대로 동작한다. */
-      try{ var fe=document.documentElement; if(fe&&fe.requestFullscreen){ var pr=fe.requestFullscreen(); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){}
+      /* v83: requestFullscreen 을 부르지 않는다 — 안드로이드가 '전체 화면을 종료하려면 상단에서 드래그한 뒤 뒤로 터치하세요' 안내를 띄워서.
+         화면 채우기는 아래 CSS 회전·고정 배치(applyZoomLayout)만으로 그대로 동작한다. */
     } else {
       try{ if(document.fullscreenElement && document.exitFullscreen){ var ex=document.exitFullscreen(); if(ex&&ex.catch) ex.catch(function(){}); } }catch(e){}
     }
