@@ -3756,8 +3756,11 @@
   function ltmDrawTop(id){ var q=LTM_NG[id]; return q? (q.top+0.31) : 0; }
   function slewSrc(){ var id=(meta&&meta.id)||''; return SLEW_SRC_MAP[id]||'est'; }
   function slewAxisX(){ return OFF + slewDx(); }        /* 회전축 model x */
-  /* v98: 일본 3사 + DEMAG 40~70 t급(AC 40-2·AC 40 City·AC 45 City·AC 55-3·AC 60-3)은 앞작업(일본식) — 차체 운전실·앞범퍼가 건물 쪽, 엔진·카운터웨이트가 반대쪽. */
-  var DEMAG_JP_FLIP_IDS={'demag-ac-40-2':1,'demag-ac-45-city':1,'demag-ac-55-3':1,'demag-ac-60-3':1};
+  /* v99 (2026-12-25 정호 님 원칙): 하부 주행 운전석과 상부 크레인 운전석이 하나로 된 일체형(City 계열: AC 40 City·AC 45 City)만
+     앞을 보고 작업(flip=true — 운전석·앞범퍼가 건물 쪽). 주행 운전석과 크레인 운전석이 따로 있는 분리형(AC 40-2·AC 55-3·AC 60-3)은
+     주행 운전석이 뒤로 가고 뒤 범퍼가 건물 쪽 = 뒷작업(flip=false — 목록에 넣지 않는다).
+     ※ v98b(07:45)에서 AC 40 City를 목록에서 뺐다가 07:49 통화의 일체형 원칙에 따라 되돌렸다. */
+  var DEMAG_JP_FLIP_IDS={'demag-ac-40-city':1,'demag-ac-45-city':1};
   function makerFlips(){ var mk=String((meta&&meta.manufacturer)||(model&&model.manufacturer)||''); if(mk==='Tadano'||mk==='KATO'||mk==='KOBELCO') return true; var id=String((meta&&meta.id)||(model&&model.id)||''); return !!DEMAG_JP_FLIP_IDS[id]; }
   function bodyShiftNow(){ var sx=slewAxisX(); return makerFlips()? sx : -sx; }   /* 차체 fx=0(선회 중심)이 회전축 위에 오도록 하는 평행이동 */
   /* ---------- v75: RT 붐 그리기 피벗 오프셋 · 카운터웨이트·옆 판넬 규격 (그림 전용, 숫자 불변) ----------
@@ -4379,11 +4382,13 @@
     });
     $('outNote').innerHTML=MT('outNote');
     $('stdBadge').textContent=MT('stdLine');
-    $('jibNote').innerHTML = (!jibBaseOk())
-      ? MT('jibNoteBase')
-      : (state.jib>0
-        ? sub(MT('jibNoteOn'),{label:'<b style="color:var(--yellow)">'+tableLabel+'</b>'})
-        : ((jibTables.length && !jibCwHas()) ? MT('jibNoteCw') : MT('jibNoteOff')));
+    $('jibNote').innerHTML = (!jibTables.length && model && model.notes && model.notes.jibNoteNone)
+      ? MT('jibNoteNone')
+      : ((!jibBaseOk())
+        ? MT('jibNoteBase')
+        : (state.jib>0
+          ? sub(MT('jibNoteOn'),{label:'<b style="color:var(--yellow)">'+tableLabel+'</b>'})
+          : ((jibTables.length && !jibCwHas()) ? MT('jibNoteCw') : MT('jibNoteOff'))));
     /* v21: 지브 표의 붐 열이 주 붐 단계보다 적은 기종(GR-250N-2 등)은 그 사실을 한 줄 덧붙인다.
        자료(.js)는 그대로 두고 화면 문구만 보탠다 — 붐을 줄여도 되는 이유와 계산 방식을 밝힌다. */
     (function(){
@@ -6661,13 +6666,25 @@
       function sr(x0,x1,y0,y1,fill,stroke,w,rx,attrs){ var o=attrs||{}; o.x=Math.min(SX(x0),SX(x1)).toFixed(1); o.y=Math.min(Y(y0),Y(y1)).toFixed(1); o.width=Math.max(0.8,Math.abs(x1-x0)*s).toFixed(1); o.height=Math.max(0.8,Math.abs(y1-y0)*s).toFixed(1); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(w==null?1:w); if(rx) o.rx=rx; return el('rect',o,root); }
       function sl(x0,y0,x1,y1,stroke,w,op,dash,attrs){ var o=attrs||{}; o.x1=SX(x0).toFixed(1); o.y1=Y(y0).toFixed(1); o.x2=SX(x1).toFixed(1); o.y2=Y(y1).toFixed(1); o.stroke=stroke; o['stroke-width']=w; o['stroke-linecap']='round'; o.opacity=(op==null?1:op); o['stroke-dasharray']=dash||'none'; return el('line',o,root); }
       function sc(x,y,rM,fill,stroke,sw,attrs){ var o=attrs||{}; o.cx=SX(x).toFixed(1); o.cy=Y(y).toFixed(1); o.r=(rM*s).toFixed(1); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?1:sw); return el('circle',o,root); }
-      /* 9) 카운터웨이트 · 기계실 · 운전실 치수 (model x, 선회 축 기준) */
+      /* 9) 카운터웨이트 · 기계실 · 운전실 치수 (model x, 선회 축 기준)
+         v99: 기종 데이터 geometry.counterweight.stackByT = 선택한 카운터웨이트(t)별 판 두께 배열이 있으면
+         그 합으로 카운터웨이트 높이를 정하고 판 경계선을 그린다(DEMAG 40~70 t). noDraw=true 면 상자를 그리지 않는다. */
       var cwF=Number(V.cwFront), cwB=Number(V.cwBack), cwT=Number(V.cwTop), cwBase=Number(V.cwBase), cwSl=Number(V.cwSlabs)||3;
       if(model && model.id==='liebherr-ltm-1055-3-1'){ var cc=CWS[String(state.cw)]||CWS['12']; cwB=cc.back; cwT=cc.top; cwSl=cc.slabs; cwF=cc.back+1.9; }
-      if(!(cwT>cwBase+0.2)) cwT=cwBase+0.55;
+      var cwG=(G&&G.counterweight)||{}, cwNoDraw=!!cwG.noDraw, cwStack=null, cwZero=false;
+      if(cwG.stackByT){ var cwSk=String(Number(state.cw)); if(cwG.stackByT[cwSk]!=null){ cwStack=cwG.stackByT[cwSk]; if(!cwStack.length) cwZero=true; } }
       if(!(cwF>cwB+0.5)) cwF=cwB+1.6;
-      if(cwT<supBase+0.3) cwT=supBase+0.45;
-      var cwTd=Math.max(cwT, PIVH+0.12*atK);               /* v76: 카운터웨이트 윗면이 붐 뿌리(PIVH)를 덮는다 — 핀·뿌리가 몸통 안에 묻힌다(RT v75 와 같은 결) */
+      var cwTd;
+      if(cwZero){ cwT=cwBase; cwSl=0; cwTd=cwBase; }
+      else if(cwStack && cwStack.length){
+        cwSl=cwStack.length; var cwSum=0; for(var csi=0; csi<cwStack.length; csi++) cwSum+=cwStack[csi];
+        cwT=Math.round((cwBase+cwSum)*1000)/1000;
+        cwTd=cwT;
+      } else {
+        if(!(cwT>cwBase+0.2)) cwT=cwBase+0.55;
+        if(cwT<supBase+0.3) cwT=supBase+0.45;
+        cwTd=Math.max(cwT, PIVH+0.12*atK);               /* v76: 카운터웨이트 윗면이 붐 뿌리(PIVH)를 덮는다 — 핀·뿌리가 몸통 안에 묻힌다(RT v75 와 같은 결) */
+      }
       var bTop=Math.max(Number(V.supTop)||3.11, cwTd+0.15*atK);   /* 기계실(뒤 몸통) 윗면 */
       var cR2=AT_CAB_REAR*atK, cF2=AT_CAB_FRONT*atK;       /* 상부 운전석 — +x 끝(cF2)이 앞유리(건물 쪽) */
       var cT=Math.max(Number(V.cab2Top)||3.56, bTop+0.10*atK);
@@ -6699,12 +6716,19 @@
         }
         root=pKeep;
       });
-      /* 9-c) 카운터웨이트(판 분할선) — 뒤(−x)가 꼬리, 앞(+x)이 기계실 */
+      /* 9-c) 카운터웨이트(판 분할선) — 뒤(−x)가 꼬리, 앞(+x)이 기계실. noDraw·0 t은 그리지 않는다. */
       UP_DEF.push(function(){
+        if(cwNoDraw || cwZero) return;
         var pw=root; var cwg=gnew({'data-cw':'1'}); root=cwg;
-        sp([[cwF,cwBase],[cwF,cwTd-0.10],[cwF-0.10,cwTd],[cwB+0.28,cwTd],[cwB+0.08,cwTd-0.22],[cwB,cwTd-0.46],[cwB,cwBase+0.14],[cwB+0.12,cwBase]],'url(#gDeck)',YEL_LINE,SW0);
+        var cwf=Math.min(1, (cwTd-cwBase)/0.9);   /* v99: 낮은 카운터웨이트는 모서리 비스듬선도 비례로 줄여 밑면 아래로 새지 않게 */
+        sp([[cwF,cwBase],[cwF,cwTd-0.10*cwf],[cwF-0.10*cwf,cwTd],[cwB+0.28*cwf,cwTd],[cwB+0.08*cwf,cwTd-0.22*cwf],[cwB,cwTd-0.46*cwf],[cwB,cwBase+0.14*cwf],[cwB+0.12*cwf,cwBase]],'url(#gDeck)',YEL_LINE,SW0);
         var dcw=gnew({'data-detail':'zoom'}); root=dcw;
-        for(var ci=1; ci<cwSl; ci++){ var cy2=cwBase+(cwTd-cwBase)*ci/cwSl; if(cy2<cwTd-0.16) sl(cwB+0.22, cy2, cwF-0.06, cy2, YEL_LINE, SW2, .85); }
+        if(cwStack && cwStack.length){
+          var cyS=cwBase;
+          for(var csj=0; csj<cwStack.length-1; csj++){ cyS+=cwStack[csj]; sl(cwB+0.16, cyS, cwF-0.04, cyS, YEL_LINE, SW2, .9); }
+        } else {
+          for(var ci=1; ci<cwSl; ci++){ var cy2=cwBase+(cwTd-cwBase)*ci/cwSl; if(cy2<cwTd-0.16) sl(cwB+0.22, cy2, cwF-0.06, cy2, YEL_LINE, SW2, .85); }
+        }
         /* v76: 카운터웨이트 뒤쪽 옆면 브랜드 띠 (실차 사진의 노란·검정 표식 자리) */
         var bcA=(BRAND==='liebherr'?'#2b333d':(BRAND==='grove'?'#3a2f18':(BRAND==='kato'?'#2f3a44':'#33302a')));
         var bbg=gnew({'data-brand-band':'1'}); var pbb=root; root=bbg;
