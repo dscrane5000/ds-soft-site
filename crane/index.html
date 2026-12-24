@@ -6516,7 +6516,7 @@
       else { drawATCab(B,ft,pb); if(!singleCab) drawATEngine(B,ft); }   /* v102: 일체형 City 는 앞 캡 하나(주행·작업 겸용) */
       /* v100: 차체 옆면 작은 기종명 (AC 160-5 데이터 bodyText) */
       if(V.bodyText){
-        var _btx=el('text',{x:SXf((ax[0]+ax[1])/2-0.22).toFixed(1), y:Y(pb+0.99).toFixed(1),'text-anchor':'middle','font-family':'Barlow Condensed, Arial Narrow, sans-serif','font-weight':'800','font-size':(0.17*s).toFixed(1),'letter-spacing':(0.008*s).toFixed(1),fill:'#c8d2dc',opacity:.85,'data-wordmark':'1','pointer-events':'none','data-detail':'zoom'},root);
+        var _btx=el('text',{x:SXf((ax[0]+ax[1])/2-0.82).toFixed(1), y:Y(pb+1.14).toFixed(1),'text-anchor':'middle','font-family':'Barlow Condensed, Arial Narrow, sans-serif','font-weight':'800','font-size':(0.17*s).toFixed(1),'letter-spacing':(0.008*s).toFixed(1),fill:'#c8d2dc',opacity:.85,'data-wordmark':'1','pointer-events':'none','data-detail':'zoom'},root);
         _btx.textContent=String(V.bodyText);
       }
       /* 5) 아웃트리거(앞·뒤) */
