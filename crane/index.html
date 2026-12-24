@@ -5983,20 +5983,27 @@
       root=_tcp;
     }
     function drawATEngine(B,ft){
-      var cR=B-1.92, hoodR=B-2.86, top=2.78;
-      if(ft>top-0.5) top=ft+0.92;
-      fr(hoodR+0.16, cR-0.02, ft, Math.min(2.36, top-0.35), 'url(#gDeck)', YEL_LINE, SW0);
-      MP([[hoodR,ft+0.24],[hoodR,top-0.08],[hoodR+0.10,top],[cR-0.02,top],[cR-0.02,ft+0.24]],'url(#gDeck)',YEL_LINE,SW0);
+      /* v103 (2026-12-25 정호 님): 캡 뒤 엔진룸을 도면 비례대로 크게 — 캡 지붕 높이에서 뒤로 일자로(수평 지붕) 뻗고,
+         뒤 끝에서 경사·단으로 데크에 내려앉는다. (LTM 1100-5.2 공식 도면 실측: 캡 뒤 6.00→3.84 지붕 2.80, 3.84→3.69 경사 2.23,
+         3.69→3.29 단). 길이 2.16 m 기준, 둘째 축 앞까지만(차체가 짧은 기종은 짧게). */
+      var axArr=AX||[]; var a2=(axArr.length>1)?Number(axArr[1]):(axArr.length?Number(axArr[0]):0);
+      var rV=Number(V.wheelR)||0.68;
+      var xF=B-1.92, roof=Math.max(2.86, ft+0.80);
+      var L=Math.min(2.16, Math.max(0.94, xF-(a2+rV+0.20)));
+      var xE=xF-L, xSl=xE-0.15, xLd=xSl-0.40;
+      var hip=Math.max(ft+0.45, Math.min(2.23, roof-0.55));
+      MP([[xLd,ft-0.02],[xLd,hip],[xSl,hip+0.04],[xE,roof],[xF,roof],[xF,ft-0.02]],'url(#gDeck)',YEL_LINE,SW0);
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        for(var i=0;i<4;i++){ var ly=Math.min(2.36,top-0.35)+0.14+i*0.10; if(ly<top-0.12) fl(hoodR+0.06, ly, cR-0.14, ly, YEL_LINE, SW2, .8); }
+        if(xF-xE>0.60) fl(xE+0.05,roof-0.55,xF-0.04,roof-0.55,'#b99900',SW2,.6);
+        for(var i=0;i<4;i++){ var ly=ft+0.34+i*0.11; if(ly<roof-0.62) fl(xLd+0.10, ly, xF-0.10, ly, YEL_LINE, SW2, .8); }
         root=sv;
       }
       var bTop=ft+0.14, bBot=ft+0.44;
       var bc = BRAND==='liebherr' ? '#2b333d' : (BRAND==='grove' ? '#3a2f18' : (BRAND==='kato' ? '#2f3a44' : (BRAND==='xcmg' ? '#33302a' : '#2e3a34')));
       var sv2=root; var bg3=gnew({'data-brand-band':'1'}); root=bg3;
-      fr(hoodR+0.20, cR-0.16, bBot, bTop, bc, C_LINE, SW1, 0);
+      fr(xLd+0.06, xF-0.10, bBot, bTop, bc, C_LINE, SW1, 0);
       if(MAKER){ var ntEl=el('title',{},root); ntEl.textContent=String(MAKER).toUpperCase(); }
-      fl(hoodR+0.26, (bTop+bBot)/2, cR-0.24, (bTop+bBot)/2, '#e9eef3', 0.45, .55);
+      fl(xLd+0.12, (bTop+bBot)/2, xF-0.16, (bTop+bBot)/2, '#e9eef3', 0.45, .55);
       root=sv2;
     }
     /* ---------- v79: Liebherr LTM 캐리어 (공식 도면 LTM 1055-3.1 p.12 · 실차 사진) ----------
@@ -6363,6 +6370,10 @@
     function drawAT(){
       SX_SHIFT=bodyShiftNow();   /* v71: AT 는 보통 0 (body fx=0 이 이미 회전축 model x=0) — KA-2200 만 회전축만큼 이동 */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
+      /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않고 앞 캡 하나만. */
+      var singleCab=!!(V.singleCab)||!!(G&&G.singleCab);
+      /* v103: DEMAG AT 는 꼬리에 윈치 드럼을 따로 그리지 않는다(도면: 카운터웨이트 상자가 테일 끝까지). 다른 제조사는 도면에 드럼이 없으면 noWinchDrum:true. */
+      var noWinchDrum=!!(V.noWinchDrum)||!!(G&&G.noWinchDrum)||MAKER==='DEMAG';   /* BRAND 는 AT DEMAG 을 xcmg 로 묶으므로 제조사명으로 판별 */
       var ft=Number(V.frameTop)||1.94, pb=Number(V.panelBot)||0.62, ra=r+0.06;
       var IS_LTM_AT=(String((model&&model.id)||'').indexOf('liebherr-ltm-')===0);
       var IS_1400=(String((model&&model.id)||'')==='liebherr-ltm-1400-6-1');   /* v86: LTM 1400-6.1 전용 도해 분기 */
@@ -6502,7 +6513,7 @@
       }
       /* 4) 앞 트럭 캡 · 캡 뒤 엔진 하우스 (v100: AC 160-5 는 운전석과 같은 높이의 긴 후드 전용 도해) */
       if(model && model.id==='demag-ac-160-5'){ drawATCab160(B,ft,pb); drawATEngine160(B,ft); }
-      else { drawATCab(B,ft,pb); drawATEngine(B,ft); }
+      else { drawATCab(B,ft,pb); if(!singleCab) drawATEngine(B,ft); }   /* v102: 일체형 City 는 앞 캡 하나(주행·작업 겸용) */
       /* v100: 차체 옆면 작은 기종명 (AC 160-5 데이터 bodyText) */
       if(V.bodyText){
         var _btx=el('text',{x:SXf((ax[0]+ax[1])/2-0.22).toFixed(1), y:Y(pb+0.99).toFixed(1),'text-anchor':'middle','font-family':'Barlow Condensed, Arial Narrow, sans-serif','font-weight':'800','font-size':(0.17*s).toFixed(1),'letter-spacing':(0.008*s).toFixed(1),fill:'#c8d2dc',opacity:.85,'data-wordmark':'1','pointer-events':'none','data-detail':'zoom'},root);
@@ -6960,8 +6971,6 @@
       }
       var bTop=Math.max(Number(V.supTop)||3.11, cwTd+0.15*atK);   /* 기계실(뒤 몸통) 윗면 */
       var cR2=AT_CAB_REAR*atK, cF2=AT_CAB_FRONT*atK;       /* 상부 운전석 — +x 끝(cF2)이 앞유리(건물 쪽) */
-      /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않는다. */
-      var singleCab=!!(V.singleCab)||!!(G&&G.singleCab);
       var cT=Math.max(Number(V.cab2Top)||3.56, bTop+0.10*atK);
       if(!(cT>supBase+0.7)) cT=supBase+1.15;
       var wcX=cwB-atOverM+atWrM, wcY=cwTd+0.10*atK;        /* 윈치 드럼 중심 — 뒤끝 = cwB − atOverM */
@@ -7012,8 +7021,8 @@
         root=pbb;
         root=cwg; root=pw;
       });
-      /* 9-d) v76: 윈치 드럼 — 카운터웨이트 뒤로 툭 튀어나온 유닛(도면 505 mm, 실차 사진의 뒤쪽 원형 드럼) */
-      UP_DEF.push(function(){
+      /* 9-d) v76: 윈치 드럼 — 카운터웨이트 뒤로 툭 튀어나온 유닛(도면 505 mm, 실차 사진의 뒤쪽 원형 드럼). v103: noWinchDrum 이면 그리지 않는다. */
+      if(!noWinchDrum) UP_DEF.push(function(){
         var pw=root; var wg=gnew({'data-winch':'1'}); root=wg;
         var bx0=cwB+0.26, bx1=cwB-atOverM;
         var wty=wcY+atWrM+0.08*atK, wby=cwTd-0.06*atK;
