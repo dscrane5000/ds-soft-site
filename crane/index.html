@@ -514,6 +514,21 @@
   html.zoom #ovPickCell{display:flex !important}
   .zsel{height:30px; font-size:12px; font-weight:700; background:#1b222b; color:#e9eef4; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:0 6px; min-width:0; flex:0 1 auto;}
   .zsel-maker{max-width:118px;} .zsel-model{max-width:220px;}
+  /* v100: 확대 모드 회사·기종 버튼과 그 안쪽에 세로로 내려오는 목록 */
+  .zsel-btn{display:flex; align-items:center; gap:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+  .zsel-btn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+  .zsel-btn::after{content:"▾"; font-size:10px; opacity:.75; flex:0 0 auto}
+  #zoomMakerPick{max-width:118px}
+  #zoomModelPick{max-width:220px}
+  #zoomPickMenu{position:absolute; z-index:96; background:#1b222b; border:1px solid rgba(255,255,255,.22); border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.6); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:none}
+  #zoomPickMenu.on{display:block}
+  #zoomPickMenu .zpm-head{position:sticky; top:0; background:#232c37; color:#9aa6b4; font-size:11px; font-weight:700; padding:7px 12px 5px; letter-spacing:.02em}
+  #zoomPickMenu .zpm-row{display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid rgba(255,255,255,.07);
+    color:#e9eef4; font-size:15px; font-weight:700; padding:10px 12px; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  #zoomPickMenu .zpm-row:active{background:rgba(255,255,255,.1)}
+  #zoomPickMenu .zpm-row.cur{color:#ffd633; background:rgba(255,214,51,.08)}
+  #zoomPickMenu .zpm-row[data-status="pending"]{color:#8b97a5; font-weight:600}
 </style>
 </head>
 <body>
@@ -582,8 +597,12 @@
         </div>
         <!-- v98: 가로 확대(⤢) 모드 전용 회사·기종 선택 — 톤수 오름차순, 바꾸면 확대를 닫지 않고 그 자리에서 갱신 -->
         <div class="ov-cell ov-pick" id="ovPickCell">
-          <select id="zoomMakerSelect" class="zsel zsel-maker" data-i18n-aria="makerAria"></select>
-          <select id="zoomModelSelect" class="zsel zsel-model" data-i18n-aria="modelAria"></select>
+          <!-- v100: 가로 확대에서는 네이티브 select 팝업이 기기 세로 방향으로 떠서 옆으로 눕는다.
+               그래서 버튼 + 패널 안쪽에 띄우는 목록(#zoomPickMenu)으로 바꾼다(회전한 패널 좌표라 세로로 내려온다). -->
+          <button type="button" id="zoomMakerPick" class="zsel zsel-btn" aria-haspopup="listbox" aria-expanded="false"><span id="zoomMakerPickLabel"></span></button>
+          <button type="button" id="zoomModelPick" class="zsel zsel-btn zsel-model" aria-haspopup="listbox" aria-expanded="false"><span id="zoomModelPickLabel"></span></button>
+          <select id="zoomMakerSelect" class="zsel-native" tabindex="-1" aria-hidden="true" style="display:none"></select>
+          <select id="zoomModelSelect" class="zsel-native" tabindex="-1" aria-hidden="true" style="display:none"></select>
         </div>
       </div>
       <!-- v33: 정격하중 띠(.cap-band)를 없앴다 — 도해 우상단 오버레이(#readout.cap-ov)로 옮겼다.
@@ -4926,6 +4945,7 @@
     if(on===zoomOn) return;
     zoomOn=on;
     document.documentElement.classList.toggle('zoom', on);
+    try{ if(typeof closeZoomPick==='function') closeZoomPick(); }catch(e){}
     applyZoomLayout();
     if(on){ try{ wireZoomPicks(); syncZoomPicks(); }catch(e){}
       /* v83: requestFullscreen 을 부르지 않는다 — 안드로이드가 '전체 화면을 종료하려면 상단에서 드래그한 뒤 뒤로 터치하세요' 안내를 띄워서.
@@ -8626,12 +8646,83 @@
   /* ---------- v98: 가로 확대(⤢) 모드의 회사·기종 드롭다운 ---------- */
   function fillZoomMaker(){ var z=$('zoomMakerSelect'), m=$('makerSelect'); if(!z||!m) return; z.innerHTML=''; Array.prototype.forEach.call(m.options,function(o){ var no=document.createElement('option'); no.value=o.value; no.textContent=o.textContent; z.appendChild(no); }); z.value=m.value; }
   function fillZoomModel(){ var z=$('zoomModelSelect'), m=$('modelSelect'); if(!z||!m) return; z.innerHTML=''; Array.prototype.forEach.call(m.options,function(o){ var no=document.createElement('option'); no.value=o.value; no.textContent=o.textContent; var st=o.getAttribute('data-status'); if(st) no.setAttribute('data-status',st); z.appendChild(no); }); z.value=m.value; }
-  function syncZoomPicks(){ fillZoomMaker(); fillZoomModel(); }
+  function syncZoomPicks(){ fillZoomMaker(); fillZoomModel();
+    var lm=$('zoomMakerPickLabel'), ld=$('zoomModelPickLabel');
+    var zm=$('zoomMakerSelect'), zd=$('zoomModelSelect');
+    if(lm&&zm){ var om=zm.options[zm.selectedIndex]; lm.textContent=om?om.textContent:''; }
+    if(ld&&zd){ var od=zd.options[zd.selectedIndex]; ld.textContent=od?od.textContent:''; }
+  }
   function wireZoomPicks(){
     var zms=$('zoomMakerSelect');
     if(zms && !zms._wired){ zms._wired=1; zms.addEventListener('change',function(){ var m=$('makerSelect'); if(!m) return; m.value=zms.value; onMakerChange(zms.value); syncZoomPicks(); }); }
     var zmd=$('zoomModelSelect');
     if(zmd && !zmd._wired){ zmd._wired=1; zmd.addEventListener('change',function(){ var v=zmd.value; handleModelValue(v); syncZoomPicks(); }); }
+    /* v100: 확대 모드 회사·기종 — 버튼을 누르면 #panel 안쪽에 목록을 세로로 내려 띄운다 */
+    var bm=$('zoomMakerPick'), bd=$('zoomModelPick');
+    if(bm && !bm._wired){ bm._wired=1; bm.addEventListener('click',function(e){ e.stopPropagation(); openZoomPick('maker', bm); }); }
+    if(bd && !bd._wired){ bd._wired=1; bd.addEventListener('click',function(e){ e.stopPropagation(); openZoomPick('model', bd); }); }
+    if(!document._zpmWired){
+      document._zpmWired=1;
+      document.addEventListener('pointerdown', function(e){
+        var mn=$('zoomPickMenu'); if(!mn || !mn.classList.contains('on')) return;
+        if(mn.contains(e.target) || (e.target.closest && e.target.closest('#zoomMakerPick, #zoomModelPick'))) return;
+        closeZoomPick();
+      }, true);
+      window.addEventListener('resize', function(){ if(zoomPickKind) closeZoomPick(); });
+    }
+  }
+  var zoomPickKind=null;
+  function closeZoomPick(){
+    var mn=$('zoomPickMenu'); zoomPickKind=null;
+    if(mn) mn.classList.remove('on');
+    ['zoomMakerPick','zoomModelPick'].forEach(function(id){ var b=$(id); if(b) b.setAttribute('aria-expanded','false'); });
+  }
+  /* 화면 좌표(회전 반영) → #panel 안쪽 좌표 */
+  function panelLocalRect(el){
+    var pnl=$('panel'), r=el.getBoundingClientRect(), pr=pnl.getBoundingClientRect();
+    var rotated=(window.innerWidth||0)<(window.innerHeight||0);
+    if(!rotated) return {left:r.left-pr.left, top:r.bottom-pr.top, w:r.width, h:r.height};
+    return {left:r.top-pr.top, top:pr.right-r.right, w:r.height, h:r.width};
+  }
+  function openZoomPick(kind, btn){
+    var pnl=$('panel'); if(!pnl) return;
+    var mn=$('zoomPickMenu');
+    if(!mn){ mn=document.createElement('div'); mn.id='zoomPickMenu'; mn.setAttribute('role','listbox'); }
+    if(zoomPickKind===kind){ closeZoomPick(); return; }
+    closeZoomPick();
+    var sel=$(kind==='maker'?'zoomMakerSelect':'zoomModelSelect');
+    if(!sel) return;
+    mn.innerHTML='';
+    function row(opt, head){
+      var b=document.createElement('button'); b.type='button';
+      if(head){ b.className='zpm-head'; b.textContent=opt; mn.appendChild(b); return; }
+      b.className='zpm-row'+(opt.selected||opt.value===sel.value?' cur':'');
+      var st=opt.getAttribute('data-status'); if(st) b.setAttribute('data-status',st);
+      b.textContent=opt.textContent;
+      b.addEventListener('click', function(){
+        sel.value=opt.value;
+        var ev=document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); sel.dispatchEvent(ev);
+        closeZoomPick();
+      });
+      mn.appendChild(b);
+    }
+    Array.prototype.forEach.call(sel.children, function(node){
+      if(node.tagName==='OPTGROUP'){ row(node.label, true); Array.prototype.forEach.call(node.children, function(o){ row(o,false); }); }
+      else if(node.tagName==='OPTION') row(node,false);
+    });
+    pnl.appendChild(mn);
+    var r=panelLocalRect(btn);
+    mn.classList.add('on');
+    var maxH=Math.max(120, (pnl.offsetHeight - r.top - 10));
+    mn.style.maxHeight=maxH+'px';
+    mn.style.minWidth=Math.max(140, r.w)+'px';
+    mn.style.maxWidth=Math.min(pnl.offsetWidth-16, 320)+'px';
+    mn.style.top=(r.top+4)+'px';
+    mn.style.left='0px';
+    var mw=mn.offsetWidth||150;
+    mn.style.left=Math.max(6, Math.min((pnl.offsetWidth||844)-mw-6, r.left))+'px';
+    zoomPickKind=kind; btn.setAttribute('aria-expanded','true');
+    var cur=mn.querySelector('.zpm-row.cur'); if(cur && cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
   }
   function buildModelSelect(mk, keepVal){
     var sel=$('modelSelect'); if(!sel) return '';
