@@ -3780,10 +3780,22 @@ applyLang();
       if(e.target===dlg || e.target.id==='exitCancel'){ dlg.remove(); dlg=null; sync(); }
     });
   }
+  function inAppBack(){
+    var ls=document.getElementById('langSheet');
+    if(ls && !ls.hidden){ var lc=document.getElementById('langClose'); if(lc) lc.click(); else ls.hidden=true; return true; }
+    function vis(id){ var e=document.getElementById(id); return e && !e.hidden; }
+    if(vis('scr-play')){ var b=document.getElementById('playBack'); if(b){ b.click(); return true; } }
+    if(vis('scr-info')){ var g=document.querySelector('#scr-info [data-go=\"start\"]'); if(g){ g.click(); return true; } }
+    if(vis('scr-viewer')){ var vb=document.getElementById('viewerBack'); if(vb){ vb.click(); return true; } }
+    if(vis('scr-complete')){ var ch=document.getElementById('completeHome')||document.getElementById('completeHome2'); if(ch){ ch.click(); return true; } }
+    if(vis('scr-genre')){ var gg=document.querySelector('#scr-genre [data-go=\"start\"]'); if(gg){ gg.click(); return true; } }
+    return false;
+  }
   window.addEventListener('popstate',function(){
     if(quit) return;
     if(cnt>0) cnt--;
     if(dlg){ sync(); return; }
+    if(inAppBack()){ sync(); return; }
     sync(); ask();
   });
   window.addEventListener('load', sync);
