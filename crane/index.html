@@ -8594,6 +8594,9 @@
     sync(); ask();
   });
   window.addEventListener('load', sync);
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    window.addEventListener(ev, function(){ if(!dlg && cnt < 2){ try{ history.pushState({craneBack:1},''); cnt++; }catch(e){} } }, {passive:true});
+  });
 })();
 </script>
 </body>
