@@ -3798,7 +3798,12 @@ applyLang();
     if(inAppBack()){ sync(); return; }
     sync(); ask();
   });
+  sync();
+  document.addEventListener('DOMContentLoaded', sync);
   window.addEventListener('load', sync);
+  window.addEventListener('pageshow', sync);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && !dlg) sync(); });
+  setInterval(function(){ if(!dlg && cnt < 1) sync(); }, 700);
 })();
 </script>
 </body>
