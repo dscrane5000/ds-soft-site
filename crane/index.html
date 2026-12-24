@@ -4980,7 +4980,7 @@
       /* v98: 도면 실측 앞범퍼가 1축 앞 0.8~3.2 m 이면 그 값을 그대로 쓴다(AC 40 City 1.492 m, AC 40-2 2.98 m). */
       B=((bm-a0)>=0.8 && (bm-a0)<=3.2)?bm:(a0+2.80);
       if(ax.length) B=Math.max(B, a0+r+0.15);
-      RR=((aN-fr0)>=1.3 && (aN-fr0)<=3.6)?fr0:(aN-2.1);
+      RR=((aN-fr0)>=1.3 && (aN-fr0)<=4.3)?fr0:(aN-2.1);   /* v102: DEMAG 130~350·GMK5250L-1 도면 뒤 오버행 3.7~4.1 m — 3.6 상한이면 뒤끝이 잘려 4.3 으로 올림 */
       if(ax.length) RR=Math.min(RR, aN-r-0.15);
     }
     return {B:B, RR:RR, a0:a0, aN:aN, r:r};
@@ -6880,7 +6880,7 @@
         /* (2) 기계실(뒤 몸통) — 루버 + DEMAG 워드마크 */
         UP_DEF.push(function(){
           var pk=root; var hg=gnew({'data-boomhouse':'1'}); root=hg;
-          sp6([[cwF,supBase],[cwF,hTop-0.10],[cwF+0.10,hTop],[cabR-0.02,hTop],[cabR-0.02,supBase]],'url(#gDeck)',YEL_LINE,SW0);
+          sp6([[cwF,ft],[cwF,hTop-0.10],[cwF+0.10,hTop],[cabR-0.02,hTop],[cabR-0.02,ft]],'url(#gDeck)',YEL_LINE,SW0);
           var lv=gnew({'data-detail':'zoom'}); root=lv;
           for(var li=0; li<3; li++){ sl6(cwF+0.16, supBase+0.16+li*0.11, cabR-0.30, supBase+0.16+li*0.11, '#8a6f00', SW2, .8, null, {'data-louver':'1'}); }
           sl6(cwF+0.30, supBase+0.10, cwF+0.30, hTop-0.12, '#8a6f00', SW2, .55);
@@ -7176,8 +7176,9 @@
       }
     }
     window.__v65SecBoom=nsec-1;
-    /* v100: 붐 옆면 워드마크 (DEMAG AC 160-5) — 데이터 geometry.boom.wordmark 가 있을 때만(지금은 AC 160-5) */
-    if(G && G.boom && G.boom.wordmark){
+    /* v100: 붐 옆면 워드마크 (DEMAG AC 160-5) — 데이터 geometry.boom.wordmark 가 있을 때만(지금은 AC 160-5).
+       v101 공용 DEMAG 글씨가 이미 그려진 경우(확대가 충분히 큰 화면)에는 겹치지 않게 건너뛴다. */
+    if(G && G.boom && G.boom.wordmark && !(String(MAKER).toUpperCase()==='DEMAG' && fine && ((depths[0]||0.9)*s)>=10)){
       (function(){
         var d0w=(depths[0]||0.9)*0.92;
         var uw=Math.min(3.2, Math.max(1.6, L*0.28));
@@ -7185,9 +7186,9 @@
         var tw=el('text',{x:X(cxw).toFixed(1), y:Y(cyw).toFixed(1),
           transform:'rotate('+(-th*180/Math.PI).toFixed(1)+' '+X(cxw).toFixed(1)+' '+Y(cyw).toFixed(1)+')',
           'text-anchor':'middle','dominant-baseline':'central',
-          'font-family':'Barlow Condensed, Arial Narrow, sans-serif','font-weight':'800',
-          'font-size':(0.46*d0w*s).toFixed(1),'letter-spacing':(0.01*s).toFixed(1),
-          fill:'#17305f',opacity:.92,'data-boom-wordmark':'1','pointer-events':'none'},root);
+          'font-family':'Barlow Condensed, Pretendard, sans-serif','font-weight':'900',
+          'font-size':(0.60*d0w*s).toFixed(1),'letter-spacing':(0.012*s).toFixed(1),
+          fill:'#16274a',opacity:.92,'data-boom-wordmark':'1','pointer-events':'none'},root);
         tw.textContent=String(G.boom.wordmark);
       })();
     }
