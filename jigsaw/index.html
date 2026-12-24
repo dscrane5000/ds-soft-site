@@ -364,6 +364,62 @@ html[dir="rtl"] .gc-arrow svg, html[dir="rtl"] #scr-genre [data-go] svg, html[di
 .sub-chip[aria-pressed="true"] .sub-n{color:var(--gold)}
 .info-photo-wrap .spr-photo{display:block;width:100%;max-width:220px;height:220px;margin:0 auto;background-repeat:no-repeat;background-color:#101938}
 
+/* ── 코인 · 별 지갑 (홈·장르·상점 상단) ── */
+.wallet{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.wallet-left{display:flex;align-items:center;gap:6px;min-width:0}
+.wallet-coins{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 7px 0 6px;border:0;border-radius:999px;cursor:pointer;background:rgba(255,210,122,.15);color:var(--gold);font-size:15px;font-weight:800;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1.4px rgba(255,210,122,.5);transition:transform .12s ease-out, background .12s ease-out}
+.wallet-coins:active{transform:scale(.95);background:rgba(255,210,122,.26)}
+.wallet-ico{width:24px;height:24px;flex:none;display:block}
+.wallet-plus{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#ffe39c 0%,#ffc261 60%,#ffb055 100%);color:var(--on-gold);font-size:18px;font-weight:900;line-height:1}
+.wallet-stars{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px 0 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#ffe4ae;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(190,210,255,.16);white-space:nowrap}
+.wallet-stars .wallet-ico{width:20px;height:20px}
+.wallet-noads{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:999px;background:rgba(143,242,232,.14);color:var(--cyan);font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(143,242,232,.4);white-space:nowrap}
+.wallet-n{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* 잠긴 판의 코인 값 · 무료 배지 */
+.sc-free{position:absolute;inset-inline-end:8px;top:7px;padding:2px 8px;border-radius:999px;background:rgba(12,18,48,.66);color:var(--ok);font-size:10.5px;font-weight:800;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(143,247,200,.38)}
+.sc-coin{display:inline-flex;align-items:center;gap:4px;color:var(--gold)}
+.sc-coin .sc-coin-ico{width:13px;height:13px;flex:none;display:block}
+.stage-card.coinlocked{box-shadow:inset 0 0 0 1.2px rgba(255,210,122,.3)}
+button.sc-main.coinlocked{cursor:pointer}
+.stage-card.coinlocked .sc-lock{color:var(--gold);background:rgba(40,28,10,.62);box-shadow:inset 0 0 0 1px rgba(255,210,122,.42)}
+
+/* ── 코인팩 상점 ── */
+.screen.shop{gap:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.pack-grid{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pack-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:156px;padding:8px 8px 12px;border:0;border-radius:18px;cursor:pointer;text-align:center;color:var(--text);background:linear-gradient(180deg,rgba(52,74,146,.94),rgba(30,46,102,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(190,210,255,.14), 0 8px 18px rgba(7,14,48,.3);transition:transform .12s ease-out;overflow:hidden}
+.pack-card:active{transform:scale(.97)}
+.pack-card.noads{background:linear-gradient(180deg,rgba(92,76,60,.95),rgba(46,48,100,.97));box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1.5px rgba(255,210,122,.55), 0 8px 18px rgba(7,14,48,.3)}
+.pack-card.wide{grid-column:1 / -1;min-height:176px}
+.pack-badges{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px 4px;flex-wrap:wrap;min-height:20px}
+.pack-off{padding:2px 7px;border-radius:999px;background:linear-gradient(180deg,#ff9a76,#ff6d5a);color:#3a0d08;font-size:10.5px;font-weight:900;line-height:1.5;letter-spacing:.01em}
+.pack-noads{padding:2px 7px;border-radius:999px;background:rgba(143,242,232,.16);color:var(--cyan);font-size:10.5px;font-weight:800;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(143,242,232,.45)}
+.pack-coin{margin-top:auto;padding-top:8px}
+.pack-coin .wallet-ico{width:44px;height:44px;display:block;filter:drop-shadow(0 4px 8px rgba(8,12,40,.45))}
+.pack-card.wide .pack-coin .wallet-ico{width:52px;height:52px}
+.pack-amt{font-family:var(--font-title);font-weight:400;font-size:24px;line-height:1.15;color:var(--gold);letter-spacing:.01em;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.pack-card.wide .pack-amt{font-size:29px}
+.pack-unit{font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.3}
+.pack-price{margin-top:5px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.4;direction:ltr;unicode-bidi:isolate}
+.shop-note{flex:none;margin:2px 4px 0;font-size:12.5px;font-weight:700;line-height:1.55;color:var(--gold);text-align:center}
+.shop-fine{flex:none;margin:0 4px;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--faint);text-align:center}
+
+/* ── 코인 확인 창 · 알림 토스트 ── */
+.coin-dialog{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(6,10,30,.7)}
+.cd-panel{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 18px calc(env(safe-area-inset-bottom) + 16px);border-radius:24px;background:linear-gradient(180deg,#263a74,#16234e);box-shadow:0 18px 50px rgba(3,8,30,.62), inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(190,210,255,.14);text-align:center}
+.cd-ico{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:rgba(255,210,122,.14);box-shadow:inset 0 0 0 1px rgba(255,210,122,.4)}
+.cd-ico .wallet-ico{width:44px;height:44px}
+.cd-title{margin:4px 0 0;font-family:var(--font-title);font-weight:400;font-size:22px;line-height:1.25;color:var(--text)}
+.cd-body{margin:0;font-size:14.5px;font-weight:700;line-height:1.55;color:#eef2ff;white-space:pre-line}
+.cd-sub{margin:0;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--gold)}
+.cd-actions{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cd-btn{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:15px;cursor:pointer;font-size:15px;font-weight:800;transition:transform .12s ease-out}
+.cd-btn:active{transform:scale(.97)}
+.cd-btn.primary{background:linear-gradient(180deg,#ffe39c 0%,#ffc261 62%,#ffb055 100%);color:var(--on-gold);box-shadow:0 8px 18px rgba(255,170,70,.26), inset 0 1px 0 rgba(255,255,255,.6)}
+.cd-btn.secondary{background:rgba(255,255,255,.12);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(200,215,255,.16)}
+.coin-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:96;transform:translate(-50%,8px);max-width:calc(100vw - 40px);padding:10px 16px;border-radius:999px;background:rgba(12,20,52,.94);color:var(--gold);font-size:13.5px;font-weight:800;text-align:center;box-shadow:0 10px 26px rgba(3,8,30,.5), inset 0 0 0 1px rgba(255,210,122,.4);opacity:0;pointer-events:none;transition:opacity .18s ease-out, transform .18s ease-out}
+.coin-toast.show{opacity:1;transform:translate(-50%,0)}
+
 @media (prefers-reduced-motion: reduce){
   .complete-art, .complete-bg, .complete-head, .complete-actions, .sc-img{transition-duration:.01s !important}
   .stage-card.unlocking .sc-img{animation-duration:.01s !important}
@@ -391,6 +447,7 @@ html[dir="rtl"] .gc-arrow svg, html[dir="rtl"] #scr-genre [data-go] svg, html[di
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" stroke="none"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/><path class="snd-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" style="display:none"/></svg>
       </button>
     </header>
+    <div class="wallet" id="walletStart"></div>
     <div class="daily-card" id="dailyCard" hidden></div>
     <div class="genre-list" id="genreList"></div>
   </section>
@@ -405,8 +462,24 @@ html[dir="rtl"] .gc-arrow svg, html[dir="rtl"] #scr-genre [data-go] svg, html[di
       </div>
       <span class="head-count" id="genreCount">0/8</span>
     </header>
+    <div class="wallet" id="walletGenre"></div>
     <div class="sub-bar" id="subBar" role="group" hidden></div>
     <div class="stage-list" id="stageList"></div>
+  </section>
+
+  <!-- ── 코인팩 상점 ── -->
+  <section class="screen shop scroll" id="scr-shop" hidden>
+    <header class="genre-head">
+      <button type="button" class="icon-btn" id="shopBack" aria-label="뒤로" data-i18n-aria="backAria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="head-txt">
+        <h2 data-i18n="shopTitle">코인팩</h2>
+        <p data-i18n="shopSub">코인으로 판을 열고, 광고 없이 즐겨요</p>
+      </div>
+    </header>
+    <div class="wallet" id="walletShop"></div>
+    <div class="pack-grid" id="packGrid" role="group"></div>
+    <p class="shop-note" data-i18n="shopNoAdsNote">광고 제거 — ₩11,000(10,000코인) 팩부터 포함</p>
+    <p class="shop-fine" data-i18n="shopFine">결제는 Google Play 결제가 연결되면 열려요</p>
   </section>
 
   <!-- ── 그림 정보 ── -->
@@ -500,6 +573,17 @@ html[dir="rtl"] .gc-arrow svg, html[dir="rtl"] #scr-genre [data-go] svg, html[di
     <div class="lang-list" id="langList"></div>
   </div>
 </div>
+
+<div id="coinDialog" class="coin-dialog" hidden>
+  <div class="cd-panel" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+    <div class="cd-ico" id="cdIco"></div>
+    <h3 class="cd-title" id="cdTitle"></h3>
+    <p class="cd-body" id="cdBody"></p>
+    <p class="cd-sub" id="cdSub"></p>
+    <div class="cd-actions" id="cdActions"></div>
+  </div>
+</div>
+<div id="coinToast" class="coin-toast" role="status" aria-live="polite"></div>
 
 <div id="dragLayer" aria-hidden="true"></div>
 
@@ -640,10 +724,12 @@ function applyLang(){
   if(state.screen === 'start') renderStart();
   else if(state.screen === 'genre') renderGenre(state.curGenre);
   else if(state.screen === 'info') renderInfo();
+  else if(state.screen === 'shop') renderShop();
   else if(state.screen === 'play'){ updatePlayMeta(); syncHintBtn(); }
   else if(state.screen === 'complete'){ fillCompleteTexts(); }
   else if(state.screen === 'viewer'){ var vp = PICS[state.picIndex]; if(vp){ $('viewerTitle').textContent = photoText(vp, 'title'); $('viewerSub').textContent = picCredit(vp, true); } updateViewerMode(); }
   renderLangList();
+  renderWallet();
 }
 function renderLangList(){
   var box = $('langList'); if(!box) return;
@@ -1279,19 +1365,19 @@ var PICS = [
     genre:"animal", stage:8, kind:"ccbysa4", author:"Laurona94", origTitle:"220620 - guinea pig - Laura Pernigoni", date:"2020-06-23", page:"https://commons.wikimedia.org/wiki/File:220620_-_guinea_pig_-_Laura_Pernigoni.jpg"
   },
   {
-    id:"rose", src:"pics/rose.jpg", title:"빗방울 맺힌 장미",
-    credit:"사진: Ermell / Wikimedia Commons / CC BY-SA 4.0", creditShort:"Ermell · CC BY-SA 4.0",
+    id:"zinnia", src:"pics/zinnia.jpg", title:"알록달록 만발한 진니아 꽃밭",
+    credit:"사진: Aliva Sahoo / Wikimedia Commons / CC BY-SA 4.0", creditShort:"Aliva Sahoo · CC BY-SA 4.0",
     tag:"꽃 · 스테이지 1",
-    subject:"영국 장미 「더 리브」의 꽃봉오리",
-    body:"분홍빛 장미 꽃봉오리 위에 맑은 빗방울이 맺혀 있습니다. 꽃잎 가장자리의 잔털까지 또렷합니다.",
+    subject:"보라·노랑·흰색·주황·빨강 진니아가 빼곡히 핀 꽃밭",
+    body:"진니아(백일홍) 꽃밭을 가까이에서 찍은 사진입니다. 보랏빛 분홍 꽃, 노란 꽃, 흰 꽃, 주황빛과 빨간 꽃이 초록 잎 사이를 빼곡히 메우고 있습니다. 꽃마다 꽃잎 모양과 짙은 꽃 중심이 또렷합니다.",
     info:[
-      ["저작자", "Ermell (Wikimedia Commons, 자작 — CC BY-SA 4.0)"],
+      ["저작자", "Aliva Sahoo (Wikimedia Commons, 자작 — CC BY-SA 4.0)"],
       ["이용", "CC BY-SA 4.0(저작자 표시 · 동일 조건 변경 허용) — 저작자를 표시하고 파생물도 같은 라이선스로 배포하면 자유롭게 쓸 수 있고 상업적 이용도 가능합니다. 이 앱에 넣은 사진(1440×1440 정사각형 크롭)도 CC BY-SA 4.0을 따릅니다."],
-      ["원본", "https://commons.wikimedia.org/wiki/File:Englische_Rose_The_Reeve_Tropfen_-RM-20190821-01.jpg", "Wikimedia Commons — 원본 파일 페이지"],
+      ["원본", "https://commons.wikimedia.org/wiki/File:Flowerbed_of_Zinnia_flower_in_garden.jpg", "Wikimedia Commons — 원본 파일 페이지"],
       ["라이선스", "https://creativecommons.org/licenses/by-sa/4.0/deed.ko", "Creative Commons — CC BY-SA 4.0 (한국어)"],
-      ["고지", "원제 「Englische Rose The Reeve Tropfen -RM-20190821-01」(2019-08-21 촬영). 1440×1440 정사각형으로 잘라 줄여 넣었습니다. 저작자 표시: Ermell / Wikimedia Commons / CC BY-SA 4.0"]
+      ["고지", "원제 「Flowerbed of Zinnia flower in garden」(2024-08-09 촬영). 1440×1440 정사각형으로 잘라 줄여 넣었습니다. 저작자 표시: Aliva Sahoo / Wikimedia Commons / CC BY-SA 4.0"]
     ],
-    genre:"flower", stage:1, kind:"ccbysa4", author:"Ermell", origTitle:"Englische Rose The Reeve Tropfen -RM-20190821-01", date:"2019-08-21", page:"https://commons.wikimedia.org/wiki/File:Englische_Rose_The_Reeve_Tropfen_-RM-20190821-01.jpg"
+    genre:"flower", stage:1, kind:"ccbysa4", author:"Aliva Sahoo", origTitle:"Flowerbed of Zinnia flower in garden", date:"2024-08-09", page:"https://commons.wikimedia.org/wiki/File:Flowerbed_of_Zinnia_flower_in_garden.jpg"
   },
   {
     id:"sunflower", src:"pics/sunflower.jpg", title:"해바라기",
@@ -2320,7 +2406,7 @@ var SUBGROUPS = {
   ]
 };
 
-var SCREENS = { start:'scr-start', genre:'scr-genre', info:'scr-info', play:'scr-play', complete:'scr-complete', viewer:'scr-viewer' };
+var SCREENS = { start:'scr-start', genre:'scr-genre', info:'scr-info', shop:'scr-shop', play:'scr-play', complete:'scr-complete', viewer:'scr-viewer' };
 
 function stageGrid(si){ return STAGE_GRID[si] || STAGE_GRID[STAGE_GRID.length - 1]; }
 function stagePieces(si){ var g = stageGrid(si); return g[0] * g[1]; }
@@ -2363,9 +2449,26 @@ function stageDone(gi, si, subIdx){
   var pi = stagePicIndex(gi, si, subIdx);
   return pi !== null && bestOf(PICS[pi].id) !== null;
 }
-/* 2026-12-21 정호 님 요청: 그림을 다 보게 스테이지를 임시로 전부 열어 둔다. 되돌릴 때 이 값을 false로. */
-var UNLOCK_ALL_STAGES = true;
-function stageUnlocked(gi, si, subIdx){ if(UNLOCK_ALL_STAGES) return true; return si === 0 || stageDone(gi, si - 1, subIdx); }
+/* 2026-12-24 코인 잠금 규칙(정호 님 지시): 오늘의 퍼즐은 늘 무료, 각 사진의 1·2판은 무료,
+   3판부터는 코인으로 연다(한 판 COIN_PER_STAGE = 100코인). 이미 산 판(pj.open.<사진 id>)과
+   깐 판(최고 기록 있음)은 다시 코인을 내지 않는다.
+   2026-12-21 임시로 열어 둔 UNLOCK_ALL_STAGES 는 false 로 되돌렸다. */
+var UNLOCK_ALL_STAGES = false;
+function stageFree(si){ return si < FREE_STAGES; }
+function stagePaidOpen(gi, si, subIdx){
+  var pi = stagePicIndex(gi, si, subIdx);
+  return pi !== null && lsGet(keyStageOpen(PICS[pi].id)) === '1';
+}
+function stageUnlocked(gi, si, subIdx){
+  if(UNLOCK_ALL_STAGES) return true;
+  return stageFree(si) || stageDone(gi, si, subIdx) || stagePaidOpen(gi, si, subIdx);
+}
+function stageCoinLocked(gi, si, subIdx){
+  if(UNLOCK_ALL_STAGES) return false;
+  var pi = stagePicIndex(gi, si, subIdx);
+  if(pi === null) return false;
+  return !stageUnlocked(gi, si, subIdx);
+}
 function viewDoneCount(gi, subIdx){
   var arr = viewStages(gi, subIdx), n = 0; for(var i = 0; i < arr.length; i++){ if(stageDone(gi, i, subIdx)) n++; }
   return n;
@@ -2389,6 +2492,52 @@ function lsSet(k,v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function keyProgress(picId){ return 'pj.progress.' + picId; }
 function keyBest(picId){ return 'pj.best.' + picId; }
+function keyStageOpen(picId){ return 'pj.open.' + picId; }
+
+/* ───────────────────────── 코인 · 코인팩 상점 ─────────────────────────
+   정호 님 수익 구조(2026-12-24, 음성 지시):
+   · “광고를 넣지 말고” — 오늘의 퍼즐과 각 사진의 1·2판은 무료, 3판부터는 코인으로 연다.
+   · 코인은 코인팩 상점에서 산다. ₩11,000(10,000코인) 팩부터 광고 제거(No Ads)가 함께 온다.
+   · 실제 결제(Google Play 빌링)는 플레이 신원 확인·결제 프로필 뒤에 붙인다. 지금은 결제 카드를 눌러도
+     “결제 연결 준비 중이에요” 안내만 띄우고, 나중에 빌링이 성공하면 addCoins(amount, {noAds:true})를 부르면 된다.
+   · 광고 자리 훅: 배너·전면 광고는 아직 넣지 않았다. 나중에 AdMob을 붙일 때 shouldShowAds()가
+     true(state.noAds === false)일 때만 무료 구간(오늘의 퍼즐 · 1·2판)의 play 화면에 배너를 보여 준다. */
+var START_COINS = 3000;      /* 처음 코인 잔액 */
+var COIN_PER_STAGE = 100;    /* 3판부터 한 판을 여는 코인 — 이 값만 바꾸면 된다 */
+var FREE_STAGES = 2;         /* 각 사진의 1·2판은 무료 */
+var NOADS_MIN_PRICE = 11000; /* 이 가격 이상 코인팩부터 광고 제거 포함 */
+var COIN_PACKS = [
+  { coins: 1000,  price: 1200,  off: 0,  noAds: false },
+  { coins: 3000,  price: 4500,  off: 0,  noAds: false },
+  { coins: 5000,  price: 6900,  off: 0,  noAds: false },
+  { coins: 10000, price: 11000, off: 10, noAds: true },
+  { coins: 15000, price: 15000, off: 10, noAds: true },
+  { coins: 30000, price: 29000, off: 15, noAds: true },
+  { coins: 50000, price: 47000, off: 20, noAds: true }
+];
+var COIN_SVG = '<svg class="wallet-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#ffcf5c" stroke="#c98a1e" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#c98a1e" stroke-width="1.2" opacity=".5"/><path d="M12 8.1l1.18 2.46 2.72.36-2 1.88.51 2.7L12 14.18l-2.41 1.32.51-2.7-2-1.88 2.72-.36z" fill="#8a5a10"/></svg>';
+var STAR_SVG = '<svg class="wallet-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.6 5.45 5.95.78-4.38 4.13 1.12 5.9L12 16.78 6.71 19.66l1.12-5.9-4.38-4.13 5.95-.78z" fill="#ffd27a" stroke="#c98a1e" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+function loadCoins(){
+  var v = parseInt(lsGet('pj.coins'), 10);
+  return (isFinite(v) && v >= 0) ? v : START_COINS;
+}
+function loadNoAds(){ return lsGet('pj.noAds') === '1'; }
+function countStars(){
+  var n = 0;
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(k && (k.indexOf('pj.best.') === 0 || k.indexOf('pj.dailyBest.') === 0)) n++;
+    }
+  }catch(e){}
+  return n;
+}
+function fmtNum(n){
+  try{ return Number(n).toLocaleString(lang || 'en'); }
+  catch(e){ try{ return Number(n).toLocaleString(); }catch(e2){ return String(n); } }
+}
+function fmtPrice(p){ return '₩' + fmtNum(p); }
+function shouldShowAds(){ return !state.noAds; }  /* 광고 자리 훅 — 나중에 AdMob이 이 값을 본다 */
 
 /* ───────────────────────── 오늘의 퍼즐 ─────────────────────────
    오늘 날짜(로컬 YYYY-MM-DD)를 날짜 번호로 바꿔 기존 64장(PICS[0..63]) 중 오늘의 사진 한 장을 고른다.
@@ -2499,6 +2648,8 @@ var state = {
   screen: 'start',
   mode: 'stage', daily: null,
   sound: lsGet('pj.sound') !== '0',
+  coins: loadCoins(), noAds: loadNoAds(), stars: countStars(),
+  shopBack: 'start', dialog: null, toastT: 0,
   curGenre: 0, curSub: 0, genreIndex: 0, stageIndex: 0, picIndex: 0,
   cols: 0, rows: 0, total: 0,
   cw: 0, ch: 0, padX: 0, padY: 0, boardSize: 0, dpr: 1,
@@ -2589,12 +2740,137 @@ function showScreen(name){
   if(name === 'start') renderStart();
   else if(name === 'genre') renderGenre(state.curGenre);
   else if(name === 'info') renderInfo();
+  else if(name === 'shop') renderShop();
   else if(name === 'play'){ $('peekBtn').setAttribute('aria-pressed', String(!!state.peek)); }
+  renderWallet();
 }
 function openGenre(gi){
   state.curGenre = gi; state.curSub = 0;
   showScreen('genre');
   $('scr-genre').scrollTop = 0;
+}
+
+/* ───────────────────────── 코인 지갑 · 상점 · 확인 창 ───────────────────────── */
+function walletHTML(){
+  var aria = T('coinsAria', { n: fmtNum(state.coins) });
+  return '<div class="wallet-left">' +
+    '<button type="button" class="wallet-coins" data-open-shop aria-label="' + esc(aria) + '">' +
+      COIN_SVG + '<span class="wallet-n">' + esc(fmtNum(state.coins)) + '</span>' +
+      '<span class="wallet-plus" aria-hidden="true">+</span>' +
+    '</button>' +
+    (state.noAds ? '<span class="wallet-noads">' + esc(T('noAdsOn')) + '</span>' : '') +
+  '</div>' +
+  '<span class="wallet-stars" aria-label="' + esc(T('starsAria', { n: fmtNum(state.stars) })) + '">' +
+    STAR_SVG + '<span class="wallet-n">' + esc(fmtNum(state.stars)) + '</span>' +
+  '</span>';
+}
+function renderWallet(){
+  Array.prototype.forEach.call(document.querySelectorAll('.wallet'), function(el){
+    el.innerHTML = walletHTML();
+  });
+}
+function renderShop(){
+  var grid = $('packGrid'); if(!grid) return;
+  grid.setAttribute('aria-label', T('shopTitle'));
+  grid.innerHTML = COIN_PACKS.map(function(pk, i){
+    var badges = '';
+    if(pk.off > 0) badges += '<span class="pack-off">' + esc(T('shopOff', { n: pk.off })) + '</span>';
+    if(pk.noAds) badges += '<span class="pack-noads">' + esc(T('shopNoAds')) + '</span>';
+    var aria = T('shopBuyAria', { coins: fmtNum(pk.coins), price: fmtPrice(pk.price) }) + (pk.noAds ? ' · ' + T('shopNoAds') : '');
+    var wide = (i === COIN_PACKS.length - 1) ? ' wide' : '';
+    return '<button type="button" class="pack-card' + (pk.noAds ? ' noads' : '') + wide + '" data-pack="' + i + '" aria-label="' + esc(aria) + '">' +
+      '<span class="pack-badges">' + badges + '</span>' +
+      '<span class="pack-coin">' + COIN_SVG + '</span>' +
+      '<span class="pack-amt">+' + esc(fmtNum(pk.coins)) + '</span>' +
+      '<span class="pack-unit">' + esc(T('coinUnit')) + '</span>' +
+      '<span class="pack-price">' + esc(fmtPrice(pk.price)) + '</span>' +
+    '</button>';
+  }).join('');
+}
+function closeDialog(){
+  state.dialog = null;
+  var d = $('coinDialog'); if(d) d.hidden = true;
+}
+function openDialog(opt){
+  state.dialog = opt;
+  $('cdIco').innerHTML = (opt.icon === 'star') ? STAR_SVG : COIN_SVG;
+  $('cdTitle').textContent = opt.title || '';
+  $('cdBody').textContent = opt.body || '';
+  $('cdBody').hidden = !opt.body;
+  $('cdSub').textContent = opt.sub || '';
+  $('cdSub').hidden = !opt.sub;
+  var acts = $('cdActions'); acts.innerHTML = '';
+  (opt.actions || []).forEach(function(a){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cd-btn ' + (a.primary ? 'primary' : 'secondary');
+    b.dataset.cdAct = a.id; b.textContent = a.label;
+    b.addEventListener('click', function(){ soundTap(); if(a.fn) a.fn(); });
+    acts.appendChild(b);
+  });
+  $('coinDialog').hidden = false;
+}
+function showToast(text){
+  var t = $('coinToast'); if(!t) return;
+  t.textContent = text; t.classList.add('show');
+  clearTimeout(state.toastT);
+  state.toastT = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function spendCoins(n){
+  n = Math.max(0, Math.round(Number(n) || 0));
+  if(state.coins < n) return false;
+  state.coins -= n; lsSet('pj.coins', state.coins);
+  renderWallet();
+  return true;
+}
+/* 빌링이 성공하면 부르는 함수. 지금 화면에서는 저절로 부르지 않는다(가짜 결제 없음). */
+function addCoins(amount, opts){
+  amount = Math.max(0, Math.round(Number(amount) || 0));
+  state.coins += amount; lsSet('pj.coins', state.coins);
+  if(opts && opts.noAds){ state.noAds = true; lsSet('pj.noAds', '1'); }
+  state.stars = countStars(); lsSet('pj.stars', state.stars);
+  renderWallet();
+  if(state.screen === 'shop') renderShop();
+  return state.coins;
+}
+function openShop(from){
+  state.shopBack = from || (state.screen === 'shop' ? state.shopBack : state.screen);
+  showScreen('shop');
+  $('scr-shop').scrollTop = 0;
+}
+function onLockedStage(gi, si){
+  ensureAudio(); soundTap();
+  var cost = COIN_PER_STAGE, pieces = stagePieces(si);
+  if(state.coins >= cost){
+    openDialog({
+      icon: 'coin', title: T('unlockTitle'),
+      body: T('unlockAsk', { s: si + 1, p: pieces, c: fmtNum(cost) }),
+      sub: T('unlockBalance', { n: fmtNum(state.coins) }),
+      actions: [
+        { id: 'cancel', label: T('unlockCancel'), fn: closeDialog },
+        { id: 'open', label: T('unlockOk', { c: fmtNum(cost) }), primary: true, fn: function(){ unlockStageWithCoins(gi, si); } }
+      ]
+    });
+  } else {
+    openDialog({
+      icon: 'coin', title: T('unlockTitle'),
+      body: T('unlockShort', { c: fmtNum(cost), b: fmtNum(state.coins) }),
+      sub: '',
+      actions: [
+        { id: 'cancel', label: T('unlockCancel'), fn: closeDialog },
+        { id: 'shop', label: T('unlockGoShop'), primary: true, fn: function(){ closeDialog(); openShop('genre'); } }
+      ]
+    });
+  }
+}
+function unlockStageWithCoins(gi, si){
+  var pi = stagePicIndex(gi, si);
+  if(pi === null) return;
+  if(stageUnlocked(gi, si)){ closeDialog(); startPuzzle(gi, si); return; }
+  if(!spendCoins(COIN_PER_STAGE)) return;
+  lsSet(keyStageOpen(PICS[pi].id), '1');
+  closeDialog();
+  showToast(T('unlockDone', { s: si + 1, c: fmtNum(COIN_PER_STAGE) }));
+  startPuzzle(gi, si);
 }
 
 /* ───────────────────────── 첫 화면: 장르 고르기 ───────────────────────── */
@@ -2684,8 +2960,9 @@ function stageCardEl(gi, si, fresh){
   var pi = stagePicIndex(gi, si);
   var unlocked = stageUnlocked(gi, si);
   var done = stageDone(gi, si);
+  var coinLocked = stageCoinLocked(gi, si);
   var prog = pi !== null ? loadProgress(pi) : null;
-  var cls = unlocked ? ((pi !== null && !done && si === 0) ? 'now' : 'open') : 'locked';
+  var cls = unlocked ? ((pi !== null && !done && si === 0) ? 'now' : 'open') : (coinLocked ? 'locked coinlocked' : 'locked');
   var hue = (si * 47 + gi * 110) % 360;
 
   var card = document.createElement('div');
@@ -2706,6 +2983,7 @@ function stageCardEl(gi, si, fresh){
 
   var kicker = T('stageKicker', { n: si + 1, p: pieces });
   var picTitle = pi !== null ? photoText(PICS[pi], 'title') : '';
+  var freeBadge = (unlocked && pi !== null && stageFree(si) && !done) ? '<span class="sc-free">' + esc(T('freeLabel')) + '</span>' : '';
   var inside = '';
   if(unlocked && pi !== null){
     var stateTxt = prog ? T('stageResume', { n: pieces - prog.p.length }) : (done ? T('stageBest', { t: fmtTime(bestOf(PICS[pi].id) * 1000) }) : T('stageTap'));
@@ -2714,6 +2992,11 @@ function stageCardEl(gi, si, fresh){
   } else if(unlocked && pi === null){
     inside = '<span class="sc-kicker">' + esc(kicker) + '</span>' +
       '<span class="sc-foot"><span class="sc-title">' + esc(T('stageSoonTitle')) + '</span><span class="sc-state">' + esc(T('stageSoonState')) + '</span></span>';
+  } else if(coinLocked && pi !== null){
+    // 코인으로 여는 판: 제목 없이 흐릿하게, 코인 값만 한 줄 남긴다
+    inside = '<span class="sc-kicker">' + esc(kicker) + '</span>' +
+      '<span class="sc-lock">' + LOCK_SVG + '</span>' +
+      '<span class="sc-foot"><span class="sc-cond sc-coin">' + COIN_SVG.replace('class="wallet-ico"', 'class="sc-coin-ico"') + esc(T('stageCoinCond', { n: fmtNum(COIN_PER_STAGE) })) + '</span></span>';
   } else {
     // 잠긴 판: 제목은 넣지 않고 진행 조건만 한 줄 남긴다
     inside = '<span class="sc-kicker">' + esc(kicker) + '</span>' +
@@ -2725,9 +3008,16 @@ function stageCardEl(gi, si, fresh){
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'sc-main'; btn.dataset.genre = gi; btn.dataset.stageIndex = si;
     btn.setAttribute('aria-label', T('stageAria', { n: si + 1, title: picTitle, p: pieces }));
-    btn.innerHTML = '<span class="sc-art">' + art + '<span class="sc-veil"></span>' + inside + '</span>';
+    btn.innerHTML = '<span class="sc-art">' + art + '<span class="sc-veil"></span>' + freeBadge + inside + '</span>';
     btn.addEventListener('click', function(){ ensureAudio(); soundTap(); startPuzzle(gi, si); });
     card.appendChild(btn);
+  } else if(coinLocked && pi !== null){
+    var cbtn = document.createElement('button');
+    cbtn.type = 'button'; cbtn.className = 'sc-main coinlocked'; cbtn.dataset.genre = gi; cbtn.dataset.stageIndex = si;
+    cbtn.setAttribute('aria-label', T('stageLockAria', { s: si + 1, c: fmtNum(COIN_PER_STAGE) }));
+    cbtn.innerHTML = '<span class="sc-art">' + art + '<span class="sc-veil"></span>' + inside + '</span>';
+    cbtn.addEventListener('click', function(){ onLockedStage(gi, si); });
+    card.appendChild(cbtn);
   } else {
     var div = document.createElement('div');
     div.className = 'sc-main';
@@ -3480,6 +3770,8 @@ function finishPuzzle(){
   state.snapFx = [];
   state.cacheDirty = true;
   $('dragLayer').innerHTML = '';
+  state.stars = countStars(); lsSet('pj.stars', state.stars);
+  renderWallet();
   ensureAudio(); soundComplete(); vibrate([12, 30, 12]);
   showComplete();
 }
@@ -3552,6 +3844,26 @@ function bindEvents(){
   $('langClose').addEventListener('click', function(){ soundTap(); closeLangSheet(); });
   $('langSheet').addEventListener('click', function(e){ if(e.target === $('langSheet')) closeLangSheet(); });
   $('infoBtn').addEventListener('click', function(){ ensureAudio(); soundTap(); showScreen('info'); });
+  /* 상단 코인(+팩) 단추 — 홈·장르·상점 어디서든 코인팩 상점을 연다 */
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-open-shop]') : null;
+    if(!b) return;
+    ensureAudio(); soundTap();
+    if(state.screen === 'shop'){ $('scr-shop').scrollTop = 0; return; }
+    openShop(state.screen);
+  });
+  $('shopBack').addEventListener('click', function(){ soundTap(); showScreen(state.shopBack || 'start'); });
+  /* 코인팩 카드 — 실제 Google Play 빌링은 아직 연결 전이라 가짜 결제 없이 안내만 띄운다 */
+  $('packGrid').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.pack-card') : null;
+    if(!b) return;
+    ensureAudio(); soundTap();
+    openDialog({
+      icon: 'coin', title: T('shopSoonTitle'), body: T('shopSoonBody'), sub: '',
+      actions: [ { id: 'ok', label: T('shopOk'), primary: true, fn: closeDialog } ]
+    });
+  });
+  $('coinDialog').addEventListener('click', function(e){ if(e.target === $('coinDialog')) closeDialog(); });
   document.querySelectorAll('[data-go="start"]').forEach(function(b){ b.addEventListener('click', function(){ soundTap(); showScreen('start'); }); });
 
   $('playBack').addEventListener('click', function(){ soundTap(); showScreen((state.mode === 'daily' && state.daily) ? 'start' : 'genre'); });
@@ -3645,6 +3957,9 @@ function bindEvents(){
 window.__pjigsaw = {
   dailyPicIndex: dailyPicIndex,
   today: todayStr,
+  addCoins: addCoins, spendCoins: spendCoins, shouldShowAds: shouldShowAds,
+  openShop: openShop, coinPerStage: COIN_PER_STAGE, freeStages: FREE_STAGES,
+  packs: COIN_PACKS.map(function(p){ return { coins:p.coins, price:p.price, off:p.off, noAds:p.noAds }; }),
   picsMeta: function(){ return PICS.map(function(p){ return { id:p.id, kind:p.kind, genre:p.genre, sub:p.sub || null, stage:p.stage, src:p.src, spr:p.spr || null }; }); },
   getState: function(){
     var placed = [];
@@ -3659,7 +3974,8 @@ window.__pjigsaw = {
         arr.push({
           n: si + 1, pieces: stagePieces(si), cols: stageGrid(si)[0], rows: stageGrid(si)[1],
           picIndex: stagePicIndex(gi, si), unlocked: stageUnlocked(gi, si), done: stageDone(gi, si),
-          locked: !stageUnlocked(gi, si)
+          locked: !stageUnlocked(gi, si),
+          free: stageFree(si), coinLocked: stageCoinLocked(gi, si), paid: stagePaidOpen(gi, si)
         });
       }
       return arr;
@@ -3704,7 +4020,28 @@ window.__pjigsaw = {
         mode: $('scr-viewer').getAttribute('data-mode'), src: $('viewerImg').getAttribute('src'),
         visible: !$('scr-viewer').hidden
       },
-      sound: !!state.sound
+      sound: !!state.sound,
+      coins: state.coins, noAds: !!state.noAds, stars: state.stars, shopBack: state.shopBack,
+      coinPerStage: COIN_PER_STAGE, freeStages: FREE_STAGES, startCoins: START_COINS,
+      shop: {
+        visible: !$('scr-shop').hidden,
+        scrollTop: $('scr-shop').scrollTop,
+        packs: Array.prototype.map.call(document.querySelectorAll('#packGrid .pack-card'), function(el){
+          return { i: Number(el.dataset.pack), text: el.textContent.replace(/\s+/g, ' ').trim(), aria: el.getAttribute('aria-label'), noAds: el.classList.contains('noads'), wide: el.classList.contains('wide') };
+        }),
+        note: (document.querySelector('.shop-note') || {}).textContent || '',
+        fine: (document.querySelector('.shop-fine') || {}).textContent || ''
+      },
+      dialog: {
+        open: !$('coinDialog').hidden,
+        title: $('cdTitle').textContent, body: $('cdBody').textContent, sub: $('cdSub').textContent,
+        actions: Array.prototype.map.call(document.querySelectorAll('#cdActions .cd-btn'), function(el){ return { id: el.dataset.cdAct, label: el.textContent, primary: el.classList.contains('primary') }; })
+      },
+      toast: { show: $('coinToast').classList.contains('show'), text: $('coinToast').textContent },
+      wallets: Array.prototype.map.call(document.querySelectorAll('.wallet'), function(el){
+        var r = el.getBoundingClientRect(); var cb = el.querySelector('[data-open-shop]');
+        return { id: el.id, text: el.textContent.replace(/\s+/g, ' ').trim(), visible: r.width > 0 && r.height > 0, aria: cb ? cb.getAttribute('aria-label') : '' };
+      })
     };
   },
   getMetrics: function(){
