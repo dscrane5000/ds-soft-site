@@ -4392,7 +4392,8 @@
     if(S){ r=Math.max(r, far(S.frameRear), far(S.cwBack), far(S.tail)); }
     if(G&&G.superstructure&&isFinite(Number(G.superstructure.tailM))) r=Math.max(r, Math.abs(Number(G.superstructure.tailM)));
     if(G&&G.counterweight&&isFinite(Number(G.counterweight.backM))) r=Math.max(r, Math.abs(Number(G.counterweight.backM)));
-    return Math.max(4, r+0.6);
+    /* v82: 여유 0.6 m 제거 — 최소 반경(예: LTM 1400 발라스트 5.6 m) 그대로까지 붙일 수 있게. 하한 4 m. */
+    return Math.max(4, r);
   }
   /* v65: 크레인 좌우 끌기(pan). craneX = 선회 중심의 가로 위치(m, 음수 = 왼쪽).
      건물은 bldD(세계 좌표) 자리에 그대로 있고, 크레인 피벗에서 본 건물 거리는 bldD - craneX 다.
