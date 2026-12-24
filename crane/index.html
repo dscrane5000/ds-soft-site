@@ -4940,6 +4940,7 @@
     var maxX=Math.max(cxZ+txZ+jHeadPad, cxZ+OFF+bdxZ+0.4, cxZ+Math.max(Number(V.bumper)||7, EXTz.B)+1.4, cxZ+bodyRZ+0.6);
     if(bldOnZ) maxX=Math.max(maxX, state.bldD+bldWZ+0.5);
     var maxY=Math.max(tyZ+0.9, hyZ+0.5, (Number(V.cab2Top)||3.4)+0.6, 5.0);
+    if(model && model.id==='liebherr-ltm-1400-6-1') maxY=Math.max(maxY, 6.85);   /* v86: 140 t 발라스트 탑 꼭대기 6.54 + 여유 */
     if(bldOnZ) maxY=Math.max(maxY, state.bldH+0.9);
     if(hookBot+0.1>maxY) maxY=hookBot+0.1;
     /* v65: 붐 0° 부근 + 지브 각도로 지브 끝·훅이 지면 아래로 내려가는 자세 — 아래쪽(음수 높이)도 프레임에 넣는다.
@@ -5020,6 +5021,7 @@
     var xMin0=-(rearExt*K+0.30);
     var xMin=cx0+xMin0;
     var maxTipX=Math.max(6, Math.abs(EXTf.RR)+1.2, bodyR+0.6), maxTipY=Math.max(6,(V.cab2Top||3.4)*K), lowY=0;
+    if(model && model.id==='liebherr-ltm-1400-6-1') maxTipY=Math.max(maxTipY, 6.85);   /* v86: 140 t 발라스트 탑 꼭대기 6.54 + 여유 */
     var offs=frameJibOffsets(maxJib);
     var th=0;
     while(th<=ANG_MAX+1e-9){
@@ -5984,11 +5986,74 @@
       fr(pxC-pw-0.025,pxC+pw+0.025,roof-0.02,pBase,'#6f7b86','#39434e',SW1,0.02);
       root=pe;
     }
+    /* ---------- v86: Liebherr LTM 1400-6.1 트럭 캡·엔진 후드 (공식 데이터시트 S3696.01 Maße 측면도 실측) ----------
+       정호 님 2026-12-24 15:11: "크레인 모양이 완전 무슨 장난감 같다" / "실제 그 모델로 해서 웨이트, 카운터웨이트까지 똑같게".
+       LTM 1400 은 1055 계열과 달리 캡이 낮고(지붕 2.37 m) 후드가 길고 낮다(윗면 2.32 m). 도면 실측(m, 선회 중심 +x=앞):
+         앞범퍼 11.571 · 캡 몸통 9.76…11.37(지붕 2.37, 앞 사선 11.37→11.07) · 후드 9.76…6.30(2.32 → 2.10) ·
+         배기통 5.87(꼭대기 2.66). 1055 용 drawATCabLtm/drawATEngineLtm(지붕 2.86)은 그대로 두고 1400 만 이 함수를 쓴다. */
+    function drawATCab1400(B,ft,pb){
+      var p0=root; var cg=gnew({'data-truckcab':'1'}); root=cg;
+      var roof=2.37, cR=B-1.81, face=B-0.20;
+      MP([[face,1.06],[face,1.30],[face-0.30,2.26],[face-0.38,roof-0.03],[face-0.47,roof],[cR+0.04,roof],[cR,roof-0.05],[cR,1.06]],'url(#gDeck)',YEL_LINE,SW0);
+      /* 앞 사선 앞유리 */
+      MP([[face-0.05,1.42],[face-0.33,2.20],[face-0.45,2.20],[face-0.45,1.42]],'#5b8fb0','#2c4b60',SW1,0.97,{'data-window':'1'});
+      /* 옆 창(큰 도어 창) */
+      MP([[face-0.49,1.46],[face-0.49,2.22],[cR+0.30,2.22],[cR+0.30,1.46]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+      if(true){ var sv=root; var dc=gnew({'data-detail':'zoom'}); root=dc;
+        fl(face-0.30,1.52,face-0.56,2.12,'#8fb9d4',SW2,.75);
+        fl(cR+0.74,1.48,cR+0.74,2.20,'#2c4b60',SW2,.7);
+        fl(cR+0.32,2.16,face-0.51,2.16,'#2c4b60',SW2,.55);
+        root=sv; }
+      /* 도어 선·손잡이 */
+      fl(cR+0.64,1.10,cR+0.64,roof-0.07,YEL_LINE,SW1,.95,null,{'data-door':'1'});
+      fl(cR+0.74,1.70,cR+0.88,1.70,'#fff2a0',1.2,.95);
+      /* 아래 회색 스커트 + 앞 하부 판 */
+      MP([[face+0.02,1.06],[face+0.02,0.90],[face-0.10,0.80],[cR+0.12,0.80],[cR+0.12,1.06]],'#333d48',C_LINE2,SW1);
+      fr(face+0.03,face+0.14,0.60,1.00,'#2f3843',C_LINE,SW1);
+      el('circle',{cx:SXf(face+0.07).toFixed(1),cy:Y(1.15).toFixed(1),r:Math.max(1.0,0.075*s),fill:'#ffe98a',stroke:YEL_LINE,'stroke-width':SW2},root);
+      /* 사이드 미러 */
+      var sv2=root; var mg=gnew({'data-mirror':'1'}); root=mg;
+      fl(face-0.44,2.30,face-0.05,2.34,C_HI,SW1,.95);
+      fr(face-0.10,face+0.06,2.02,2.40,'#2f3843',C_HI,SW1,1);
+      fl(face-0.02,2.08,face-0.02,2.36,'#4e7794',SW2,.8);
+      root=sv2;
+      if(true){ var sv3=root; var dz=gnew({'data-detail':'zoom'}); root=dz;
+        fl(face-0.66,roof+0.04,cR+0.30,roof+0.04,C_HI,SW1,.8);
+        fr(cR+0.92,cR+1.04,roof,roof+0.10,'#2f3843',C_HI,SW1);
+        root=sv3; }
+      root=p0;
+    }
+    function drawATEngine1400(B,ft,RR){
+      var xF=B-1.81, xLo=6.30, xSl=7.35, top=2.32, topR=2.10;
+      if(ft>top-0.30){ top=ft+0.38; topR=ft+0.16; }
+      MP([[xLo,ft-0.01],[xLo,topR-0.05],[xLo+0.10,topR],[xSl,top],[xF,top],[xF,ft-0.01]],'url(#gDeck)',YEL_LINE,SW0,undefined,{'data-engine':'1'});
+      if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
+        fl(xLo+0.16,topR-0.10,xF-0.16,top-0.10,'#b99900',SW2,.55);
+        fl(xLo+0.12,ft+0.24,xF-0.10,ft+0.24,'#b99900',SW2,.6);
+        for(var i=0;i<4;i++){ var lx=xLo+0.55+i*0.75; fl(lx,ft+0.34,lx,topR-0.16,'#b99900',SW2,.45); }
+        root=sv; }
+      /* LIEBHERR 글씨 — 1400 도면은 노란 후드 위 검은 글씨(1055 처럼 진한 띠가 아니다) */
+      var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
+      if(MAKER){ var nt=el('title',{},root); nt.textContent=String(MAKER).toUpperCase(); }
+      var bt=el('text',{'x':SXf(xF-0.85).toFixed(1),'y':Y(ft+0.30).toFixed(1),'text-anchor':'middle',
+        'fill':'#20242a','font-size':(0.125*s).toFixed(1),'font-weight':'800','letter-spacing':(0.02*s).toFixed(1),
+        'font-family':'Barlow Condensed, Pretendard, sans-serif','data-brand-text':'1'},root);
+      bt.textContent=String(MAKER).toUpperCase();
+      root=sv2;
+      /* 배기통 — 후드 뒤 끝 위로 솟는 회색 파이프 */
+      var pe=root; var eg=gnew({'data-exhaust':'1'}); root=eg;
+      var pxC=5.87, pw=0.075, pTop=2.66, pBase=topR-0.06;
+      fl(pxC,pBase,pxC,pTop-0.06,'#8d979f',Math.max(1.6,pw*2*s),.98);
+      el('ellipse',{cx:SXf(pxC+0.01).toFixed(1),cy:Y(pTop-0.06).toFixed(1),rx:(pw*s).toFixed(1),ry:(0.06*s).toFixed(1),fill:'#8d979f',stroke:'#39434e','stroke-width':SW1},root);
+      fr(pxC-pw-0.025,pxC+pw+0.025,topR-0.36,pBase,'#6f7b86','#39434e',SW1,0.02);
+      root=pe;
+    }
     function drawAT(){
       SX_SHIFT=bodyShiftNow();   /* v71: AT 는 보통 0 (body fx=0 이 이미 회전축 model x=0) — KA-2200 만 회전축만큼 이동 */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       var ft=Number(V.frameTop)||1.94, pb=Number(V.panelBot)||0.62, ra=r+0.06;
       var IS_LTM_AT=(String((model&&model.id)||'').indexOf('liebherr-ltm-')===0);
+      var IS_1400=(String((model&&model.id)||'')==='liebherr-ltm-1400-6-1');   /* v86: LTM 1400-6.1 전용 도해 분기 */
       if(IS_LTM_AT){
         /* v79 LTM 캐리어 — 공식 도면·실차 사진대로 (LTM 29기종 공용, 수치는 기종 데이터) */
         var raL=r+0.08, oxF=Number(V.outrigF), oxR=Number(V.outrigR);
@@ -6036,15 +6101,15 @@
         }
         el('circle',{cx:SXf(RR+0.055).toFixed(1),cy:Y(0.95).toFixed(1),r:Math.max(0.9,0.055*s),fill:'#e0443a',opacity:.9},root);
         /* 5) 트럭 캡 · 엔진 후드 */
-        drawATCabLtm(B,ft,pb);
-        drawATEngineLtm(B,ft,RR);
+        if(IS_1400){ drawATCab1400(B,ft,pb); drawATEngine1400(B,ft,RR); }
+        else { drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR); }
         /* 6) 아웃트리거(앞·뒤) — 앞: 캡 문 뒤(앞바퀴 바로 앞), 뒤: 뒷바퀴 바로 뒤 */
         drawOutLtm(oxF,+1,0,ft,pb,r);
         drawOutLtm(oxR,-1,1,ft,pb,r);
         /* 6-b) v80: 은색 다이아몬드무늬 공구통 (정호 님 2026-12-23 실차 사진) —
            뒤 아웃트리거 상자 위에 얹히고 사다리(루버) 뒤쪽으로만 간다. 상부(카운터웨이트)가 돌 때 걸리지 않게
            윗면은 카운터웨이트 밑면(cwBase) 아래로 낮게 둔다. 바퀴보다 먼저 그려 뒤바퀴에 조금 가린다. */
-        (function(){
+        if(!IS_1400)(function(){
           var topOut=Math.max(pb+0.55, ft-0.14);
           var cwBaseM=Number((G&&G.counterweight&&G.counterweight.baseM)||(G&&G.sil&&G.sil.cwBase)||2.26);
           var yTop=Math.min(ft+0.27, cwBaseM-0.07);
@@ -6149,9 +6214,11 @@
       /* 8) 선회 테이블 링 + 상부 베이스 */
       var supB=ft+0.22, supBase=supB+0.30;
       var pt=root; var tg=gnew({'data-turntable':'1'}); root=tg;
-      fr(-1.15,1.15,ft,supB,'#39434e',C_LINE,SW1);
+      var ringW=IS_1400?1.60:1.15;   /* v86: LTM 1400 은 선회 베어링(테이블)이 크다 */
+      fr(-ringW,ringW,ft,supB,'#39434e',C_LINE,SW1);
       if(true){ var dt=gnew({'data-detail':'zoom'}); root=dt;
-        for(var ti=0; ti<9; ti++){ var tbx=-0.96+ti*0.24; fl(tbx, ft+0.03, tbx, ft+0.16, C_HI, SW2, .8); }
+        if(IS_1400){ for(var ti=0; ti<11; ti++){ var tbx=-1.35+ti*0.27; fl(tbx, ft+0.03, tbx, ft+0.16, C_HI, SW2, .8); } }
+        else { for(var ti2=0; ti2<9; ti2++){ var tbx2=-0.96+ti2*0.24; fl(tbx2, ft+0.03, tbx2, ft+0.16, C_HI, SW2, .8); } }
         root=tg;
       }
       root=pt;
@@ -6167,6 +6234,109 @@
            그 뒤 윈치 드럼 뒤끝 +505(총 4005), 상부 운전석 −530…+1440 mm.
          · 좌표는 선회축 S0=slewAxisX() 기준 model x(m, + = 건물 쪽) — 반전 기종(KA-2200)도 같은 식.
          · 기종 배율 atK = |cwBack|/3.5 (1055 = 1.0, 0.92~1.50 으로 제한). */
+      if(IS_1400){
+        /* ---------- v86: LTM 1400-6.1 전용 상부(선회체) — 공식 데이터시트 S3696.01 Maße 측면도 · p10 VarioBallast · p15 Transportplan 실측 ----------
+           정호 님 2026-12-24 15:11: "크레인 모양이 완전 무슨 장난감 같다" / "실제 그 모델로 해서 웨이트, 카운터웨이트까지 똑같게".
+           기존 v76 공용 상부는 꼬리 반폭 비율 atK=1.5 로 상부를 통째로 1.5 배 키운 것이라 1400 과 비례가 달랐다.
+           여기서는 도면 실측(m, 선회 중심 fx=0, +x=앞 = 건물 쪽)으로 1400 만 다시 그린다:
+             · 상부 운전실 −0.03…+1.93, 바닥 2.19, 지붕 3.85, 앞 사선 창(1.80→1.60 / 2.60→3.66), 창 0.07…1.82 · 2.5…3.8
+             · 붐 피벗 타워 −2.25…−0.03, 꼭대기 3.55(앞)→3.95(피벗 뒤), 피벗 fx=−1.75(숫자 그대로)
+             · 꼬리 블록 −3.50…−2.25, 윗면 3.96, 밑면 2.12→2.62, 꼬리 뒤 위 난간 −3.62
+             · VarioBallast 140 t: 5 t 판(0.40) + 10 t 판 6장(0.68) = 4.48 m 짜리 탑 2개(측면도에는 1개로 보인다),
+               최소 반지름 R 5.60 m → 발라스트 앞끝 −3.55·뒤끝 −5.60, 판 크기 2.05(가로)×2.05~2.11(앞뒤)×0.40/0.68(두께),
+               받침 트레이 1.90…2.06(VarioBallast 받침 암으로 꼬리 밑과 이어진다)
+             · 윈치 드럼은 상부 안에 들어가므로 1055 처럼 카운터웨이트 뒤로 튀어나오지 않는다 — 그리지 않는다.
+           숫자(선회축·반경·B/D·하중표·bldDMin 5.6)는 하나도 바꾸지 않는다 — 그림만 실차 비례. */
+        var S0=slewAxisX();
+        var atK=1;
+        function SX4(x){ return X(S0+x); }
+        function sp4(pts,fill,stroke,w,op,attrs){ var o=attrs||{}; o.points=pts.map(function(q){ return SX4(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1); }).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(w==null?1:w); o['stroke-linejoin']='round'; if(op!=null) o.opacity=op; return el('polygon',o,root); }
+        function sr4(x0,x1,y0,y1,fill,stroke,w,rx,attrs){ var o=attrs||{}; o.x=Math.min(SX4(x0),SX4(x1)).toFixed(1); o.y=Math.min(Y(y0),Y(y1)).toFixed(1); o.width=Math.max(0.8,Math.abs(x1-x0)*s).toFixed(1); o.height=Math.max(0.8,Math.abs(y1-y0)*s).toFixed(1); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(w==null?1:w); if(rx) o.rx=rx; return el('rect',o,root); }
+        function sl4(x0,y0,x1,y1,stroke,w,op,dash,attrs){ var o=attrs||{}; o.x1=SX4(x0).toFixed(1); o.y1=Y(y0).toFixed(1); o.x2=SX4(x1).toFixed(1); o.y2=Y(y1).toFixed(1); o.stroke=stroke; o['stroke-width']=w; o['stroke-linecap']='round'; o.opacity=(op==null?1:op); o['stroke-dasharray']=dash||'none'; return el('line',o,root); }
+        function sc4(x,y,rM,fill,stroke,sw,attrs){ var o=attrs||{}; o.cx=SX4(x).toFixed(1); o.cy=Y(y).toFixed(1); o.r=(rM*s).toFixed(1); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?1:sw); return el('circle',o,root); }
+        var CW_X1=-3.55, CW_X0=-5.60, CW_Y0=2.06, CW_TOP=6.54;   /* 140 t 발라스트 탑: 2.06 + 0.40 + 6×0.68 = 6.54 */
+        /* (1) VarioBallast 발라스트 — 받침 트레이 + 5 t 판 1장 + 10 t 판 6장 (꼬리 뒤에서 보이므로 꼬리보다 먼저) */
+        UP_DEF.push(function(){
+          var pw=root; var trg=gnew({'data-ballast-tray':'1'}); root=trg;
+          sr4(CW_X0-0.08, -3.42, 1.90, 2.06, '#3b4652', C_LINE, SW1, 0.01);
+          sr4(CW_X0+0.10, -3.56, 1.90, 1.95, '#2c353f', C_LINE2, SW1, 0);
+          sr4(CW_X0+0.02, CW_X0+0.16, 2.06, 2.14, '#4e5a67', C_LINE2, SW1, 0);
+          root=pw;
+          var cwg=gnew({'data-cw':'1','data-cw-t':'140'}); root=cwg;
+          sr4(CW_X0, CW_X1, CW_Y0, CW_Y0+0.40, 'url(#gDeck)', YEL_LINE, SW0, 0.015, {'data-cw-slab':'5'});
+          for(var si=0; si<6; si++){
+            var y0=CW_Y0+0.40+si*0.68, y1=y0+0.68;
+            sr4(CW_X0, CW_X1, y0, y1, 'url(#gDeck)', YEL_LINE, SW0, 0.015, {'data-cw-slab':'10'});
+          }
+          var d1=gnew({'data-detail':'zoom'}); root=d1;
+          sl4(CW_X0+0.03, CW_Y0+0.40, CW_X1-0.03, CW_Y0+0.40, '#7a6200', SW2, .9);
+          for(var k=1; k<=6; k++){ var yy=CW_Y0+0.40+k*0.68; sl4(CW_X0+0.03, yy, CW_X1-0.03, yy, '#7a6200', SW2, .85); }
+          root=cwg;
+          /* 판 옆면 표식 — 실차 사진(2026-04 LTM 1400-6.1 Montagrues)의 검은 삼각 문양 2줄 + LIEBHERR 글씨 자리 */
+          var d2=gnew({'data-detail':'zoom','data-ballast-mark':'1'}); root=d2;
+          for(var si2=0; si2<6; si2++){
+            var ya=CW_Y0+0.40+si2*0.68, yb=ya+0.68;
+            sp4([[CW_X0+0.12,ya+0.05],[CW_X0+0.48,ya+0.05],[CW_X0+0.48,yb-0.05]],'#1b1b1b','none',0,.92);
+            sp4([[CW_X0+0.52,yb-0.05],[CW_X0+0.88,yb-0.05],[CW_X0+0.52,ya+0.05]],'#1b1b1b','none',0,.92);
+            for(var t2=0;t2<5;t2++){ sl4(CW_X1-0.98+t2*0.13, ya+0.37, CW_X1-0.98+t2*0.13, ya+0.45, '#2b2b2b', Math.max(0.7,0.04*s), .85); }
+          }
+          /* 맨 위 판 고리(양중 고리) */
+          fr(CW_X0+0.30, CW_X0+0.42, CW_TOP, CW_TOP+0.10, '#4e5a67', C_LINE2, SW1);
+          fr(CW_X1-0.42, CW_X1-0.30, CW_TOP, CW_TOP+0.10, '#4e5a67', C_LINE2, SW1);
+          root=cwg; root=pw;
+        });
+        /* (2) 꼬리 블록 · 붐 피벗 타워 · VarioBallast 받침 암 */
+        UP_DEF.push(function(){
+          var pw=root;
+          var vbg=gnew({'data-varioballast':'1'}); root=vbg;
+          sp4([[-3.38,2.12],[-3.56,1.92],[-3.42,1.88],[-2.92,2.02],[-2.92,2.30]],'#3b4652',C_LINE,SW1);
+          sc4(-2.98,2.20,0.11,'#5b6570',C_LINE,SW1);
+          root=pw;
+          var tg2=gnew({'data-tailblock':'1'}); root=tg2;
+          sp4([[-3.50,2.64],[-3.50,3.96],[-2.25,3.96],[-2.25,2.12],[-3.02,2.12],[-3.28,2.44],[-3.50,2.64]],'url(#gDeck)',YEL_LINE,SW0);
+          var dt=gnew({'data-detail':'zoom'}); root=dt;
+          sl4(-3.40,2.86,-2.32,2.86,'#8a6f00',SW2,.6);
+          sl4(-3.30,3.30,-2.32,3.30,'#8a6f00',SW2,.55);
+          sl4(-2.96,2.30,-2.96,3.86,'#8a6f00',SW2,.55);
+          sl4(-3.22,3.06,-2.32,3.06,'#4a3c00',SW2,.5,null,{'data-louver':'1'});
+          sc4(-3.28,2.72,0.13,'#3b4652',C_LINE,SW1);
+          sl4(-3.62,3.98,-3.62,4.12,'#c8d2dc',Math.max(0.9,0.035*s),.9);
+          sl4(-3.62,4.12,-2.40,4.12,'#c8d2dc',Math.max(0.9,0.035*s),.9);
+          root=tg2;
+          var hg=gnew({'data-boomhouse':'1'}); root=hg;
+          sp4([[-2.25,2.16],[-2.25,3.96],[-1.15,3.96],[-0.72,3.70],[-0.03,3.55],[-0.03,2.16]],'url(#gDeck)',YEL_LINE,SW0);
+          var lv=gnew({'data-detail':'zoom'}); root=lv;
+          for(var li=0; li<4; li++){ sl4(-2.00, 2.40+li*0.15, -1.18, 2.40+li*0.15, '#8a6f00', SW2, .75, null, {'data-louver':'1'}); }
+          sl4(-1.10,2.30,-1.10,3.64,'#8a6f00',SW2,.55);
+          sl4(-2.04,2.30,-2.04,3.86,'#8a6f00',SW2,.55);
+          sl4(-0.58,2.30,-0.58,3.65,'#8a6f00',SW2,.5);
+          sc4(-1.75, 3.80, 0.44, '#3b4652', C_LINE, SW1);
+          sc4(-1.75, 3.80, 0.30, 'none', YEL_LINE, SW1);
+          root=hg; root=pw;
+        });
+        /* (3) 상부 운전실 캡 — −0.03…+1.93, 바닥 2.19, 지붕 3.85 */
+        UP_DEF.push(function(){
+          var pco=root; var cabG=gnew({'data-opcab':'1'}); root=cabG;
+          sp4([[-0.03,2.19],[1.93,2.19],[1.93,2.44],[1.60,3.50],[1.49,3.79],[1.33,3.85],[-0.03,3.85]],'url(#gDeck)',YEL_LINE,SW0);
+          sp4([[1.80,2.60],[1.62,3.66],[1.30,3.76],[0.95,3.76],[0.95,2.60]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+          sp4([[0.86,2.66],[0.86,3.80],[0.18,3.80],[0.18,2.92]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+          sl4(0.90,2.24,0.90,3.80,YEL_LINE,SW1,.9,null,{'data-door':'1'});
+          sl4(1.04,2.62,1.04,2.82,'#fff2a0',1.2,.95);
+          var dc2=gnew({'data-detail':'zoom'}); root=dc2;
+          sl4(1.72,2.72,1.56,3.62,'#8fb9d4',SW2,.7);
+          sl4(0.95,3.70,0.18,3.70,'#2c4b60',SW2,.7);
+          sl4(0.52,2.70,0.52,3.74,'#2c4b60',SW2,.65);
+          sl4(0.12,2.19,0.12,2.04,'#93a3b4',SW1,.85);
+          sl4(0.12,2.04,0.82,2.04,'#93a3b4',SW1,.85);
+          root=cabG; root=pco;
+        });
+        if(typeof window!=='undefined') window.__v86_1400={S0:S0, cw0:CW_X0, cw1:CW_X1, cwTop:CW_TOP, cwBase:CW_Y0, tray:1.90, cabR:-0.03, cabF:1.93, cabTop:3.85, tail:-3.50, pivot:-1.75, pivotH:PIVH, tailRail:-3.62};
+        if(typeof window!=='undefined') window.__v76AT={S0:S0, k:1, tail:5.6, rootX:-1.75, over:0, wr:0,
+          cwB:-5.60, cwF:-3.55, cwT:CW_TOP, cwBase:1.90, bTop:3.96, cabR:-0.03, cabF:1.93, cabT:3.85, winX:-5.60, winY:CW_TOP, liftBase:AT_LIFT_BASE, flip:BODY_FLIP?1:0};
+        /* (4) 붐 상승 실린더 — 하단은 그려지는 붐 피벗(OFFD) 앞 0.81 m, 기계실(타워) 안에 묻힌다 */
+        var atLiftX=OFFD+AT_LIFT_BASE;
+        LIFT_DEF.push((function(ax0,ay0,u0,yc){ return function(){ drawLiftCyl(ax0,ay0,u0,yc); }; })(atLiftX, ft+0.22, Math.max(1.4, Math.min(2.0, 0.065*L)), null));
+      } else {
       var S0=slewAxisX();
       var atTailM=Math.abs(Number(V.cwBack))||3.5;
       var atK=atKof(V);
@@ -6270,6 +6440,7 @@
       if(atLiftX>=S0+cwB-0.01 && atLiftX<=S0+cwF+0.01){ if((ft+0.22)<cwBase) atLiftClip=cwBase; }
       else if(atLiftX>=S0+cwF-0.01 && atLiftX<=S0+cR2+0.01){ if((ft+0.22)<supBase) atLiftClip=supBase; }
       LIFT_DEF.push((function(ax0,ay0,u0,yc){ return function(){ drawLiftCyl(ax0,ay0,u0,yc); }; })(atLiftX, ft+0.22, Math.max(1.4, Math.min(2.0, 0.065*L)), atLiftClip));
+      }
     }
     /* 차체·슈퍼구조 그룹 — VEH_K=1 이라 좌표를 그대로 쓴다(1 m = 1 m).
        data-veh 는 차체 그림 묶음 표시 — 왼쪽 세로 레일(#ovLeft) 높이를 이 묶음 꼭대기에서 끊는다.
