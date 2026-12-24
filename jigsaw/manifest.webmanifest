@@ -1,9 +1,9 @@
 {
- "id": "/jigsaw-pwa/",
+ "id": "/jigsaw/",
  "name": "실사 직소 퍼즐",
  "short_name": "실사 직소 퍼즐",
- "start_url": "/jigsaw-pwa/",
- "scope": "/jigsaw-pwa/",
+ "start_url": "/jigsaw/",
+ "scope": "/jigsaw/",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#7fb3d9",

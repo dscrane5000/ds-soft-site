@@ -1,9 +1,9 @@
 {
- "id": "/crane-pwa/",
+ "id": "/crane/",
  "name": "크레인 제원표",
  "short_name": "크레인 제원표",
- "start_url": "/crane-pwa/",
- "scope": "/crane-pwa/",
+ "start_url": "/crane/",
+ "scope": "/crane/",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#0b2b5c",
