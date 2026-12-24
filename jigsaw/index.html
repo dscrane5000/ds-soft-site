@@ -3761,8 +3761,22 @@ applyLang();
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
 <script>
 (function(){
+  /* 뒤로 가기 = 앱 종료 확인.
+     확인을 누르면 그 자리에서 앱 밖(이전 화면)으로 바로 나간다.
+     - 홈 화면에서 설치형 앱처럼 연 경우(standalone)에는 CloseWatcher 로 뒤로 가기를 받는다.
+       방문 기록을 쌓지 않으므로 확인 시 window.close() 로 앱이 바로 닫힌다.
+     - 브라우저 탭에서는 방문 기록 가드를 딱 하나만 쌓아 popstate 로 받는다.
+     - 확인을 누르면 쌓인 가드와 앱 첫 기록까지 한 번에 지나 이전 화면으로 나간다. */
   var cnt=0, quit=false, dlg=null;
-  function sync(){ while(cnt<1){ try{ history.pushState({jigBack:1},''); cnt++; }catch(e){ break; } } }
+  var baseLen=history.length;   /* 가드를 쌓기 전 이 탭의 방문 기록 길이 */
+  var standalone=false;
+  try{ standalone=(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true; }catch(e){}
+  var useCW=standalone && ('CloseWatcher' in window);
+  var cw=null;
+  function sync(){
+    if(useCW || quit) return;
+    while(cnt<1){ try{ history.pushState({jigBack:1},''); cnt++; }catch(e){ break; } }
+  }
   function ask(){
     if(dlg) return;
     dlg=document.createElement('div'); dlg.id='exitDlg';
@@ -3773,12 +3787,37 @@ applyLang();
     dlg.addEventListener('click',function(e){
       if(e.target.id==='exitOk'){
         dlg.remove(); dlg=null; quit=true;
-        try{ window.close(); }catch(err){}
-        setTimeout(function(){ if(window.closed||document.hidden) return; cnt=0; try{ history.go(-1); }catch(err){} },150);
+        exitNow();
         return;
       }
       if(e.target===dlg || e.target.id==='exitCancel'){ dlg.remove(); dlg=null; sync(); }
     });
+  }
+  function exitNow(){
+    var c=cnt; cnt=0;
+    try{ window.close(); }catch(err){}
+    setTimeout(function(){
+      if(window.closed||document.hidden) return;
+      /* 쌓인 가드 + 앱 첫 기록까지 한 번에 지나 이전 화면으로 나간다.
+         앞 기록이 없으면(홈 화면에서 바로 연 앱) 앱 첫 기록까지만 간다. */
+      var n=(baseLen>=2) ? (c+1) : c;
+      if(n>0){ try{ history.go(-n); }catch(err){} }
+    },150);
+  }
+  function arm(){
+    if(!useCW || quit) return;
+    try{
+      if(cw){ try{ cw.destroy(); }catch(e){} cw=null; }
+      var w=new CloseWatcher();
+      cw=w;
+      w.addEventListener('close',function(){
+        if(cw===w) cw=null;
+        if(quit) return;
+        if(dlg){ arm(); return; }   /* 확인창이 떠 있으면 창은 그대로 두고 뒤로 가기만 다시 받는다 */
+        if(inAppBack()){ arm(); return; }
+        arm(); ask();
+      });
+    }catch(e){ useCW=false; sync(); }
   }
   function inAppBack(){
     var ls=document.getElementById('langSheet');
@@ -3791,22 +3830,22 @@ applyLang();
     if(vis('scr-genre')){ var gg=document.querySelector('#scr-genre [data-go=\"start\"]'); if(gg){ gg.click(); return true; } }
     return false;
   }
-  window.addEventListener('popstate',function(){
-    if(quit) return;
-    if(cnt>0) cnt--;
-    if(dlg){ sync(); return; }
-    if(inAppBack()){ sync(); return; }
-    sync(); ask();
-  });
-  sync();
-  document.addEventListener('DOMContentLoaded', sync);
-  window.addEventListener('load', sync);
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden && !dlg) sync(); });
-  setInterval(function(){ if(!dlg && cnt < 1) sync(); }, 700);
-  ['pointerdown','touchstart','keydown'].forEach(function(ev){
-    window.addEventListener(ev, function(){ if(!dlg && cnt < 2){ try{ history.pushState({jigBack:1},''); cnt++; }catch(e){} } }, {passive:true});
-  });
+  if(useCW){
+    arm();
+  }else{
+    window.addEventListener('popstate',function(){
+      if(quit) return;
+      if(cnt>0) cnt--;
+      if(dlg){ sync(); return; }
+      if(inAppBack()){ sync(); return; }
+      sync(); ask();
+    });
+    window.addEventListener('load', sync);
+    window.addEventListener('pageshow',function(e){ if(e.persisted){ quit=false; cnt=0; sync(); } });
+    ['pointerdown','touchstart','keydown'].forEach(function(ev){
+      window.addEventListener(ev,function(){ if(!dlg && !quit && cnt<1) sync(); },{passive:true});
+    });
+  }
 })();
 </script>
 </body>
