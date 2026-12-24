@@ -3757,7 +3757,7 @@
   function slewSrc(){ var id=(meta&&meta.id)||''; return SLEW_SRC_MAP[id]||'est'; }
   function slewAxisX(){ return OFF + slewDx(); }        /* 회전축 model x */
   /* v98: 일본 3사 + DEMAG 40~70 t급(AC 40-2·AC 40 City·AC 45 City·AC 55-3·AC 60-3)은 앞작업(일본식) — 차체 운전실·앞범퍼가 건물 쪽, 엔진·카운터웨이트가 반대쪽. */
-  var DEMAG_JP_FLIP_IDS={'demag-ac-40-2':1,'demag-ac-40-city':1,'demag-ac-45-city':1,'demag-ac-55-3':1,'demag-ac-60-3':1};
+  var DEMAG_JP_FLIP_IDS={'demag-ac-40-2':1,'demag-ac-45-city':1,'demag-ac-55-3':1,'demag-ac-60-3':1};
   function makerFlips(){ var mk=String((meta&&meta.manufacturer)||(model&&model.manufacturer)||''); if(mk==='Tadano'||mk==='KATO'||mk==='KOBELCO') return true; var id=String((meta&&meta.id)||(model&&model.id)||''); return !!DEMAG_JP_FLIP_IDS[id]; }
   function bodyShiftNow(){ var sx=slewAxisX(); return makerFlips()? sx : -sx; }   /* 차체 fx=0(선회 중심)이 회전축 위에 오도록 하는 평행이동 */
   /* ---------- v75: RT 붐 그리기 피벗 오프셋 · 카운터웨이트·옆 판넬 규격 (그림 전용, 숫자 불변) ----------
