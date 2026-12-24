@@ -3759,5 +3759,35 @@ applyLang();
 })();
 </script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
+<script>
+(function(){
+  var cnt=0, quit=false, dlg=null;
+  function sync(){ while(cnt<1){ try{ history.pushState({jigBack:1},''); cnt++; }catch(e){ break; } } }
+  function ask(){
+    if(dlg) return;
+    dlg=document.createElement('div'); dlg.id='exitDlg';
+    dlg.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;font-family:Pretendard,system-ui,sans-serif;';
+    dlg.innerHTML='<div style="background:#181d23;color:#f1f4f7;border:1px solid #333b45;border-radius:14px;padding:22px 18px 14px;min-width:250px;max-width:82vw;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)"><div style="font-size:17px;margin-bottom:18px">앱을 종료하시겠습니까?</div><div style="display:flex;gap:10px"><button id="exitCancel" style="flex:1;padding:12px;border-radius:10px;border:1px solid #333b45;background:#20262e;color:#f1f4f7;font-size:16px">취소</button><button id="exitOk" style="flex:1;padding:12px;border-radius:10px;border:none;background:#5bc0ff;color:#0b1a2e;font-size:16px;font-weight:700">확인</button></div></div>';
+    document.body.appendChild(dlg);
+    sync();
+    dlg.addEventListener('click',function(e){
+      if(e.target.id==='exitOk'){
+        dlg.remove(); dlg=null; quit=true;
+        try{ window.close(); }catch(err){}
+        setTimeout(function(){ if(window.closed||document.hidden) return; cnt=0; try{ history.go(-1); }catch(err){} },150);
+        return;
+      }
+      if(e.target===dlg || e.target.id==='exitCancel'){ dlg.remove(); dlg=null; sync(); }
+    });
+  }
+  window.addEventListener('popstate',function(){
+    if(quit) return;
+    if(cnt>0) cnt--;
+    if(dlg){ sync(); return; }
+    sync(); ask();
+  });
+  window.addEventListener('load', sync);
+})();
+</script>
 </body>
 </html>
