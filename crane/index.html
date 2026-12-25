@@ -644,7 +644,7 @@
             <stop offset="0" stop-color="#4b5764"/><stop offset="1" stop-color="#333c47"/>
           </linearGradient>
           <linearGradient id="gCW" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#9aa4af"/><stop offset=".55" stop-color="#77818d"/><stop offset="1" stop-color="#59636e"/>
+            <stop offset="0" stop-color="#ffb02a"/><stop offset=".55" stop-color="#f2a000"/><stop offset="1" stop-color="#c98400"/>
           </linearGradient>
           <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#28313b" stroke-width="2"/>
@@ -3778,6 +3778,21 @@
       bw:{f:-3.45,b:-4.985,base:2.26,slabs:[[0.34,4,'10']]}}
   };
   function ltmDrawTop(id){ var q=LTM_NG[id]; return q? (q.top+0.31) : 0; }
+  /* ---------- v108i (2026-12-25 15:5x 정호 님 "웨이트가 왜 안 보여, 쭉 높이 쌓여져야 되는데") ----------
+     VEC(공식 Maße p.3 운반 자세 측면도 벡터) 기종에도 작업 자세 카운터웨이트 판을 회색으로 적층해 상부 뒤(−x)에 그린다.
+     운반 자세 도면에는 카운터웨이트가 없으므로, 공식 수동의 작업 자세 삽화(LTM_CW_WORK · LTM_NG.bw · Hubhöhen 실측)와
+     기종 치수(geometry.counterweight frontM/backM/baseM)에서 잡았다. 값 단위 m, 선회 중심 0, − = 뒤.
+     front=판 앞면 x · back=판 뒤끝 x(=테일) · base=밑면 높이 · top=꼭대기 높이 · n=판 장수 · slabs=판 두께 배열(밑에서부터, 있으면 n 대신).
+     ※ 1030-2-1·1090·1110·1150·1160·1060·1070·1120 = v108 Hubhöhen 삽화 실측(LTM_CW_WORK 그대로) · 1300-6-2·1350-6-1 = LTM_NG bw(VarioBallast 치수)
+       · 1400-6-1 = v86 발라스트 탑(5 t 1장 + 10 t 6장) · 1100-5-2 = v101 전용 상부 C1 판 5장. 1040-2-1·1050-3-1·1230-5-1·1250-5-1 은 공식 삽화 실측값이 없어
+       공식 Maße 치수(frontM/backM)와 운전실 바닥 높이(supBase 2.46)에 표준 0.34 m 판 3장으로 잡았다 — 삽화 실측값이 생기면 이 표만 고치면 된다. */
+  var LTM_VEC_CW={
+    /* 운반 자세 p3 도면에 카운터웨이트가 없는 기종만 여기 적는다 — 도면에 이미 그려진 기종은 그 벡터(오렌지 gCW)를 그대로 쓴다.
+       1300-6.2 = LTM_NG.bw (VarioBallast 96 t: 0.34 m 판 5장, f −4.03·b −4.985·base 2.26·top 3.96) · 1400-6.1 = v86 발라스트 탑(5 t 0.40 1장 + 10 t 0.68 6장, −5.60…−3.55, 2.06…6.54).
+       ※ 1050-3.1 은 v108g 에서 빠졌던 꼬리·팔레트 카운터웨이트를 v108i 에서 보강(_vec_patch.py)했으므로 여기 넣지 않는다. */
+    'liebherr-ltm-1300-6-2':{front:-4.03, back:-4.985, base:2.26, top:3.96, slabs:[0.34,0.34,0.34,0.34,0.34]},
+    'liebherr-ltm-1400-6-1':{front:-3.55, back:-5.60, base:2.06, top:6.54, slabs:[0.40,0.68,0.68,0.68,0.68,0.68,0.68]}
+  };
   /* v108g: Liebherr LTM 17기종 공식 Maße p.3 측면도 벡터 도해(ltm_vec.js). 없으면 종전 도해 그대로. */
   var LTM_VEC=(typeof window!=='undefined' && window.LTM_VEC_DRAW)?window.LTM_VEC_DRAW:{};
   function slewSrc(){ var id=(meta&&meta.id)||''; return SLEW_SRC_MAP[id]||'est'; }
@@ -6629,6 +6644,28 @@
         el('circle',{cx:X(S0u-Number(cw0.f||0)).toFixed(1),cy:Y(Number(cw0.b||2)).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},cwg);
         root=p0;
       });
+      /* v108i: VEC 기종 카운터웨이트 판 적층 — 회색 판(gCW) + 판 경계선(어둡게+밝게) — 9-c(v106 "웨이트는 회색으로") 와 같은 결. */
+      var cwv=LTM_VEC_CW[String((model&&model.id)||'')]||null;
+      if(cwv){
+        UP_DEF.push(function(){
+          var p0=root; var nsl=cwv.slabs?cwv.slabs.length:(cwv.n||3);
+          var cwg=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-front':String(cwv.front),'data-cw-back':String(cwv.back),'data-cw-top':String(cwv.top),'data-cw-base':String(cwv.base),'data-cw-slabs':String(nsl)}); root=cwg;
+          var xa=X(S0u+cwv.back), xb=X(S0u+cwv.front);
+          var rx0=Math.min(xa,xb), rw=Math.abs(xb-xa);
+          var y0=cwv.base, hTot=cwv.top-cwv.base;
+          for(var i=0;i<nsl;i++){
+            var t=cwv.slabs?cwv.slabs[i]:hTot/nsl; var ya=y0, yb=y0+t; y0=yb;
+            el('rect',{'x':rx0.toFixed(1),'y':Y(yb).toFixed(1),'width':Math.max(0.8,rw).toFixed(1),'height':Math.max(0.8,Math.abs(Y(yb)-Y(ya))).toFixed(1),'fill':'url(#gCW)','stroke':'#8794a3','stroke-width':SW0,'rx':(0.015*s).toFixed(1),'data-cw-slab':String(i+1)},root);
+          }
+          /* v108i (정호 님 15:47~15:49): 판 색은 차체와 같은 오렌지(gCW = gDeck 과 같은 값), 판 구분선은 금색 하나씩 */
+          var yy=cwv.base;
+          for(var j=0;j<nsl-1;j++){
+            yy+=(cwv.slabs?cwv.slabs[j]:hTot/nsl);
+            el('line',{'x1':(rx0+0.04*s).toFixed(1),'y1':Y(yy).toFixed(1),'x2':(rx0+rw-0.04*s).toFixed(1),'y2':Y(yy).toFixed(1),'stroke':'#e8c15a','stroke-width':Math.max(1.1,0.045*s),'opacity':0.95,'data-cw-line':'1'},root);
+          }
+          root=p0;
+        });
+      }
       if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:0, rootX:-slewDx(), over:0, wr:0, vec:1};
       var atLiftX=OFFD+AT_LIFT_BASE;
       LIFT_DEF.push((function(ax0,ay0,u0,yc){ return function(){ drawLiftCyl(ax0,ay0,u0,yc); }; })(atLiftX, ft0+0.22, Math.max(1.4, Math.min(2.0, 0.065*L)), null));
