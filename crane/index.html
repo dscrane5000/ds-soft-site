@@ -632,19 +632,19 @@
       <svg id="crane" viewBox="0 0 360 528" role="img" aria-label="LTM 1055-3.1">
         <defs>
           <linearGradient id="gBoom" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#ffe14a"/><stop offset=".6" stop-color="#ffd400"/><stop offset="1" stop-color="#e0b800"/>
+            <stop offset="0" stop-color="#ffb932"/><stop offset=".6" stop-color="#faa002"/><stop offset="1" stop-color="#d98a00"/>
           </linearGradient>
           <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#3e4753"/><stop offset="1" stop-color="#242b34"/>
           </linearGradient>
           <linearGradient id="gDeck" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffd93b"/><stop offset=".55" stop-color="#eec000"/><stop offset="1" stop-color="#c79b00"/>
+            <stop offset="0" stop-color="#ffb02a"/><stop offset=".55" stop-color="#f2a000"/><stop offset="1" stop-color="#c98400"/>
           </linearGradient>
           <linearGradient id="gBld" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#4b5764"/><stop offset="1" stop-color="#333c47"/>
           </linearGradient>
           <linearGradient id="gCW" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b3bcc6"/><stop offset=".55" stop-color="#8d98a4"/><stop offset="1" stop-color="#687380"/>
+            <stop offset="0" stop-color="#9aa4af"/><stop offset=".55" stop-color="#77818d"/><stop offset="1" stop-color="#59636e"/>
           </linearGradient>
           <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#28313b" stroke-width="2"/>
@@ -5508,7 +5508,7 @@
     /* 우리 앱 색 — 어두운 배경에서 읽히도록: 검정 캐리어(#28313b 계열)+노랑 상부(#ffd400 계열) */
     var SW0=1.0, SW1=0.7, SW2=0.5;
     var C_LINE='#8090a0', C_LINE2='#586573', C_HI='#a3b0bd', C_STEEL='#c8d2dc', C_BLK='#28313b', C_BLK2='#232b34', C_BLK3='#2c353f';
-    var YEL_LINE='#8a6f00', YEL_LINE2='#6b5600';
+    var YEL_LINE='#8794a3', YEL_LINE2='#5f6b78';   /* v108 (정호 님 12:14): 도해 모든 선은 회색 — 종전 노랑 계열 선(#8a6f00/#6b5600) 대체 */
     var RTK=1;
     var SXfLate=false;
     var LIFT_DEF=[];   /* v68: 붐 상승 실린더는 붐 폴리곤 위에 그려야 보이므로(rootScene 좌표) 나중에 그린다 */
@@ -5565,28 +5565,28 @@
       var rr=V.wheelR||0.68, x=SXf(axx), cy=Y(rr), rp=rr*s;
       var g=el('g',{'data-wheel':'1','data-axle-x':String(axx),'data-axle-i':String(i==null?0:i)},root);
       var pv=root; root=g;
-      el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:rp.toFixed(1),fill:'#131920',stroke:C_LINE,'stroke-width':SW0},root);
+      el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:rp.toFixed(1),fill:'#15181b',stroke:C_LINE,'stroke-width':SW0},root);
       if(rp>0.6){
-        el('circle',{'data-tread':'1',cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.985).toFixed(1),fill:'none',stroke:'#3b4652','stroke-width':Math.max(1.2,rp*0.085)},root);
+        el('circle',{'data-tread':'1',cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.985).toFixed(1),fill:'none',stroke:'#2c3136','stroke-width':Math.max(1.2,rp*0.085)},root);
         if(rp>6){
           var nt=fine?26:18;
           for(var ti=0;ti<nt;ti++){
             var aa=ti*2*Math.PI/nt+0.12;
             el('line',{x1:(x+Math.cos(aa)*rp*0.86).toFixed(1),y1:(cy+Math.sin(aa)*rp*0.86).toFixed(1),
               x2:(x+Math.cos(aa)*rp*0.99).toFixed(1),y2:(cy+Math.sin(aa)*rp*0.99).toFixed(1),
-              stroke:'#3b4652','stroke-width':Math.max(0.55,rp*0.035),'stroke-linecap':'round','data-detail':'zoom'},root);
+              stroke:'#2c3136','stroke-width':Math.max(0.55,rp*0.035),'stroke-linecap':'round','data-detail':'zoom'},root);
           }
         }
-        el('circle',{'data-rim':'1',cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.66).toFixed(1),fill:'#242d36',stroke:'#9aa7b4','stroke-width':SW1},root);
-        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.56).toFixed(1),fill:'none',stroke:'#4c5966','stroke-width':SW2},root);
-        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.46).toFixed(1),fill:'#333d48',stroke:'#7f8c99','stroke-width':SW1},root);
-        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.24).toFixed(1),fill:'#93a0ad',stroke:'#39434e','stroke-width':SW1},root);
+        el('circle',{'data-rim':'1',cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.66).toFixed(1),fill:'#191d21',stroke:'#5d6771','stroke-width':SW1},root);
+        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.56).toFixed(1),fill:'none',stroke:'#39424b','stroke-width':SW2},root);
+        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.46).toFixed(1),fill:'#23292f',stroke:'#4f5963','stroke-width':SW1},root);
+        el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.24).toFixed(1),fill:'#39424b',stroke:'#262d34','stroke-width':SW1},root);
         el('circle',{cx:x.toFixed(1),cy:cy.toFixed(1),r:(rp*0.08).toFixed(1),fill:'#10161c'},root);
         if(true){
           var bg2=gnew({'data-detail':'zoom'}); root=bg2;
           for(var bi=0;bi<8;bi++){
             var ba=bi*Math.PI/4+0.39;
-            el('circle',{cx:(x+Math.cos(ba)*rp*0.35).toFixed(1),cy:(cy+Math.sin(ba)*rp*0.35).toFixed(1),r:Math.max(0.45,rp*0.04).toFixed(1),fill:'#1b232c',stroke:'#66727f','stroke-width':0.3},root);
+            el('circle',{cx:(x+Math.cos(ba)*rp*0.35).toFixed(1),cy:(cy+Math.sin(ba)*rp*0.35).toFixed(1),r:Math.max(0.45,rp*0.04).toFixed(1),fill:'#14181c',stroke:'#4c565f','stroke-width':0.3},root);
           }
           root=pv;
         }
@@ -5730,7 +5730,7 @@
       wl(Tx,Ty,P[0],P[1],'#f4f8fb',wR*0.42,.95);
       /* 붐 밑면 부착 브래킷(붐 밑면에 딱 붙는 판) + 핀 */
       wp([bw(u-0.24,vh+0.09), bw(u+0.24,vh+0.09), bw(u+0.24,vh-0.05), bw(u-0.24,vh-0.05)], '#39434e', C_LINE, SW1, {'data-cyl-brk':'1'});
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.0,0.075*s),fill:'#12181e',stroke:'#ffd400','stroke-width':0.8},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.0,0.075*s),fill:'#12181e',stroke:'#8794a3','stroke-width':0.8},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base','data-hidden':'1',cx:X(ax0).toFixed(1),cy:Y(ay0).toFixed(1),r:Math.max(1.1,0.085*s),fill:'none',stroke:'none','stroke-width':0,opacity:0},root);
       root=pv;
       return g;
@@ -6047,7 +6047,7 @@
       var hip=Math.max(ft+0.45, Math.min(2.23, roof-0.55));
       MP([[xLd,ft-0.02],[xLd,hip],[xSl,hip+0.04],[xE,roof],[xF,roof],[xF,ft-0.02]],'url(#gDeck)',YEL_LINE,SW0);
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        if(xF-xE>0.60) fl(xE+0.05,roof-0.55,xF-0.04,roof-0.55,'#b99900',SW2,.6);
+        if(xF-xE>0.60) fl(xE+0.05,roof-0.55,xF-0.04,roof-0.55,'#8c97a4',SW2,.6);
         for(var i=0;i<4;i++){ var ly=ft+0.34+i*0.11; if(ly<roof-0.62) fl(xLd+0.10, ly, xF-0.10, ly, YEL_LINE, SW2, .8); }
         root=sv;
       }
@@ -6126,11 +6126,12 @@
       if(vx1-vx0>0.14) ltmLouver(vx0,vx1,bot,top);
     }
     /* v79 LTM 아웃트리거 — 하우징 상자 + 잭(data-cylinder="jack") + 패드. 앞은 캡 문 뒤, 뒤는 뒷바퀴 바로 뒤 */
-    function drawOutLtm(ox,side,idx,ft,pb,r){
+    function drawOutLtm(ox,side,idx,ft,pb,r,o){
+      o=o||{};
       var g=el('g',{'data-outrigger':'1','data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown'),'data-outrig-i':String(idx),'data-outrig-x':String(ox)},root);
       var pv=root; root=g;
       var hw=0.28;
-      var topH=(side>0? Math.max(pb+0.55, ft-0.26) : Math.max(pb+0.55, ft-0.14));
+      var topH=(o.topH!=null?Number(o.topH):(side>0? Math.max(pb+0.55, ft-0.26) : Math.max(pb+0.55, ft-0.14)));   /* v108: 1055-3.1 앞 아웃트리거는 캡 뒤 아래 절단면까지(1.84) 올라온다 */
       var bx0=ox-hw, bx1=ox+hw, bb0=pb-0.05;
       fr(bx0,bx1,bb0,topH,C_BLK3,C_LINE,SW1);
       fr(bx0+0.045,bx1-0.045,bb0+0.05,topH-0.05,'#333d48',C_LINE2,SW1*0.8);
@@ -6146,13 +6147,37 @@
       }
       root=pv;
       root=g;
-      jackAt(ox,(side>0?0.24:0.22),Math.min(topH-0.02,1.20));
+      jackAt(ox,(o.padHalf!=null?Number(o.padHalf):(side>0?0.24:0.22)),Math.min(topH-0.02,1.20));   /* v108: 1055-3.1 앞 패드 0.80 m(도면 320..369 px) — 앞바퀴 왼쪽을 스칠 만큼 */
       if(OT_FULL===null) fl(bx0,pb-0.10,bx1,pb-0.10,'#9aa6b4',0.7,0.6,'2 2');
       root=pv; return g;
     }
     /* v79 LTM 트럭 캡 — 도면: 앞 기둥 사선·노란 캡, 아래는 회색 차체(어프로치 경사) */
-    function drawATCabLtm(B,ft,pb,roofOpt){
+    function drawATCabLtm(B,ft,pb,roofOpt,o1055){
       var p0=root; var cg=gnew({'data-truckcab':'1'}); root=cg;
+      if(o1055){
+        /* v108 (정호 님 12:10~12:16): LTM 1055-3.1 트럭 캡 — 공식 치수도 p.11 측면 실측(앞범퍼 B=6.263, 앞축 3.475).
+           앞범퍼→캡 앞 0.08 · 사선 0.08..0.60(1.75→2.80) · 지붕 0.60..1.70(2.80) · 뒤 1.70(4.56) · 뒤 아래 절단 1.86→1.32(0.31 m) — 그 밑으로 아웃트리거가 내려온다. */
+        var bot=1.21;
+        MP([[B-0.08,bot],[B-0.08,1.75],[B-0.60,2.80],[B-1.70,2.80],[B-1.70,1.86],[B-1.39,1.32],[B-1.39,bot]],'url(#gDeck)',YEL_LINE,SW0);
+        MP([[B-0.13,1.82],[B-0.57,2.66],[B-0.66,2.66],[B-0.25,1.82]],'#5b8fb0','#2c4b60',SW1,0.97,{'data-window':'1'});
+        MP([[B-0.50,1.88],[B-0.50,2.58],[B-1.43,2.58],[B-1.43,2.23],[B-1.06,1.88]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+        if(true){ var sv1=root; var dc1=gnew({'data-detail':'zoom'}); root=dc1;
+          fl(B-0.55,1.94,B-0.57,2.52,'#8fb9d4',SW2,.7);
+          fl(B-0.55,2.50,B-1.37,2.50,'#2c4b60',SW2,.6);
+          root=sv1; }
+        fl(B-1.08,bot+0.02,B-1.08,2.56,YEL_LINE,SW1,.9,null,{'data-door':'1'});
+        fl(B-1.22,1.44,B-1.26,1.56,'#fff2a0',1.2,.9);
+        el('circle',{cx:SXf(B-0.03).toFixed(1),cy:Y(1.62).toFixed(1),r:Math.max(1.0,0.06*s),fill:'#ffe98a',stroke:YEL_LINE,'stroke-width':SW2},root);
+        var sv2=root; var mg=gnew({'data-mirror':'1'}); root=mg;
+        fl(B-0.60,2.82,B-0.60,2.90,C_HI,SW1,.9);
+        fr(B-0.68,B-0.52,2.88,3.06,'#3a4552',C_HI,SW1,0.05);
+        root=sv2;
+        if(true){ var sv3=root; var dz=gnew({'data-detail':'zoom'}); root=dz;
+          fl(B-0.70,2.84,B-1.58,2.84,C_HI,SW1,.85);
+          fr(B-1.18,B-1.04,2.82,2.93,'#2f3843',C_HI,SW1);
+          root=sv3; }
+        root=p0; return;
+      }
       var roof=(roofOpt==null?2.86:Number(roofOpt)), cR=B-1.80, bot=1.06;
       MP([[B-0.02,bot],[B-0.02,1.74],[B-0.54,roof],[B-1.60,roof],[B-1.74,roof-0.16],[cR,bot+0.02]],'url(#gDeck)',YEL_LINE,SW0);
       MP([[B-0.12,1.82],[B-0.50,2.74],[B-0.64,2.74],[B-0.26,1.82]],'#5b8fb0','#2c4b60',SW1,0.97,{'data-window':'1'});
@@ -6187,12 +6212,13 @@
          1단 둥근 내림(0.17 m) → 2단 꼭대기 roof−0.49 = 2.37 · 0.84 m 수평 → 데크(ft 1.94)로 둥글게 꺾여 내려간다
          진한 LIEBHERR 띠 = 데크 바로 위(ft+0.03~ft+0.19, 두께 0.16) · 흰 레터링
          배기통 = 캡 뒤 0.25 m, 꼭대기에서 roof+0.90(3.76 m)까지 솟는 회색 세로 파이프 */
-    function drawATEngineLtm(B,ft,RR){
-      var roof=2.86;                         /* drawATCabLtm 의 캡 지붕과 같은 상수 */
-      var xF=B-1.80;                         /* 캡 뒤 = 엔진 하우스 앞단 */
-      var xHi=xF-1.02, xMid=xHi-0.17, xLo=xMid-0.84;
+    function drawATEngineLtm(B,ft,RR,o){
+      o=o||{};
+      var roof=(o.roof!=null?Number(o.roof):2.86);   /* drawATCabLtm 의 캡 지붕과 같은 상수. v108: 1055-3.1 은 도면 실측 2.80 */
+      var xF=B-(o.dF!=null?Number(o.dF):1.80);       /* 캡 뒤 = 엔진 하우스 앞단 (1055: 1.70) */
+      var xHi=xF-(o.dHi!=null?Number(o.dHi):1.02), xMid=xHi-(o.dMid!=null?Number(o.dMid):0.17), xLo=xMid-(o.dLo!=null?Number(o.dLo):0.84);
       var xEnd=Math.max(RR+0.45, xLo-0.10);
-      var topL=roof-0.49;                    /* 2단 꼭대기 2.37 */
+      var topL=(o.topL!=null?Number(o.topL):roof-0.49);   /* 2단 꼭대기 (1055: 2.31) */
       var pts=[[xF,ft-0.02],[xF,roof],[xHi,roof]], i, t;
       for(i=1;i<=6;i++){ t=i/6; pts.push([+(xHi-(xHi-xMid)*Math.sin(t*Math.PI/2)).toFixed(3), +(roof-(roof-topL)*(1-Math.cos(t*Math.PI/2))).toFixed(3)]); }
       pts.push([xLo,topL]);
@@ -6205,33 +6231,37 @@
         root=sv0;
       }
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        fl(xF-0.04,topL,xHi-0.05,topL,'#b99900',SW2,.6);
-        fl(xF-0.04,roof-0.20,xHi-0.06,roof-0.20,'#b99900',SW2,.55);
-        fl(xF-0.06,roof-0.20,xF-0.06,topL+0.02,'#b99900',SW2,.5);
-        fl(xMid-0.04,topL+0.15,xLo+0.06,topL+0.15,'#b99900',SW2,.55);
+        fl(xF-0.04,topL,xHi-0.05,topL,'#8c97a4',SW2,.6);
+        fl(xF-0.04,roof-0.20,xHi-0.06,roof-0.20,'#8c97a4',SW2,.55);
+        fl(xF-0.06,roof-0.20,xF-0.06,topL+0.02,'#8c97a4',SW2,.5);
+        fl(xMid-0.04,topL+0.15,xLo+0.06,topL+0.15,'#8c97a4',SW2,.55);
         root=sv;
       }
       /* 데크 바로 위 진한 띠 + 흰 LIEBHERR 레터링 — v106 (2026-12-25 09:36 정호 님 "앞 타이어 위에 제조사 글씨 크기 좀 키워 줘"): 띠·글씨를 눈에 띄게 키웠다 (띠 0.16→0.28 m, 글씨 0.125→0.215 m) */
       var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
-      var bx0=xEnd+0.05, bx1=xF-0.05, by0=ft+0.03, by1=ft+0.31;
+      /* v108 (1055-3.1): 도면 p.11 띠는 캡 뒤~어깨(x 362..437 px = 4.48..3.25 m)까지만 — 캡에 걸치지 않게 줄이고 글씨도 띠 폭에 맞춘다 */
+      var bx0=(o.band? (o.bandFrom!=null?Number(o.bandFrom):xMid) : xEnd+0.05), bx1=(o.band? xF-0.08 : xF-0.05), by0=ft+0.03, by1=ft+0.31;
       fr(bx0,bx1,by0,by1,'#2b333d',C_LINE,SW1,0);
       if(MAKER){ var nt=el('title',{},root); nt.textContent=String(MAKER).toUpperCase(); }
       fl(bx0+0.06,by1-0.045,bx1-0.06,by1-0.045,'#e9eef3',0.45,.55);
       /* v81: 흰 LIEBHERR 레터링은 도면처럼 앞쪽(높은 부분 밑)에 — 뒤쪽 띠는 실작업 자세에서 카운터웨이트 뒤로 가린다 */
-      var bt=el('text',{'x':SXf((xHi+xF)/2).toFixed(1),'y':Y(by0+0.20).toFixed(1),'text-anchor':'middle',
-        'fill':'#eef3f8','font-size':(0.215*s).toFixed(1),'font-weight':'800','letter-spacing':(0.02*s).toFixed(1),
+      var btCx=(o.band? (bx0+bx1)/2 : (xHi+xF)/2);
+      var btFs=(o.band? Math.min(0.215, (bx1-bx0-0.16)/(Math.max(1,String(MAKER).length)*0.78)) : 0.215);
+      var bt=el('text',{'x':SXf(btCx).toFixed(1),'y':Y(by0+0.20).toFixed(1),'text-anchor':'middle',
+        'fill':'#eef3f8','font-size':(btFs*s).toFixed(1),'font-weight':'800','letter-spacing':(0.02*s).toFixed(1),
         'font-family':'Barlow Condensed, Pretendard, sans-serif','data-brand-text':'1'},root);
       bt.textContent=String(MAKER).toUpperCase();
       root=sv2;
       /* 배기통 — 캡 뒤에서 엔진 하우스 꼭대기 위로 솟는 회색 세로 파이프(둥근 캡) */
       var pe=root; var eg=gnew({'data-exhaust':'1'}); root=eg;
-      var pxC=xF-0.25, pw=0.065, pTop=roof+0.90, pBase=roof+0.04;
+      var pxC=xF-(o.exhDx!=null?Number(o.exhDx):0.25), pw=0.065, pTop=roof+0.90, pBase=roof+0.04;   /* v108: 1055 배기통 캡 뒤 0.36(도면 x 379) */
       fl(pxC,pBase,pxC,pTop-0.05,'#8d979f',Math.max(1.6,pw*2*s),.98);
       el('ellipse',{cx:SXf(pxC+0.01).toFixed(1),cy:Y(pTop-0.05).toFixed(1),rx:(pw*s).toFixed(1),ry:(0.06*s).toFixed(1),fill:'#8d979f',stroke:'#39434e','stroke-width':SW1},root);
       fr(pxC-pw-0.025,pxC+pw+0.025,roof-0.02,pBase,'#6f7b86','#39434e',SW1,0.02);
       root=pe;
-      /* v106 (2026-12-25 09:36 정호 님): 엔진룸(후드) 위 빈 여백에 기종명을 크게 — 후드 윗선·배기통·상부와 겹치지 않게 후드 중앙 왼쪽에/ */
-      (function(){ var mStr=String((model&&model.model)||''); if(!mStr) return;
+      /* v106 (2026-12-25 09:36 정호 님): 엔진룸(후드) 위 빈 여백에 기종명을 크게 — 후드 윗선·배기통·상부와 겹치지 않게 후드 중앙 왼쪽에/
+         v108: 1055-3.1 은 후드 위에 윈치 드럼·카운터웨이트가 얹혀(o.noModelText) 글씨가 가려지므로 그리지 않는다 */
+      if(!o.noModelText) (function(){ var mStr=String((model&&model.model)||''); if(!mStr) return;
         var a0=xEnd+0.15, a1=xF-0.55, avail=a1-a0; if(avail<0.5) return;
         var fs=Math.min(0.28, (avail*0.94)/(Math.max(1,mStr.length)*0.50)); if(fs<0.12) return;
         var tx=el('text',{'x':SXf((a0+a1)/2).toFixed(1),'y':Y(roof+0.34).toFixed(1),'text-anchor':'middle',
@@ -6254,8 +6284,8 @@
       MP(pts,'url(#gDeck)',YEL_LINE,SW0,undefined,{'data-engine':'1'});
       /* 2단 분할선 — 위 띠(roof−0.55)와 아래 판 */
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        fl(xF-0.06,roof-0.55,xE+0.06,roof-0.55,'#b99900',SW2,.6);
-        fl(xE+0.12,hip+0.02,xLd-0.04,hip+0.02,'#b99900',SW2,.55);
+        fl(xF-0.06,roof-0.55,xE+0.06,roof-0.55,'#8c97a4',SW2,.6);
+        fl(xE+0.12,hip+0.02,xLd-0.04,hip+0.02,'#8c97a4',SW2,.55);
         root=sv; }
       /* 데크 바로 위 진한 띠 + 흰 LIEBHERR 레터링 — v106: 띠·글씨 확대(띠 0.28 m·0.215 m) */
       var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
@@ -6319,9 +6349,9 @@
       if(ft>top-0.30){ top=ft+0.38; topR=ft+0.16; }
       MP([[xLo,ft-0.01],[xLo,topR-0.05],[xLo+0.10,topR],[xSl,top],[xF,top],[xF,ft-0.01]],'url(#gDeck)',YEL_LINE,SW0,undefined,{'data-engine':'1'});
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        fl(xLo+0.16,topR-0.10,xF-0.16,top-0.10,'#b99900',SW2,.55);
-        fl(xLo+0.12,ft+0.24,xF-0.10,ft+0.24,'#b99900',SW2,.6);
-        for(var i=0;i<4;i++){ var lx=xLo+0.55+i*0.75; fl(lx,ft+0.34,lx,topR-0.16,'#b99900',SW2,.45); }
+        fl(xLo+0.16,topR-0.10,xF-0.16,top-0.10,'#8c97a4',SW2,.55);
+        fl(xLo+0.12,ft+0.24,xF-0.10,ft+0.24,'#8c97a4',SW2,.6);
+        for(var i=0;i<4;i++){ var lx=xLo+0.55+i*0.75; fl(lx,ft+0.34,lx,topR-0.16,'#8c97a4',SW2,.45); }
         root=sv; }
       /* LIEBHERR 글씨 — 1400 도면은 노란 후드 위 검은 글씨(1055 처럼 진한 띠가 아니다) */
       var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
@@ -6384,10 +6414,10 @@
       var xSl=Math.max(xLo+0.6, Math.min(xF-0.5, xLo+(xF-xLo)*0.28));
       MP([[xLo,ft-0.01],[xLo,topR-0.05],[xLo+0.10,topR],[xSl,top],[xF,top],[xF,ft-0.01]],'url(#gDeck)',YEL_LINE,SW0,undefined,{'data-engine':'1'});
       if(true){ var sv=root; var dl=gnew({'data-detail':'zoom','data-louver':'1'}); root=dl;
-        fl(xLo+0.16,topR-0.10,xF-0.16,top-0.10,'#b99900',SW2,.55);
-        fl(xLo+0.12,ft+0.24,xF-0.10,ft+0.24,'#b99900',SW2,.6);
+        fl(xLo+0.16,topR-0.10,xF-0.16,top-0.10,'#8c97a4',SW2,.55);
+        fl(xLo+0.12,ft+0.24,xF-0.10,ft+0.24,'#8c97a4',SW2,.6);
         var nv=Math.max(2,Math.round((xF-xLo)/0.9));
-        for(var i=0;i<nv;i++){ var lx=xLo+0.55+i*((xF-xLo-0.8)/Math.max(1,nv-1)); fl(lx,ft+0.34,lx,topR-0.16,'#b99900',SW2,.45); }
+        for(var i=0;i<nv;i++){ var lx=xLo+0.55+i*((xF-xLo-0.8)/Math.max(1,nv-1)); fl(lx,ft+0.34,lx,topR-0.16,'#8c97a4',SW2,.45); }
         root=sv; }
       var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
       if(MAKER){ var nt=el('title',{},root); nt.textContent=String(MAKER).toUpperCase(); }
@@ -6483,6 +6513,7 @@
       var IS_1400=(String((model&&model.id)||'')==='liebherr-ltm-1400-6-1');   /* v86: LTM 1400-6.1 전용 도해 분기 */
       var IS_1100_52=(String((model&&model.id)||'')==='liebherr-ltm-1100-5-2'||String((model&&model.id)||'')==='liebherr-ltm-1100-5-3'); /* v105: LTM 1100-5.2·5.3 전용 도해 분기 (5.3 도 5.2 와 같은 작업 자세 도면) */
       var NGS=LTM_NG[String((model&&model.id)||'')]||null;   /* v87: LTM 대형(new-gen) 기종 표 — 있으면 전용 도해 */
+      var IS_1055_31=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1');   /* v108 (2026-12-25 12:10~12:16 정호 님): LTM 1055-3.1 차체 앞·상부를 공식 치수도 p.11 실측대로 — 앞범퍼→앞축 2,788(범퍼 6.263), 캡·후드 비율, 아웃트리거 캡 밑·앞바퀴 바로 앞, 카운터웨이트 엔진 1단 위(2.31), 윈치 드럼 뒤 돌출 없음 */
       if(IS_LTM_AT){
         /* v79 LTM 캐리어 — 공식 도면·실차 사진대로 (LTM 29기종 공용, 수치는 기종 데이터) */
         var raL=r+0.08, oxF=Number(V.outrigF), oxR=Number(V.outrigR);
@@ -6533,10 +6564,11 @@
         if(IS_1400){ drawATCab1400(B,ft,pb); drawATEngine1400(B,ft,RR); }
         else if(NGS){ drawATCabNG(NGS,B,ft,pb); drawATEngineNG(NGS,B,ft,RR); }
         else if(IS_1100_52){ drawATCabLtm(B,ft,pb,2.80); drawATEngine1100(B,ft,RR); }
+        else if(IS_1055_31){ drawATCabLtm(B,ft,pb,2.80,1); drawATEngineLtm(B,ft,RR,{roof:2.80,dF:1.70,dHi:1.11,dMid:0.20,dLo:0.70,topL:2.31,exhDx:0.36,band:1,bandFrom:3.58,noModelText:1}); }
         else { drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR); }
         /* 6) 아웃트리거(앞·뒤) — 앞: 캡 문 뒤(앞바퀴 바로 앞), 뒤: 뒷바퀴 바로 뒤 */
-        drawOutLtm(oxF,+1,0,ft,pb,r);
-        drawOutLtm(oxR,-1,1,ft,pb,r);
+        drawOutLtm(oxF,+1,0,ft,pb,r,(IS_1055_31?{topH:1.84,padHalf:0.40}:null));
+        drawOutLtm(oxR,-1,1,ft,pb,r,null);
         /* 6-b) v80: 은색 다이아몬드무늬 공구통 (정호 님 2026-12-23 실차 사진) —
            뒤 아웃트리거 상자 위에 얹히고 사다리(루버) 뒤쪽으로만 간다. 상부(카운터웨이트)가 돌 때 걸리지 않게
            윗면은 카운터웨이트 밑면(cwBase) 아래로 낮게 둔다. 바퀴보다 먼저 그려 뒤바퀴에 조금 가린다. */
@@ -6725,9 +6757,9 @@
           sp5([[C1.pvBoxL,C1.tier],[C1.pvBoxL,C1.top-0.05],[C1.pvBoxL+0.06,C1.top],[C1.mrR,C1.top],[C1.mrR,C1.tier]],'url(#gDeck)',YEL_LINE,SW0);
           var d1=gnew({'data-detail':'zoom'}); root=d1;
           function arc5(rad,a0,a1){ var p=[]; for(var t=0;t<=12;t++){ var an=(a0+(a1-a0)*t/12)*Math.PI/180; p.push(SX5(C1.pvX+rad*Math.cos(an)).toFixed(1)+','+Y(C1.pvY+rad*Math.sin(an)).toFixed(1)); } return p.join(' '); }
-          el('polyline',{points:arc5(0.17,52,305),fill:'none',stroke:'#6b5600','stroke-width':Math.max(1.4,0.040*s),'stroke-linecap':'round','stroke-linejoin':'round'},root);
-          el('polyline',{points:arc5(0.105,70,290),fill:'none',stroke:'#6b5600','stroke-width':Math.max(1.0,0.026*s),'stroke-linecap':'round','stroke-linejoin':'round'},root);
-          sc5(C1.pvX+0.02, C1.pvY, 0.040, '#ffd400', '#6b5600', SW1);
+          el('polyline',{points:arc5(0.17,52,305),fill:'none',stroke:'#5f6b78','stroke-width':Math.max(1.4,0.040*s),'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          el('polyline',{points:arc5(0.105,70,290),fill:'none',stroke:'#5f6b78','stroke-width':Math.max(1.0,0.026*s),'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          sc5(C1.pvX+0.02, C1.pvY, 0.040, '#faa002', '#5f6b78', SW1);
           root=tg; root=pw;
         });
         /* (3-b) 붐 뿌리 쐐기(붐 받침 브래킷) — 기계실 위 3.06 → 3.95, 운전실 뒤까지 */
@@ -6735,8 +6767,8 @@
           var pw=root; var wg=gnew({'data-boomfoot':'1'}); root=wg;
           sp5([[C1.mrR,C1.bodyTop],[C1.mrR,C1.top-0.05],[C1.mrR+0.34,C1.top],[C1.mrR+1.08,C1.top],[C1.cabR-0.44,C1.top-0.06],[C1.cabR-0.04,C1.cabTop-0.01],[C1.cabR-0.04,C1.bodyTop]],'url(#gDeck)',YEL_LINE,SW0);
           var d1=gnew({'data-detail':'zoom'}); root=d1;
-          sl5(C1.mrR+0.10,C1.top-0.12, C1.cabR-0.44,C1.pvY-0.22, '#6b5600', SW2, .85);
-          sl5(C1.cabR-0.44,C1.pvY-0.22, C1.cabR-0.08,C1.cabTop-0.06, '#6b5600', SW2, .8);
+          sl5(C1.mrR+0.10,C1.top-0.12, C1.cabR-0.44,C1.pvY-0.22, '#5f6b78', SW2, .85);
+          sl5(C1.cabR-0.44,C1.pvY-0.22, C1.cabR-0.08,C1.cabTop-0.06, '#5f6b78', SW2, .8);
           root=wg; root=pw;
         });
         /* (3-c) 붐 상승 실린더 — 도면: 82°에서 거의 눕는다. 밑동 기계실 윗면 앞(−0.98, 3.02), 로드 끝은 붐 뒤쪽 면 꼬리 핀 */
@@ -6757,7 +6789,7 @@
           l5(tx,ty,pin[0],pin[1],C_STEEL,wR,1,{'data-cyl-rod':'1'});
           l5(tx,ty,pin[0],pin[1],'#f4f8fb',wR*0.42,.95);
           sp5([[bx0-0.18,by0-0.05],[bx0+0.18,by0-0.05],[bx0+0.14,by0+0.07],[bx0-0.14,by0+0.07]],'#39434e',C_LINE,SW1,{'data-cyl-base':'1'});
-          sc5(pin[0], pin[1], 0.075, '#12181e', '#ffd400', 0.8, {'data-cyl-pin':'1','data-cyl-pin-at':'boom'});
+          sc5(pin[0], pin[1], 0.075, '#12181e', '#8794a3', 0.8, {'data-cyl-pin':'1','data-cyl-pin-at':'boom'});
           root=pv; root=pw;
         });
         /* (4) 상부 운전실 캡 — −0.26…+1.73, 바닥 2.16, 지붕 3.87. 도면: 앞(오른쪽) 큰 창 하나 + 뒤 칸 노란 판(빗금 선) */
@@ -6770,7 +6802,7 @@
           var d1=gnew({'data-detail':'zoom'}); root=d1;
           sl5(C1.cabF-0.14,C1.cabFl+1.04,C1.cabF-0.18,C1.cabTop-0.82,'#8fb9d4',SW2,.7);
           sl5(C1.cabF-1.06,C1.cabFl+0.96,C1.cabF-1.06,C1.cabTop-0.18,'#2c4b60',SW2,.55);
-          sl5(C1.cabR-0.05,C1.cabTop-0.26, C1.cabF-1.42,C1.cabFl+0.86, '#6b5600', SW2, .8);
+          sl5(C1.cabR-0.05,C1.cabTop-0.26, C1.cabF-1.42,C1.cabFl+0.86, '#5f6b78', SW2, .8);
           root=cabG;
           var mg=gnew({'data-mirror':'1'}); root=mg;
           sl5(C1.cabF-0.05,C1.cabTop-0.20,C1.cabF-0.42,C1.cabTop-0.26,C_HI,SW1,.95);
@@ -6841,9 +6873,9 @@
           var tg2=gnew({'data-tailblock':'1'}); root=tg2;
           sp4([[-3.50,2.64],[-3.50,3.96],[-2.25,3.96],[-2.25,2.12],[-3.02,2.12],[-3.28,2.44],[-3.50,2.64]],'url(#gDeck)',YEL_LINE,SW0);
           var dt=gnew({'data-detail':'zoom'}); root=dt;
-          sl4(-3.40,2.86,-2.32,2.86,'#8a6f00',SW2,.6);
-          sl4(-3.30,3.30,-2.32,3.30,'#8a6f00',SW2,.55);
-          sl4(-2.96,2.30,-2.96,3.86,'#8a6f00',SW2,.55);
+          sl4(-3.40,2.86,-2.32,2.86,'#8794a3',SW2,.6);
+          sl4(-3.30,3.30,-2.32,3.30,'#8794a3',SW2,.55);
+          sl4(-2.96,2.30,-2.96,3.86,'#8794a3',SW2,.55);
           sl4(-3.22,3.06,-2.32,3.06,'#4a3c00',SW2,.5,null,{'data-louver':'1'});
           sc4(-3.28,2.72,0.13,'#3b4652',C_LINE,SW1);
           sl4(-3.62,3.98,-3.62,4.12,'#c8d2dc',Math.max(0.9,0.035*s),.9);
@@ -6852,10 +6884,10 @@
           var hg=gnew({'data-boomhouse':'1'}); root=hg;
           sp4([[-2.25,2.16],[-2.25,3.96],[-1.15,3.96],[-0.72,3.70],[-0.03,3.55],[-0.03,2.16]],'url(#gDeck)',YEL_LINE,SW0);
           var lv=gnew({'data-detail':'zoom'}); root=lv;
-          for(var li=0; li<4; li++){ sl4(-2.00, 2.40+li*0.15, -1.18, 2.40+li*0.15, '#8a6f00', SW2, .75, null, {'data-louver':'1'}); }
-          sl4(-1.10,2.30,-1.10,3.64,'#8a6f00',SW2,.55);
-          sl4(-2.04,2.30,-2.04,3.86,'#8a6f00',SW2,.55);
-          sl4(-0.58,2.30,-0.58,3.65,'#8a6f00',SW2,.5);
+          for(var li=0; li<4; li++){ sl4(-2.00, 2.40+li*0.15, -1.18, 2.40+li*0.15, '#8794a3', SW2, .75, null, {'data-louver':'1'}); }
+          sl4(-1.10,2.30,-1.10,3.64,'#8794a3',SW2,.55);
+          sl4(-2.04,2.30,-2.04,3.86,'#8794a3',SW2,.55);
+          sl4(-0.58,2.30,-0.58,3.65,'#8794a3',SW2,.5);
           sc4(-1.75, 3.80, 0.44, '#3b4652', C_LINE, SW1);
           sc4(-1.75, 3.80, 0.30, 'none', YEL_LINE, SW1);
           root=hg; root=pw;
@@ -6938,9 +6970,9 @@
           var tlBase=2.12, tlSl=Math.min(0.55, Math.max(0.20,(TL.x1-TL.x0)*0.25));
           spN([[TL.x0,TL.top-1.32],[TL.x0,TL.top],[TL.x1,TL.top],[TL.x1,tlBase],[TL.x0+tlSl, tlBase],[TL.x0+tlSl*0.45, tlBase+0.32],[TL.x0,TL.top-1.32]],'url(#gDeck)',YEL_LINE,SW0);
           if(TL.top-1.32>2.9){ var dt=gnew({'data-detail':'zoom'}); root=dt;
-            slN(TL.x0+0.10, TL.top-1.10, TL.x1-0.07, TL.top-1.10, '#8a6f00', SW2,.6);
-            slN(TL.x0+0.20, TL.top-0.66, TL.x1-0.07, TL.top-0.66, '#8a6f00', SW2,.55);
-            slN(TL.x0+tlSl+0.06, 2.30, TL.x0+tlSl+0.06, TL.top-0.10, '#8a6f00', SW2,.55);
+            slN(TL.x0+0.10, TL.top-1.10, TL.x1-0.07, TL.top-1.10, '#8794a3', SW2,.6);
+            slN(TL.x0+0.20, TL.top-0.66, TL.x1-0.07, TL.top-0.66, '#8794a3', SW2,.55);
+            slN(TL.x0+tlSl+0.06, 2.30, TL.x0+tlSl+0.06, TL.top-0.10, '#8794a3', SW2,.55);
             slN(TL.x0+0.28, TL.top-0.90, TL.x1-0.07, TL.top-0.90, '#4a3c00', SW2,.5,null,{'data-louver':'1'});
             scN(TL.x0+0.22, TL.top-1.24, 0.12, '#3b4652', C_LINE, SW1);
             slN(NGS.rail, TL.top+0.02, NGS.rail, TL.top+0.16, '#c8d2dc', Math.max(0.9,0.035*s), .9);
@@ -6951,10 +6983,10 @@
           var hlen=HS.x1-HS.x0;
           spN([[HS.x0,2.16],[HS.x0,HS.topR],[HS.x0+hlen*0.495,HS.topR],[HS.x0+hlen*0.69,HS.topF+0.15],[HS.x1,HS.topF],[HS.x1,2.16]],'url(#gDeck)',YEL_LINE,SW0);
           var lv=gnew({'data-detail':'zoom'}); root=lv;
-          for(var li=0; li<4; li++){ slN(HS.x0+0.25, 2.40+li*0.15, HS.x0+hlen*0.48, 2.40+li*0.15, '#8a6f00', SW2, .75, null, {'data-louver':'1'}); }
-          slN(HS.x0+hlen*0.52, 2.30, HS.x0+hlen*0.52, HS.topF+0.07, '#8a6f00', SW2,.55);
-          slN(HS.x0+0.21, 2.30, HS.x0+0.21, HS.topR-0.10, '#8a6f00', SW2,.55);
-          slN(HS.x1-hlen*0.25, 2.30, HS.x1-hlen*0.25, HS.topF+0.10, '#8a6f00', SW2,.5);
+          for(var li=0; li<4; li++){ slN(HS.x0+0.25, 2.40+li*0.15, HS.x0+hlen*0.48, 2.40+li*0.15, '#8794a3', SW2, .75, null, {'data-louver':'1'}); }
+          slN(HS.x0+hlen*0.52, 2.30, HS.x0+hlen*0.52, HS.topF+0.07, '#8794a3', SW2,.55);
+          slN(HS.x0+0.21, 2.30, HS.x0+0.21, HS.topR-0.10, '#8794a3', SW2,.55);
+          slN(HS.x1-hlen*0.25, 2.30, HS.x1-hlen*0.25, HS.topF+0.10, '#8794a3', SW2,.5);
           scN(NGS.piv, PIVH, 0.44, '#3b4652', C_LINE, SW1);
           scN(NGS.piv, PIVH, 0.30, 'none', YEL_LINE, SW1);
           root=hg; root=pw;
@@ -7019,9 +7051,9 @@
           var pk=root; var hg=gnew({'data-boomhouse':'1'}); root=hg;
           sp6([[cwF,ft],[cwF,hTop-0.10],[cwF+0.10,hTop],[cabR-0.02,hTop],[cabR-0.02,ft]],'url(#gDeck)',YEL_LINE,SW0);
           var lv=gnew({'data-detail':'zoom'}); root=lv;
-          for(var li=0; li<3; li++){ sl6(cwF+0.16, supBase+0.16+li*0.11, cabR-0.30, supBase+0.16+li*0.11, '#8a6f00', SW2, .8, null, {'data-louver':'1'}); }
-          sl6(cwF+0.30, supBase+0.10, cwF+0.30, hTop-0.12, '#8a6f00', SW2, .55);
-          sl6(cabR-0.24, supBase+0.10, cabR-0.24, hTop-0.12, '#8a6f00', SW2, .55);
+          for(var li=0; li<3; li++){ sl6(cwF+0.16, supBase+0.16+li*0.11, cabR-0.30, supBase+0.16+li*0.11, '#8794a3', SW2, .8, null, {'data-louver':'1'}); }
+          sl6(cwF+0.30, supBase+0.10, cwF+0.30, hTop-0.12, '#8794a3', SW2, .55);
+          sl6(cabR-0.24, supBase+0.10, cabR-0.24, hTop-0.12, '#8794a3', SW2, .55);
           root=lv;
           var wm=el('text',{x:SX6((cwF+cabR)/2).toFixed(1), y:Y(supBase+0.68).toFixed(1),'text-anchor':'middle','dominant-baseline':'central','font-family':'Barlow Condensed, Arial Narrow, sans-serif','font-weight':'800','font-size':(0.36*s).toFixed(1),'letter-spacing':(0.02*s).toFixed(1),fill:'#17305f','data-wordmark':'1','pointer-events':'none'},root);
           wm.textContent='DEMAG';
@@ -7081,7 +7113,7 @@
          그 합으로 카운터웨이트 높이를 정하고 판 경계선을 그린다(DEMAG 40~70 t). noDraw=true 면 상자를 그리지 않는다. */
       var cwF=Number(V.cwFront), cwB=Number(V.cwBack), cwT=Number(V.cwTop), cwBase=Number(V.cwBase), cwSl=Number(V.cwSlabs)||3;
       var cwWork=LTM_CW_WORK[String((model&&model.id)||'')]||null;
-      if(model && model.id==='liebherr-ltm-1055-3-1'){ var cc=CWS[String(state.cw)]||CWS['12']; cwB=cc.back; cwT=cc.top; cwSl=cc.slabs; cwF=cc.front; cwWork={base:2.37, bTop:3.55, cabTop:3.80}; }
+      if(model && model.id==='liebherr-ltm-1055-3-1'){ var cc=CWS[String(state.cw)]||CWS['12']; cwB=cc.back; cwT=cc.top; cwSl=cc.slabs; cwF=cc.front; cwWork={base:2.31, bTop:3.55, cabTop:3.80}; }   /* v108 (정호 님 12:13): 카운터웨이트 밑면 = 엔진 하우스 1단(2.31, p.11 실측) 위 — 앞 전장을 2788 만큼 줄이면 후드(x 2.35..4.56)가 카운터웨이트(−2.5..−3.5) 바로 밑에 온다 */
       else if(cwWork){ cwT=cwWork.top; cwSl=cwWork.slabs; cwF=cwWork.front; }
       var cwG=(G&&G.counterweight)||{}, cwNoDraw=!!cwG.noDraw, cwStack=null, cwZero=false;
       if(cwG.stackByT){ var cwSk=String(Number(state.cw)); if(cwG.stackByT[cwSk]!=null){ cwStack=cwG.stackByT[cwSk]; if(!cwStack.length) cwZero=true; } }
@@ -7113,7 +7145,10 @@
       if(cwWork){ if(cwWork.bTop) bTop=cwWork.bTop; if(cwWork.cabTop) cT=cwWork.cabTop; }
       if(!(cT>supBase+0.7)) cT=supBase+1.15;
       var winchOutOnly=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1');
-      var wcX=cwB-atOverM+atWrM, wcY=Math.min(cwTd+0.10*atK, winchOutOnly?2.98:99);        /* 윈치 드럼 중심 — 뒤끝 = cwB − atOverM; 도면 높이 2.98(1055-3.1) */
+      /* v108 (정호 님 12:13): 1055-3.1 윈치 드럼은 뒤로 튀어나오지 않고(뒤 +505 삭제) 위에 붙어 붐 뿌리(−2.5) 왼쪽에 —
+         드럼 중심 x = 붐 뿌리 − 0.48 = −2.98, y = 카운터웨이트 꼭대기 + 0.8r. 다른 AT 는 그대로(−3.755·2.98 시절 값 삭제). */
+      var wcX=(winchOutOnly? (-2.5-0.48*atK) : (cwB-atOverM+atWrM));
+      var wcY=(winchOutOnly? (cwTd+atWrM*0.80) : Math.min(cwTd+0.10*atK, 99));
       /* 9-a) 상부 데크 판 (선회 테이블 위) */
       UP_DEF.push(function(){
         var pKeep=root; var dkg=gnew({'data-deck':'1'}); root=dkg;
@@ -7167,9 +7202,10 @@
          튀어나오지 않는다(꼬리 끝 = 카운터웨이트 판). 1055-3.1 만 자기 도면(Sarens p.12 Maße, +505 mm 원형 점선)대로 드럼을 그린다. */
       if(!noWinchDrum && winchOutOnly) UP_DEF.push(function(){
         var pw=root; var wg=gnew({'data-winch':'1'}); root=wg;
-        var bx0=cwB+0.22, bx1=wcX;
-        var wty=wcY+atWrM*0.90, wby=wcY-atWrM*0.90;
-        sp([[bx0,wby],[bx0,wty],[bx1+0.02,wty],[bx1+0.02,wby]],'#3b4652',C_LINE,SW1);
+        /* v108: 카운터웨이트 위에 얹은 윈치 하우징 (뒤끝은 카운터웨이트 뒤끝 안쪽, 드럼은 붐 뿌리 왼쪽) */
+        var bx0=cwB+0.30, bx1=wcX+atWrM*0.55;
+        var wty=wcY+atWrM*0.92, wby=Math.max(cwTd-0.10, wcY-atWrM*0.92);
+        sp([[bx0,wby],[bx0,wty],[bx1,wty],[bx1,wby]],'#3b4652',C_LINE,SW1);
         sc(wcX, wcY, atWrM, '#4e5a67', C_LINE, SW0, {'data-winch-drum':'1'});
         sc(wcX, wcY, atWrM*0.74, '#3b4652', C_LINE2, SW1);
         sc(wcX, wcY, atWrM*0.42, '#8d9aa7', '#2f3843', SW1);
@@ -7272,7 +7308,7 @@
     /* v62: 텔레스코픽 붐 측면 단면 — 단마다 두께가 줄고, 앞 단이 나오는 자리에 칼라(보강 링)·단 경계선,
        위·아래 모서리 하이라이트를 넣어 실제 붐 단면처럼 그린다. 좌표·길이(L)·각(th)은 종전과 똑같다. */
     /* v66: 붐 단 색 — 기종 단수(sectionCount)가 최대 8단(1230-5.1)까지 있어 5색만으로는 si>=5 단이 fill="undefined"(검은 실선)로 그려졌다. 9칸으로 늘린다. */
-    var BOOMF=['url(#gBoom)','#f6cd00','#f0c500','#eabd00','#e4b400','#deb000','#d8ac00','#d2a800','#cca400'];
+    var BOOMF=['url(#gBoom)','#ffb22c','#f9a400','#f39e00','#ed9800','#e89200','#e28c00','#dc8600','#d68000'];   /* v108: 공식 삽화 오렌지(#faa002) 계열 */
     function boomPt(u,v){ var ca=Math.cos(th), sa=Math.sin(th); return [OFFD+u*ca-v*sa, PIVH+u*sa+v*ca]; }   /* u=축 방향(m), v=위쪽 법선(+) — v75: OFFD */
     function boomLine(u1,v1,u2,v2,stroke,w,op,attrs){
       var p=boomPt(u1,v1), q=boomPt(u2,v2), o=attrs||{};
@@ -7285,7 +7321,7 @@
       var d=segD[si]!=null?segD[si]:depths[Math.min(si,nsec-1)];
       var isFly=(retrView && si===segs.length-1 && segs.length>1);
       var segFill=isFly?'#f5e27a':BOOMF[Math.min(si,BOOMF.length-1)];
-      var bo=boomQuad(a,b,d,d*0.95,segFill,si===0?'#6b5600':'#8a6f00',{'data-boom':'1','data-boom-stage':isFly?'fly':String(si+1)});
+      var bo=boomQuad(a,b,d,d*0.95,segFill,si===0?'#5f6b78':'#8794a3',{'data-boom':'1','data-boom-stage':isFly?'fly':String(si+1)});
       if(isFly) bo.setAttribute('data-boom-fly','1');
       if(fine){
         /* 위쪽 밝은 모서리 · 아래쪽 어두운 모서리 */
@@ -7298,7 +7334,7 @@
       if(si>0 && b>a+0.25){
         if(fine){
           /* 앞 단이 나오는 자리의 칼라(보강 링) */
-          boomQuad(a-0.02,Math.min(a+0.26,b),d*1.06,d*1.04,'#e9ba00','#6b5600',{'stroke-width':0.8,'opacity':0.95});
+          boomQuad(a-0.02,Math.min(a+0.26,b),d*1.06,d*1.04,'#ffb42a','#5f6b78',{'stroke-width':0.8,'opacity':0.95});
         }
         boomQuad(a-0.09,Math.min(a+0.15,b),d*0.99,d*0.98,'#4a3c00','none',{'opacity':0.92,'data-boom-band':'1','pointer-events':'none'});
         var ex=OFFD+a*Math.cos(th), ey=PIVH+a*Math.sin(th), nx3=-Math.sin(th), ny3=Math.cos(th);
@@ -7353,7 +7389,7 @@
       var d0=depths[0]||1.1;
       var pts=[boomPt(-0.34,d0*0.56),boomPt(0.42,d0*0.53),boomPt(0.42,-d0*0.53),boomPt(-0.34,-d0*0.56)]
         .map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' ');
-      el('polygon',{points:pts,fill:'#e3b600',stroke:'#6b5600','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'base','data-hidden':'1',opacity:0},root);
+      el('polygon',{points:pts,fill:'#f0a100',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'base','data-hidden':'1',opacity:0},root);
     })();
     /* v68: 텔레스코프(붐 인출) 실린더 — 밑동 붐 안쪽. data-cylinder="tele" */
     (function(){
@@ -7380,7 +7416,7 @@
       var headPts=[[-0.70, d*0.46],[-0.70,-d*0.46],[0.02,-d*0.50],[0.14,-d*0.34],[0.14, d*0.34],[0.02, d*0.50]]
         .map(function(q){ return [hx+q[0]*ca+(-q[1])*sa, hy+q[0]*sa+q[1]*ca]; })
         .map(function(p){ return X(p[0]).toFixed(IS_RT?1:2)+','+Y(p[1]).toFixed(IS_RT?1:2); }).join(' ');
-      el('polygon',{points:headPts,fill:'#f2c400',stroke:'#6b5600','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);
+      el('polygon',{points:headPts,fill:'#ffb42a',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);
       if(fine){
         [-0.14,-0.46].forEach(function(uu){
           var px=OFFD+(L+uu)*ca, py=PIVH+(L+uu)*sa;
@@ -7586,7 +7622,7 @@
     el('path',{'data-hook-curve':'1',d:hkPath,fill:'none',stroke:'#b9c5d2','stroke-width':Math.max(1.2,hbw*0.26),'stroke-linecap':'round','stroke-linejoin':'round'},root);
     el('path',{d:hkPath,fill:'none',stroke:'#eef2f6','stroke-width':Math.max(0.5,hbw*0.11),'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},root);
     /* 안전 걸쇠 — 열린 틈(좌우 팁 사이)을 가로지르는 짧은 중심 대칭 노란 막대 */
-    el('line',{'data-latch':'1',x1:xL.toFixed(1),y1:tipY0.toFixed(1),x2:xR.toFixed(1),y2:tipY0.toFixed(1),stroke:'#ffd400','stroke-width':Math.max(0.6,0.04*s),opacity:.9,'stroke-linecap':'round'},root);
+    el('line',{'data-latch':'1',x1:xL.toFixed(1),y1:tipY0.toFixed(1),x2:xR.toFixed(1),y2:tipY0.toFixed(1),stroke:'#8794a3','stroke-width':Math.max(0.6,0.04*s),opacity:.9,'stroke-linecap':'round'},root);
     window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:cyb+hk, R:Rk, sy:sy, tipY:tipY0, tipDy:tipDy, tipL:[xL,tipY0], tipR:[xR,tipY0], left:+(hbx0-Rk).toFixed(3), right:+(hbx0+Rk).toFixed(3)};
     root=pvh;
 
