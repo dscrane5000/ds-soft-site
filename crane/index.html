@@ -6619,7 +6619,7 @@
       var S0u=slewAxisX();
       UP_DEF.push(function(){
         var p0=root; var ug=gnew({'data-vec':'upper'}); root=ug;
-        var xu=function(xcm){ return X(S0u-xcm/100); };
+        var xu=function(xcm){ return X(S0u+xcm/100); };   /* v108h: 도면 좌표 fx(+) = 상부 앞쪽(운전석) — 작업 자세로 돌리면 운전석이 건물 쪽(+x) */
         for(var i=0;i<VC.up.length;i++){ ltmVecPoly(VC.up[i][0], VC.up[i][1], true, xu); }
         root=p0;
       });
