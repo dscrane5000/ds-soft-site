@@ -865,6 +865,8 @@
 <script src="xcmg_batch1_2.js"></script>
 <script src="xcmg_batch1_3.js"></script>
 <script src="xcmg_batch1_4.js"></script>
+<!-- v108g: Liebherr LTM 공식 Maße p.3 측면도 벡터 실측 도해 -->
+<script src="ltm_vec.js"></script>
 <script>
 (function(){
   'use strict';
@@ -3776,6 +3778,8 @@
       bw:{f:-3.45,b:-4.985,base:2.26,slabs:[[0.34,4,'10']]}}
   };
   function ltmDrawTop(id){ var q=LTM_NG[id]; return q? (q.top+0.31) : 0; }
+  /* v108g: Liebherr LTM 17기종 공식 Maße p.3 측면도 벡터 도해(ltm_vec.js). 없으면 종전 도해 그대로. */
+  var LTM_VEC=(typeof window!=='undefined' && window.LTM_VEC_DRAW)?window.LTM_VEC_DRAW:{};
   function slewSrc(){ var id=(meta&&meta.id)||''; return SLEW_SRC_MAP[id]||'est'; }
   function slewAxisX(){ return OFF + slewDx(); }        /* 회전축 model x */
   /* v99 (2026-12-25 정호 님 원칙): 하부 주행 운전석과 상부 크레인 운전석이 하나로 된 일체형(City 계열: AC 40 City·AC 45 City)만
@@ -6580,6 +6584,55 @@
           'font-family':'Barlow Condensed, Pretendard, sans-serif','data-model-text':'1','pointer-events':'none'},root);
         tx.textContent=mStr; })();
     }
+    /* ---------- v108g: Liebherr LTM 공식 Maße p.3 측면도 벡터 실측 도해 ----------
+       정호 님 2026-12-25 14:40~14:52: "도면 그대로 들어가야 돼. 도면하고 똑같이 선 하나하나부터."
+       각 기종 공식 데이터시트 p.3 Maße/Dimensions 측면도의 벡터(fill 윤곽·내부선)를 도면 좌표 그대로 m(fx, cm 정수)로 뽑아
+       ltm_vec.js 에 넣고, 앱 팔레트로 그린다. 붐은 동적으로 따로 그리고, 상부는 UP_DEF 로 붐 위에 얹는다.
+       좌표: 도면 fx + = 차 앞(화면 왼쪽) → 차체 SXf(fx) · 상부(작업 자세 180° 회전) X(slewAxisX() − fx). */
+    var LTMVEC_COL={Y:['url(#gDeck)','#8794a3'],P:['#f3b85c','#b08a4a'],G:['#4d5966','#8a97a6'],D:['#333d48','#5f6b78'],K:['#44617c','#2c4b60'],L:['#6f7c8a','#96a3b1']};
+    var LTMVEC_COLUP={Y:['url(#gDeck)','#8794a3'],P:['#f3b85c','#b08a4a'],G:['url(#gCW)','#3f4954'],D:['#333d48','#5f6b78'],K:['#44617c','#2c4b60'],L:['#8d99a6','#96a3b1']};
+    function ltmVecPoly(cls, pts, isUp, xOf){
+      if(cls==='S'){
+        var d='';
+        for(var i=0;i+1<pts.length;i+=2){ d+=(i?' L ':'M ')+xOf(pts[i]).toFixed(1)+' '+Y(pts[i+1]/100).toFixed(1); }
+        return el('path',{d:d,fill:'none',stroke:'#7b8794','stroke-width':0.8,'opacity':0.85,'stroke-linejoin':'round','stroke-linecap':'round'},root);
+      }
+      var cf=(isUp?LTMVEC_COLUP:LTMVEC_COL)[cls]||LTMVEC_COL.G;
+      var pp=[];
+      for(var j=0;j+1<pts.length;j+=2){ pp.push(xOf(pts[j]).toFixed(1)+','+Y(pts[j+1]/100).toFixed(1)); }
+      return el('polygon',{points:pp.join(' '),fill:cf[0],stroke:cf[1],'stroke-width':0.8,'stroke-linejoin':'round'},root);
+    }
+    function drawLtmVecBody(VC){
+      var xf=function(xcm){ return SXf(xcm/100); };
+      var p0=root; var vg=gnew({'data-vec':'carrier','data-truckcab':'1','data-engine':'1'}); root=vg;
+      for(var i=0;i<VC.ca.length;i++){ ltmVecPoly(VC.ca[i][0], VC.ca[i][1], false, xf); }
+      root=p0;
+      /* 종전 data-* 계약(검증 스크립트) 유지용 보이지 않는 표식 */
+      var oxF=Number(V.outrigF), oxR=Number(V.outrigR);
+      [[oxF,0],[oxR,1]].forEach(function(it){
+        var g=el('g',{'data-outrigger':'1','data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown'),'data-outrig-i':String(it[1]),'data-outrig-x':String(it[0]),'opacity':'0'},root);
+        el('circle',{cx:SXf(it[0]).toFixed(1),cy:Y(0.3).toFixed(1),r:'0.5',fill:'none',stroke:'none'},g);
+      });
+      if(AX&&AX.length) AX.forEach(function(a,i){ el('circle',{'data-wheel':'1','data-wheel-i':String(i),'data-wheel-x':String(a),cx:SXf(a).toFixed(1),cy:Y(V.wheelR||0.68).toFixed(1),r:'0.5',fill:'none',stroke:'none',opacity:'0'},root); });
+    }
+    function drawLtmVecUpper(VC,ft0){
+      var S0u=slewAxisX();
+      UP_DEF.push(function(){
+        var p0=root; var ug=gnew({'data-vec':'upper'}); root=ug;
+        var xu=function(xcm){ return X(S0u-xcm/100); };
+        for(var i=0;i<VC.up.length;i++){ ltmVecPoly(VC.up[i][0], VC.up[i][1], true, xu); }
+        root=p0;
+      });
+      UP_DEF.push(function(){
+        var p0=root; var cw0=VC.cw||{};
+        var cwg=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-base':String(cw0.b!=null?cw0.b:''),'data-cw-top':String(cw0.t!=null?cw0.t:''),'data-cw-front':String(cw0.f!=null?cw0.f:''),'data-cw-back':String(cw0.k!=null?cw0.k:'')});
+        el('circle',{cx:X(S0u-Number(cw0.f||0)).toFixed(1),cy:Y(Number(cw0.b||2)).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},cwg);
+        root=p0;
+      });
+      if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:0, rootX:-slewDx(), over:0, wr:0, vec:1};
+      var atLiftX=OFFD+AT_LIFT_BASE;
+      LIFT_DEF.push((function(ax0,ay0,u0,yc){ return function(){ drawLiftCyl(ax0,ay0,u0,yc); }; })(atLiftX, ft0+0.22, Math.max(1.4, Math.min(2.0, 0.065*L)), null));
+    }
     function drawAT(){
       SX_SHIFT=bodyShiftNow();   /* v71: AT 는 보통 0 (body fx=0 이 이미 회전축 model x=0) — KA-2200 만 회전축만큼 이동 */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
@@ -6589,6 +6642,7 @@
       var noWinchDrum=!!(V.noWinchDrum)||!!(G&&G.noWinchDrum)||MAKER==='DEMAG';   /* BRAND 는 AT DEMAG 을 xcmg 로 묶으므로 제조사명으로 판별 */
       var ft=Number(V.frameTop)||1.94, pb=Number(V.panelBot)||0.62, ra=r+0.06;
       var IS_LTM_AT=(String((model&&model.id)||'').indexOf('liebherr-ltm-')===0);
+      var VEC=LTM_VEC[String((model&&model.id)||'')]||null;   /* v108g: 도면 벡터 도해가 있으면 종전 공용 도해 대신 그대로 그린다 */
       var IS_1400=(String((model&&model.id)||'')==='liebherr-ltm-1400-6-1');   /* v86: LTM 1400-6.1 전용 도해 분기 */
       var IS_1100_52=(String((model&&model.id)||'')==='liebherr-ltm-1100-5-2'||String((model&&model.id)||'')==='liebherr-ltm-1100-5-3'); /* v105: LTM 1100-5.2·5.3 전용 도해 분기 (5.3 도 5.2 와 같은 작업 자세 도면) */
       var NGS=LTM_NG[String((model&&model.id)||'')]||null;   /* v87: LTM 대형(new-gen) 기종 표 — 있으면 전용 도해 */
@@ -6599,6 +6653,7 @@
          정호 님: "잘됐네 1055. ~1090. 모두 이렇게 가야되". 아래 6기종만 — 다른 제조사·다른 LTM 기종·1055-3.1 은 그대로. */
       var IS_108E=(function(){ var idE=String((model&&model.id)||''); return idE==='liebherr-ltm-1055-3-2'||idE==='liebherr-ltm-1055-3-3'||idE==='liebherr-ltm-1060-3-1'||idE==='liebherr-ltm-1070-4-2'||idE==='liebherr-ltm-1090-4-2'||idE==='liebherr-ltm-1090-4-3'; })();
       if(IS_LTM_AT){
+        if(VEC){ drawLtmVecBody(VEC); } else {
         /* v79 LTM 캐리어 — 공식 도면·실차 사진대로 (LTM 29기종 공용, 수치는 기종 데이터) */
         var raL=r+0.08, oxF=Number(V.outrigF), oxR=Number(V.outrigR);
         var dyL=Math.max(0,r-pb), dxL=Math.sqrt(Math.max(0.04,raL*raL-dyL*dyL));
@@ -6707,6 +6762,7 @@
         })();
         /* 8) 바퀴 */
         ax.forEach(function(a,i){ drawWheel(a,i); });
+        }
       } else {
       /* 1) 캐리어 옆판(휠아치)·데크 띠 (v70: archTrim 원호 제거) */
       mpath(carrierPath(B,RR,pb,ft,ax,ra,r),'url(#gBody)',C_LINE,SW0);
@@ -6793,7 +6849,8 @@
            그 뒤 윈치 드럼 뒤끝 +505(총 4005), 상부 운전석 −530…+1440 mm.
          · 좌표는 선회축 S0=slewAxisX() 기준 model x(m, + = 건물 쪽) — 반전 기종(KA-2200)도 같은 식.
          · 기종 배율 atK = |cwBack|/3.5 (1055 = 1.0, 0.92~1.50 으로 제한). */
-      if(IS_1100_52){
+      if(VEC){ drawLtmVecUpper(VEC,ft); }
+      else if(IS_1100_52){
         /* ---------- v101: LTM 1100-5.2 전용 상부(선회체) — 2026-12-25 08:0x 통화, 정호 님이 보낸 공식 데이터시트 Maße 측면도 실측 ----------
            정호 님: "엔진룸이 일자로 돼 있잖아. 도면상에는." / "2단으로 이렇게 돼 있잖아."
            도면 실측(m, 선회 중심 fx=0, +x = 건물 쪽 = 상부 운전석이 보는 쪽; 상부는 작업 자세로 돌려 그린다):
