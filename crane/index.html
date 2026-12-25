@@ -3822,7 +3822,17 @@
     'liebherr-ltm-1055-3-2':{front:-2.52, top:3.40, base:2.37, slabs:3, bTop:3.50, cabTop:3.76},
     'liebherr-ltm-1055-3-3':{front:-2.47, top:3.45, base:2.37, slabs:3, bTop:3.50, cabTop:3.78},
     'liebherr-ltm-1060-3-1':{front:-2.50, top:3.33, base:2.37, slabs:2, bTop:3.50, cabTop:3.80},
-    'liebherr-ltm-1070-4-2':{front:-2.20, top:3.45, base:2.37, slabs:3, bTop:3.50, cabTop:3.80}
+    'liebherr-ltm-1070-4-2':{front:-2.20, top:3.45, base:2.37, slabs:3, bTop:3.50, cabTop:3.80},
+    /* v108: 나머지 Liebherr LTM 8기종 — 공식 'Hubhöhen' 삽화(벡터) 실측 (AUDIT_workpose_v108.md).
+       front = −(|sil.cwBack| − 삽화 판 깊이) · top/base = 삽화 회색 판 무리 · slabs = 판 장수 · cabTop = 운전석 지붕. */
+    'liebherr-ltm-1030-2-1':{front:-2.26, top:3.15, base:2.82, slabs:1, cabTop:3.50},
+    'liebherr-ltm-1090-4-2':{front:-2.017, top:3.43, base:2.56, slabs:3, cabTop:3.87},
+    'liebherr-ltm-1090-4-3':{front:-2.01, top:3.47, base:2.60, slabs:3, cabTop:3.95},
+    'liebherr-ltm-1110-5-2':{front:-2.25, top:3.53, base:2.51, slabs:3, cabTop:4.18},
+    'liebherr-ltm-1120-4-2':{front:-2.29, top:3.54, base:2.68, slabs:3, cabTop:4.03},
+    'liebherr-ltm-1150-5-3':{front:-1.58, top:3.53, base:2.53, slabs:4, cabTop:4.17},
+    'liebherr-ltm-1150-5-4':{front:-1.58, top:3.51, base:2.51, slabs:4, cabTop:4.17},
+    'liebherr-ltm-1160-5-2':{front:-2.33, top:3.50, base:2.44, slabs:5, cabTop:4.17}
   };
   function atKof(V){ var t=Math.abs(Number(V&&V.cwBack))||3.5; return Math.max(0.92, Math.min(1.50, t/3.5)); }
   function atBoomBackDx(V){ if(!V || V.style!=='at') return 0; var idA=String((model&&model.id)||(meta&&meta.id)||'');
