@@ -3806,6 +3806,24 @@
      · AT_LIFT_BASE: 리프트 실린더 하단 = 그려지는 붐 피벗 + 이만큼(붐 쪽, RT v75 와 같은 0.81 m).
      숫자 피벗 OFF·SLEW_DX·R·B/D·하중표 조회는 하나도 바꾸지 않는다 — 그림 좌표만 도면을 따른다. */
   var AT_BOOM_ROOT_FROM_TAIL=1.0, AT_WINCH_OVER=0.505, AT_WINCH_R=0.25, AT_CAB_REAR=-0.55, AT_CAB_FRONT=1.45, AT_LIFT_BASE=0.81;
+  /* ---------- v107 (2026-12-25 10:2x 정호 님): LTM 1055/1060/1070 계열 작업 자세 카운터웨이트 ----------
+     정호 님: "웨이트가 연통 밑에 단계까지 이렇게 돌아간다. 1060, 1055, 1070은 그렇게 돌아간다고. 붐대하고 웨이트가 더 뒤로 빠져야 돼."
+     · 공식 치수도(Maße)의 테일·카운터웨이트 치수 사슬(선회 중심 0, + = 건물 쪽 = 화면 오른쪽; 뒤끝 = 테일):
+       - 1055-3.1 Sarens p12: 2500 | 550 | 631 · 테일 3500 → 판 −3.50…−2.50 (깊이 1.0 m). 1055-3.2 p3: 판 −3.50…−2.52 (깊이 0.98).
+       - 1055-3.3 p3: 테일 3510 · 삽화 판 −3.48…−2.32 (깊이 1.04 → −3.53…−2.47).
+       - 1060-3.1 p3: 2500 | 550 | 631 · 테일 3540 → 판 −3.54…−2.50. 1070-4.2 p3: 2200 | 680 | 705 · 테일 3461 → 판 −3.46…−2.20.
+     · 공식 'Hubhöhen / Lifting heights' 컬러 삽화 실측(축척 계산 후):
+       - 1055-3.2 p10: 판 밑 2.33·위 3.40 (3장 0.34 m), 기계실 윗면 3.50, 운전실 지붕 3.76
+       - 1060-3.1 p10: 위 3.33 (2장) · 1055-3.3 p10: 위 3.45 · 1070-4.2 p12: 위 3.45
+     · 판 밑면 = 캐리어 엔진룸(후드) 2단 꼭대기 2.37("연통 밑 단계에 딱 맞게" — 삽화에선 2.33±). 종전 v106 의 판 밑면 supBase(2.46)보다 0.09 낮다.
+     · 이 계열은 종전 규칙 cwTd=max(cwT, PIVH+0.12) 를 않는다 — 삽화에서 판 꼭대기가 붐 피벗 높이보다 낮다(3.2: 3.40<3.50 · 1060: 3.33<3.68).
+     · 1055-3.1 은 카운터웨이트 선택(12/7/5.5 t — CWS)에 따라 꼭대기높이·장수만 바뀌고 발자국(깊이 1.0 m)은 같다. */
+  var LTM_CW_WORK={
+    'liebherr-ltm-1055-3-2':{front:-2.52, top:3.40, base:2.37, slabs:3, bTop:3.50, cabTop:3.76},
+    'liebherr-ltm-1055-3-3':{front:-2.47, top:3.45, base:2.37, slabs:3, bTop:3.50, cabTop:3.78},
+    'liebherr-ltm-1060-3-1':{front:-2.50, top:3.33, base:2.37, slabs:2, bTop:3.50, cabTop:3.80},
+    'liebherr-ltm-1070-4-2':{front:-2.20, top:3.45, base:2.37, slabs:3, bTop:3.50, cabTop:3.80}
+  };
   function atKof(V){ var t=Math.abs(Number(V&&V.cwBack))||3.5; return Math.max(0.92, Math.min(1.50, t/3.5)); }
   function atBoomBackDx(V){ if(!V || V.style!=='at') return 0; var idA=String((model&&model.id)||(meta&&meta.id)||'');
     /* v105: LTM 1100-5.3 은 그려지는 붐만 5.2 와 같은 자리(붐 피벗 −1.70)로 옮긴다 — 공식 하중표 작업 자세 삽화가 5.2 와 같은 그림.
@@ -4848,13 +4866,14 @@
     turntY:2.26, supFront:3.5, supTop:3.11,
     cab2F:3.15, cab2R:1.55, cab2Top:3.51,
     cwFront:-1.6, cwBack:-3.5, cwTop:2.81, cwBase:2.26, cwSlabs:3,
-    pivotX:1.4
+    pivotX:-2.5
   };
-  /* 카운터웨이트 선택(12/7/5.5 t)에 따른 그림 덩치 */
+  /* 카운터웨이트 선택(12/7/5.5 t)에 따른 그림 덩치 — v107: 뒤끝 −3.50(테일) · 앞끝 −2.50(깊이 1.0 m, 도면 2500) · 꼭대기 2.95~3.44(판 ~0.36 m × 2~3장).
+     1055-3.1 도 공식 치수도·삽화(1055-3.2 와 같은 계열)처럼 큰 회색 덩어리로 그린다. */
   var CWS={
-    '12':{back:-3.46, top:2.88, slabs:5},
-    '7':{back:-2.98, top:2.70, slabs:4},
-    '5.5':{back:-2.64, top:2.56, slabs:3}
+    '12':{back:-3.50, top:3.44, slabs:3, front:-2.50},
+    '7':{back:-3.50, top:3.10, slabs:2, front:-2.50},
+    '5.5':{back:-3.50, top:2.95, slabs:2, front:-2.50}
   };
   function jibPalette(){
     var c=(G&&G.colors)||{};
@@ -7061,10 +7080,12 @@
          v99: 기종 데이터 geometry.counterweight.stackByT = 선택한 카운터웨이트(t)별 판 두께 배열이 있으면
          그 합으로 카운터웨이트 높이를 정하고 판 경계선을 그린다(DEMAG 40~70 t). noDraw=true 면 상자를 그리지 않는다. */
       var cwF=Number(V.cwFront), cwB=Number(V.cwBack), cwT=Number(V.cwTop), cwBase=Number(V.cwBase), cwSl=Number(V.cwSlabs)||3;
-      if(model && model.id==='liebherr-ltm-1055-3-1'){ var cc=CWS[String(state.cw)]||CWS['12']; cwB=cc.back; cwT=cc.top; cwSl=cc.slabs; cwF=cc.back+1.9; }
+      var cwWork=LTM_CW_WORK[String((model&&model.id)||'')]||null;
+      if(model && model.id==='liebherr-ltm-1055-3-1'){ var cc=CWS[String(state.cw)]||CWS['12']; cwB=cc.back; cwT=cc.top; cwSl=cc.slabs; cwF=cc.front; cwWork={base:2.37, bTop:3.55, cabTop:3.80}; }
+      else if(cwWork){ cwT=cwWork.top; cwSl=cwWork.slabs; cwF=cwWork.front; }
       var cwG=(G&&G.counterweight)||{}, cwNoDraw=!!cwG.noDraw, cwStack=null, cwZero=false;
       if(cwG.stackByT){ var cwSk=String(Number(state.cw)); if(cwG.stackByT[cwSk]!=null){ cwStack=cwG.stackByT[cwSk]; if(!cwStack.length) cwZero=true; } }
-      if(!(cwF>cwB+0.5)) cwF=cwB+1.6;
+      if(!(cwF>cwB+0.3)) cwF=cwB+1.6;
       var cwTd;
       if(cwZero){ cwT=cwBase; cwSl=0; cwTd=cwBase; }
       else if(cwStack && cwStack.length){
@@ -7074,17 +7095,25 @@
       } else {
         /* v106 (2026-12-25 09:01 정호 님 "카운터웨이트 밑면은 조종 운전석 바닥과 일자"): 밑면 = 상부 운전실 바닥(supBase).
            공식 작업 자세 삽화(LTM 1055-3.2·1060-3.1·GMK 4090)에서도 카운터웨이트 밑면이 기계실·운전실 바닥선과 같다.
-           stackByT 기종(DEMAG 40~60 t)은 톤수별로 실측한 밑면·윗면을 그대로 둔다. */
+           stackByT 기종(DEMAG 40~60 t)은 톤수별로 실측한 밑면·윗면을 그대로 둔다.
+           v107: LTM 1055/1060/1070 계열(cwWork)은 공식 삽화 실측 값 그대로 — 밑면=캐리어 후드 2단 꼭대기 2.37("연통 밑 단계에 딱 맞게"),
+           꼭대기=표 값(3.33~3.45). 이 계열은 종전 규칙(cwTd= max(cwT, PIVH+0.12))을 쓰지 않는다 — 공식 삽화에서 카운터웨이트 꼭대기는
+           붐 피벗 높이보다 낮다(1055-3.2: 3.40 < 3.50 · 1060-3.1: 3.33 < 3.68). */
         cwBase=supBase;
-        if(!(cwT>cwBase+0.2)) cwT=cwBase+0.55;
-        if(cwT<supBase+0.3) cwT=supBase+0.45;
-        cwTd=Math.max(cwT, PIVH+0.12*atK);               /* v76: 카운터웨이트 윗면이 붐 뿌리(PIVH)를 덮는다 — 핀·뿌리가 몸통 안에 묻힌다(RT v75 와 같은 결) */
+        if(cwWork){ cwBase=cwWork.base||cwBase; cwTd=cwT; }
+        else {
+          if(!(cwT>cwBase+0.2)) cwT=cwBase+0.55;
+          if(cwT<supBase+0.3) cwT=supBase+0.45;
+          cwTd=Math.max(cwT, PIVH+0.12*atK);               /* v76: 카운터웨이트 윗면이 붐 뿌리(PIVH)를 덮는다 — 핀·뿌리가 몸통 안에 묻힌다(RT v75 와 같은 결) */
+        }
       }
       var bTop=Math.max(Number(V.supTop)||3.11, cwTd+0.15*atK);   /* 기계실(뒤 몸통) 윗면 */
       var cR2=AT_CAB_REAR*atK, cF2=AT_CAB_FRONT*atK;       /* 상부 운전석 — +x 끝(cF2)이 앞유리(건물 쪽) */
       var cT=Math.max(Number(V.cab2Top)||3.56, bTop+0.10*atK);
+      if(cwWork){ if(cwWork.bTop) bTop=cwWork.bTop; if(cwWork.cabTop) cT=cwWork.cabTop; }
       if(!(cT>supBase+0.7)) cT=supBase+1.15;
-      var wcX=cwB-atOverM+atWrM, wcY=cwTd+0.10*atK;        /* 윈치 드럼 중심 — 뒤끝 = cwB − atOverM */
+      var winchOutOnly=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1');
+      var wcX=cwB-atOverM+atWrM, wcY=Math.min(cwTd+0.10*atK, winchOutOnly?2.98:99);        /* 윈치 드럼 중심 — 뒤끝 = cwB − atOverM; 도면 높이 2.98(1055-3.1) */
       /* 9-a) 상부 데크 판 (선회 테이블 위) */
       UP_DEF.push(function(){
         var pKeep=root; var dkg=gnew({'data-deck':'1'}); root=dkg;
@@ -7115,7 +7144,7 @@
       UP_DEF.push(function(){
         if(cwNoDraw || cwZero) return;
         /* v106 (2026-12-25 09:00 정호 님 "웨이트는 회색으로"): 카운터웨이트는 노랑이 아니라 회색 금속 판 — 공식 삽화(LTM 1055-3.2·1060-3.1)의 회색 판·판 경계선(어두운 선 + 밝은 위쪽 선). */
-        var pw=root; var cwg=gnew({'data-cw':'1','data-cw-gray':'1'}); root=cwg;
+        var pw=root; var cwg=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-front':String(cwF),'data-cw-back':String(cwB),'data-cw-top':String(cwTd),'data-cw-base':String(cwBase),'data-cw-slabs':String(cwSl)}); root=cwg;
         var cwf=Math.min(1, (cwTd-cwBase)/0.9);   /* v99: 낮은 카운터웨이트는 모서리 비스듬선도 비례로 줄여 밑면 아래로 새지 않게 */
         sp([[cwF,cwBase],[cwF,cwTd-0.10*cwf],[cwF-0.10*cwf,cwTd],[cwB+0.28*cwf,cwTd],[cwB+0.08*cwf,cwTd-0.22*cwf],[cwB,cwTd-0.46*cwf],[cwB,cwBase+0.14*cwf],[cwB+0.12*cwf,cwBase]],'url(#gCW)','#3f4954',SW0);
         var dcw=gnew({'data-detail':'zoom'}); root=dcw;
@@ -7136,12 +7165,11 @@
       /* 9-d) v76: 윈치 드럼 — 카운터웨이트 뒤로 툭 튀어나온 유닛(도면 505 mm, 실차 사진의 뒤쪽 원형 드럼). v103: noWinchDrum 이면 그리지 않는다.
          v106 (2026-12-25): 공식 작업 자세 삽화(LTM 1055-3.2 p10·1060-3.1 p10·GMK 4090 p22·KA-2200 p14)에는 카운터웨이트 뒤로 드럼이
          튀어나오지 않는다(꼬리 끝 = 카운터웨이트 판). 1055-3.1 만 자기 도면(Sarens p.12 Maße, +505 mm 원형 점선)대로 드럼을 그린다. */
-      var winchOutOnly=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1');
       if(!noWinchDrum && winchOutOnly) UP_DEF.push(function(){
         var pw=root; var wg=gnew({'data-winch':'1'}); root=wg;
-        var bx0=cwB+0.26, bx1=cwB-atOverM;
-        var wty=wcY+atWrM+0.08*atK, wby=cwTd-0.06*atK;
-        sp([[bx0,wby],[bx0,wty-0.06],[bx0-0.08,wty],[bx1+0.16,wty],[bx1+0.02,wty-0.12],[bx1+0.02,wby+0.12],[bx1+0.10,wby]],'#3b4652',C_LINE,SW1);
+        var bx0=cwB+0.22, bx1=wcX;
+        var wty=wcY+atWrM*0.90, wby=wcY-atWrM*0.90;
+        sp([[bx0,wby],[bx0,wty],[bx1+0.02,wty],[bx1+0.02,wby]],'#3b4652',C_LINE,SW1);
         sc(wcX, wcY, atWrM, '#4e5a67', C_LINE, SW0, {'data-winch-drum':'1'});
         sc(wcX, wcY, atWrM*0.74, '#3b4652', C_LINE2, SW1);
         sc(wcX, wcY, atWrM*0.42, '#8d9aa7', '#2f3843', SW1);
