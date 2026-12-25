@@ -6248,7 +6248,7 @@
         root=sv;
       }
       /* 데크 바로 위 진한 띠 + 흰 LIEBHERR 레터링 — v106 (2026-12-25 09:36 정호 님 "앞 타이어 위에 제조사 글씨 크기 좀 키워 줘"): 띠·글씨를 눈에 띄게 키웠다 (띠 0.16→0.28 m, 글씨 0.125→0.215 m) */
-      if(!o.noBand){   /* v108c: noBand(1055-3.1)면 후드 위 진한 띠·작은 글씨를 그리지 않는다 — 오렌지 엔진 옆판(9-a) 위 긴 워드마크로 옮겼다 */
+      if(!o.noBand){   /* v108c: noBand(1055-3.1)면 후드 위 진한 띠·작은 글씨를 그리지 않는다 — 오렌지 엔진 옆판(9-a) 위 긴 워드마크로 옮겼다. v108e: 1055~1090 6기종도 같은 noBand */
       var sv2=root; var bg=gnew({'data-brand-band':'1'}); root=bg;
       /* v108 (1055-3.1): 도면 p.11 띠는 캡 뒤~어깨(x 362..437 px = 4.48..3.25 m)까지만 — 캡에 걸치지 않게 줄이고 글씨도 띠 폭에 맞춘다 */
       var bx0=(o.band? (o.bandFrom!=null?Number(o.bandFrom):xMid) : xEnd+0.05), bx1=(o.band? xF-0.08 : xF-0.05), by0=ft+0.03, by1=ft+0.31;
@@ -6526,6 +6526,11 @@
       var IS_1100_52=(String((model&&model.id)||'')==='liebherr-ltm-1100-5-2'||String((model&&model.id)||'')==='liebherr-ltm-1100-5-3'); /* v105: LTM 1100-5.2·5.3 전용 도해 분기 (5.3 도 5.2 와 같은 작업 자세 도면) */
       var NGS=LTM_NG[String((model&&model.id)||'')]||null;   /* v87: LTM 대형(new-gen) 기종 표 — 있으면 전용 도해 */
       var IS_1055_31=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1');   /* v108 (2026-12-25 12:10~12:16 정호 님): LTM 1055-3.1 차체 앞·상부를 공식 치수도 p.11 실측대로 — 앞범퍼→앞축 2,788(범퍼 6.263), 캡·후드 비율, 아웃트리거 캡 밑·앞바퀴 바로 앞, 카운터웨이트 엔진 1단 위(2.31), 윈치 드럼 뒤 돌출 없음 */
+      /* v108e (2026-12-25 13:4x): 1055~1090 6기종에 v108d(1055-3.1 승인본, 커밋 ee351c3) 스타일 통일 —
+         카운터웨이트 오른쪽 가장자리 ~ 턴테이블 오렌지 띠 왼쪽(−1.15) 오렌지 직각삼각형 하나 + 그 밑은 데크까지 '#232b34' 어두운 빈칸,
+         후드 위 작은 검은 띠·흰 글씨는 빼고(noBand) 오렌지 엔진 옆판(후드) 위 긴 검은 LIEBHERR 워드마크(기종별 실제 후드 폭에 맞춤).
+         정호 님: "잘됐네 1055. ~1090. 모두 이렇게 가야되". 아래 6기종만 — 다른 제조사·다른 LTM 기종·1055-3.1 은 그대로. */
+      var IS_108E=(function(){ var idE=String((model&&model.id)||''); return idE==='liebherr-ltm-1055-3-2'||idE==='liebherr-ltm-1055-3-3'||idE==='liebherr-ltm-1060-3-1'||idE==='liebherr-ltm-1070-4-2'||idE==='liebherr-ltm-1090-4-2'||idE==='liebherr-ltm-1090-4-3'; })();
       if(IS_LTM_AT){
         /* v79 LTM 캐리어 — 공식 도면·실차 사진대로 (LTM 29기종 공용, 수치는 기종 데이터) */
         var raL=r+0.08, oxF=Number(V.outrigF), oxR=Number(V.outrigR);
@@ -6577,6 +6582,7 @@
         else if(NGS){ drawATCabNG(NGS,B,ft,pb); drawATEngineNG(NGS,B,ft,RR); }
         else if(IS_1100_52){ drawATCabLtm(B,ft,pb,2.80); drawATEngine1100(B,ft,RR); }
         else if(IS_1055_31){ drawATCabLtm(B,ft,pb,2.80,1); drawATEngineLtm(B,ft,RR,{roof:2.80,dF:1.70,dHi:1.11,dMid:0.20,dLo:0.70,topL:2.31,exhDx:0.36,band:1,bandFrom:3.58,noModelText:1,noBand:1}); }   /* v108c: 후드 위 작은 검은 띠 글씨는 뺀다 — 오렌지 엔진 옆판 위 긴 LIEBHERR 워드마크로 옮김(9-a) */
+        else if(IS_108E){ drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR,{noBand:1}); }   /* v108e: 1055~1090 6기종 — 캡·후드는 기종 데이터 그대로, 후드 위 띠·흰 글씨만 빼고 검은 워드마크로 통일(9-a) */
         else { drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR); }
         /* 6) 아웃트리거(앞·뒤) — 앞: 캡 문 뒤(앞바퀴 바로 앞), 뒤: 뒷바퀴 바로 뒤 */
         drawOutLtm(oxF,+1,0,ft,pb,r,(IS_1055_31?{topH:1.84,padHalf:0.40}:null));
@@ -7182,6 +7188,28 @@
             'font-family':'Barlow Condensed, Pretendard, sans-serif','data-brand-text':'1','data-wordmark':'1'},root);
           if(MAKER){ var wtT=el('title',{},root); wtT.textContent=String(MAKER).toUpperCase(); }
           wtx.textContent='LIEBHERR';
+        } else if(IS_108E){
+          /* v108e (2026-12-25 13:4x): v108d(1055-3.1) 스타일을 1055~1090 6기종에 그대로 — 기종마다 실제 좌표를 쓴다.
+             · epHd6 = cwF (카운터웨이트 오른쪽 가장자리 — 기종별 −2.52/−2.47/−2.50/−2.20/−2.017/−2.01)
+             · epY6 = supBase(2.46) · epR6 = −1.15(턴테이블 오렌지 띠 왼쪽) · epC6 = supB−0.04(2.12, 띠 아래 테두리 끝)
+             · 빗변 아래 ~ 데크(ft=1.94)는 '#232b34' 어두운 빈칸 — cwF 에서 시작하므로 후드·워드마크를 덮지 않는다.
+             · 세로 벽·이음선·삼각 쐐기 없음(1055-3.1 v108d 와 같은 그림). */
+          var epR6=-1.15, epHd6=cwF, epY6=supBase, epC6=supB-0.04;
+          sr(epHd6, epR6, ft, supBase, '#232b34', 'none', 0);
+          sp([[epHd6,epY6],[epR6,epY6],[epR6,epC6]],'url(#gDeck)',YEL_LINE,SW0,undefined,{'data-engine-panel':'1'});
+          /* LIEBHERR 워드마크 — 이 기종 후드(오렌지 엔진 옆판) 범위 안에 맞춘다.
+             drawATEngineLtm(B,ft,RR) 기본값 그대로: 후드 앞(화면 오른쪽) −xF = −(B−1.80), 뒤(화면 왼쪽) −xEnd,
+             xEnd = max(RR+0.45, xLo−0.10), xLo = xF−1.02−0.17−0.84. 화면에서 후드는 [−xF, −xEnd].
+             왼쪽은 캡 뒤에서 0.12 안쪽, 오른쪽은 후드 끝·카운터웨이트 오른쪽 가장자리(cwF) 중 더 왼쪽에서 0.09 안쪽
+             (1055-3-3 은 후드 끝이 cwF 보다 오른쪽까지 가므로 cwF 에서 자른다). 1055-3.1 과 같은 높이 2.115·글자 0.20 m. */
+          var hdF6=B-1.80, hdR6=Math.max(RR+0.45, (hdF6-1.02-0.17-0.84)-0.10);
+          var wL6=-hdF6+0.12, wR6=Math.min(-hdR6, cwF)-0.09;
+          var wtx6=el('text',{'x':SX((wL6+wR6)/2).toFixed(1),'y':Y(2.115).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
+            'textLength':((wR6-wL6)*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
+            'fill':'#1b2026','font-size':(0.20*s).toFixed(1),'font-weight':'800','letter-spacing':(0.015*s).toFixed(1),
+            'font-family':'Barlow Condensed, Pretendard, sans-serif','data-brand-text':'1','data-wordmark':'1','data-wm-x0':wL6.toFixed(3),'data-wm-x1':wR6.toFixed(3)},root);
+          if(MAKER){ var wtT6=el('title',{},root); wtT6.textContent=String(MAKER).toUpperCase(); }
+          wtx6.textContent='LIEBHERR';
         } else {
           /* v76: 뒤 몸통 아래 어두운 스커트(캐리어 데크~상부 베이스) — 낮은 각도에서 붐 밑동 모서리가 몸통 밖으로 새지 않게 */
           sr(cwB+0.02, -1.15, ft, supBase, '#232b34', 'none', 0);
