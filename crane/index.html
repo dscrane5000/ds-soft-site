@@ -3834,6 +3834,47 @@
     'liebherr-ltm-1150-5-4':{front:-1.58, top:3.51, base:2.51, slabs:4, cabTop:4.17},
     'liebherr-ltm-1160-5-2':{front:-2.33, top:3.50, base:2.44, slabs:5, cabTop:4.17}
   };
+  /* v108f (2026-12-25 14:0x 정호 님 "도면대로 실제 사이즈"): LTM 전 기종 공식 Maße/Dimensions 치수도(각 데이터시트 p.3) 실측 —
+     트럭 캡·엔진 후드 실측값(m, 앞범퍼 B 기준 오프셋)과 아웃트리거 상자 꼭대기 높이(topH)·패드 반폭(padHalf, 도면 □500/550/600).
+     cab: rf=앞범퍼→캡 앞, rr=앞범퍼→캡 뒤, roof=캡 지붕, bot=캡 밑, cutH/cutL/cutX=캡 뒤 아래 절단(아웃트리거가 내려오는 자리).
+     hood: roof=높은 부분 꼭대기, dF=앞범퍼→후드 앞, dHi=높은 부분 길이, dMid=내림 경사, dLo=2단 길이, topL=2단 꼭대기, exhDx=배기통(캡 뒤).
+     실측 근거(치수도 p.3, mm): 1055-3.2 캡 4.53..6.16 지붕 2.76·후드 2.74/2.22 · 1055-3.3 캡 4.53..6.11 2.64·후드 2.48 ·
+     1060-3.1 캡 4.50..6.20 2.77·후드 2.27/2.21 · 1070-4.2 캡 4.99..6.62 2.79·후드 2.77/2.28 · 1090-4.2 캡 6.32..7.99 2.79·후드 2.89/2.25. */
+  var LTM_CAB_SPEC={
+    'liebherr-ltm-1055-3-2':{cab:{rf:0.10,rr:1.73,roof:2.76,bot:1.17,cutH:1.86,cutL:1.32,cutX:1.39}, hood:{roof:2.74,dF:1.83,dHi:0.95,dMid:0.10,dLo:0.84,topL:2.22,exhDx:0.36}},
+    'liebherr-ltm-1055-3-3':{cab:{rf:0.12,rr:1.70,roof:2.64,bot:1.15,cutH:1.84,cutL:1.32,cutX:1.39}, hood:{roof:2.48,dF:1.78,dHi:0.90,dMid:0.15,dLo:0.70,topL:2.30,exhDx:0.36}},
+    'liebherr-ltm-1060-3-1':{cab:{rf:0.06,rr:1.76,roof:2.77,bot:1.17,cutH:1.86,cutL:1.32,cutX:1.39}, hood:{roof:2.27,dF:1.80,dHi:0.61,dMid:0.15,dLo:1.24,topL:2.21,exhDx:0.36}},
+    'liebherr-ltm-1070-4-2':{cab:{rf:0.14,rr:1.77,roof:2.79,bot:1.19,cutH:1.88,cutL:1.34,cutX:1.42}, hood:{roof:2.77,dF:1.77,dHi:1.54,dMid:0.16,dLo:1.15,topL:2.28,exhDx:0.33}},
+    'liebherr-ltm-1090-4-2':{cab:{rf:0.09,rr:1.76,roof:2.79,bot:1.22,cutH:1.88,cutL:1.34,cutX:1.42}, hood:{roof:2.89,dF:1.85,dHi:1.51,dMid:0.11,dLo:0.10,topL:2.25,exhDx:0.30}},
+    'liebherr-ltm-1090-4-3':{cab:{rf:0.09,rr:1.76,roof:2.79,bot:1.22,cutH:1.88,cutL:1.34,cutX:1.42}, hood:{roof:2.89,dF:1.85,dHi:1.51,dMid:0.11,dLo:0.10,topL:2.25,exhDx:0.30}}
+  };
+  /* v108f: 아웃트리거 상자 꼭대기(topH)·패드 반폭(padHalf) — 치수도 측면 실측 + 평면 □500/550/600 */
+  var LTM_OUT_SPEC={
+    'liebherr-ltm-1055-3-2':{topH:1.89,padHalf:0.25},
+    'liebherr-ltm-1055-3-3':{topH:1.81,padHalf:0.25},
+    'liebherr-ltm-1060-3-1':{topH:1.88,padHalf:0.25},
+    'liebherr-ltm-1070-4-2':{topH:1.92,padHalf:0.25},
+    'liebherr-ltm-1090-4-2':{topH:1.72,padHalf:0.25},
+    'liebherr-ltm-1090-4-3':{topH:1.71,padHalf:0.25},
+    'liebherr-ltm-1030-2-1':{topH:1.80,padHalf:0.25},
+    'liebherr-ltm-1040-2-1':{topH:1.81,padHalf:0.25},
+    'liebherr-ltm-1050-3-1':{topH:1.86,padHalf:0.25},
+    'liebherr-ltm-1100-5-2':{topH:1.84,padHalf:0.275},
+    'liebherr-ltm-1100-5-3':{topH:1.71,padHalf:0.25},
+    'liebherr-ltm-1110-5-2':{topH:1.84,padHalf:0.25},
+    'liebherr-ltm-1120-4-2':{topH:1.84,padHalf:0.25},
+    'liebherr-ltm-1150-5-3':{topH:1.84,padHalf:0.30},
+    'liebherr-ltm-1150-5-4':{topH:1.74,padHalf:0.30},
+    'liebherr-ltm-1160-5-2':{topH:1.73,padHalf:0.30},
+    'liebherr-ltm-1230-5-1':{topH:1.84,padHalf:0.30},
+    'liebherr-ltm-1250-5-1':{topH:1.84,padHalf:0.30},
+    'liebherr-ltm-1250-6-1':{topH:2.00,padHalf:0.30},
+    'liebherr-ltm-1300-6-2':{topH:2.00,padHalf:0.30},
+    'liebherr-ltm-1300-6-3':{topH:2.00,padHalf:0.30},
+    'liebherr-ltm-1300-6-4':{topH:2.00,padHalf:0.30},
+    'liebherr-ltm-1350-6-1':{topH:2.00,padHalf:0.30},
+    'liebherr-ltm-1400-6-1':{topH:1.84,padHalf:0.30}
+  };
   function atKof(V){ var t=Math.abs(Number(V&&V.cwBack))||3.5; return Math.max(0.92, Math.min(1.50, t/3.5)); }
   function atBoomBackDx(V){ if(!V || V.style!=='at') return 0; var idA=String((model&&model.id)||(meta&&meta.id)||'');
     /* v105: LTM 1100-5.3 은 그려지는 붐만 5.2 와 같은 자리(붐 피벗 −1.70)로 옮긴다 — 공식 하중표 작업 자세 삽화가 5.2 와 같은 그림.
@@ -6161,6 +6202,32 @@
       if(OT_FULL===null) fl(bx0,pb-0.10,bx1,pb-0.10,'#9aa6b4',0.7,0.6,'2 2');
       root=pv; return g;
     }
+    /* v108f: LTM 캡 — 1055-3.1 승인본(v108) 캡 모양을 기종별 실측(rf·rr·roof·bot·절단)으로 일반화. */
+    function drawATCabLtmSpec(B,ft,pb,sp){
+      var p0=root; var cg=gnew({'data-truckcab':'1'}); root=cg;
+      var roof=sp.roof, bot=sp.bot, rr=sp.rr, sx=rr/1.70, sy=(roof-bot)/(2.80-1.21);
+      function xo(o){ return B-o*sx; }
+      function yh(y){ return bot+(y-bot)*sy; }
+      MP([[B-sp.rf,bot],[B-sp.rf,yh(1.75)],[xo(0.60),roof],[xo(rr),roof],[xo(rr),yh(sp.cutH)],[xo(sp.cutX),yh(sp.cutL)],[xo(sp.cutX),bot]],'url(#gDeck)',YEL_LINE,SW0);
+      MP([[xo(0.13),yh(1.82)],[xo(0.57),yh(2.66)],[xo(0.66),yh(2.66)],[xo(0.25),yh(1.82)]],'#5b8fb0','#2c4b60',SW1,0.97,{'data-window':'1'});
+      MP([[xo(0.50),yh(1.88)],[xo(0.50),yh(2.58)],[xo(1.43),yh(2.58)],[xo(1.43),yh(2.23)],[xo(1.06),yh(1.88)]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+      if(true){ var sv1=root; var dc1=gnew({'data-detail':'zoom'}); root=dc1;
+        fl(xo(0.55),yh(1.94),xo(0.57),yh(2.52),'#8fb9d4',SW2,.7);
+        fl(xo(0.55),yh(2.50),xo(1.37),yh(2.50),'#2c4b60',SW2,.6);
+        root=sv1; }
+      fl(xo(1.08),bot+0.02,xo(1.08),yh(2.56),YEL_LINE,SW1,.9,null,{'data-door':'1'});
+      fl(xo(1.22),bot+(1.44-bot)*sy,xo(1.26),bot+(1.56-bot)*sy,'#fff2a0',1.2,.9);
+      el('circle',{cx:SXf(B-(0.03+sp.rf-0.08)).toFixed(1),cy:Y(bot+(1.62-bot)*sy).toFixed(1),r:Math.max(1.0,0.06*s),fill:'#ffe98a',stroke:YEL_LINE,'stroke-width':SW2},root);
+      var sv2=root; var mg=gnew({'data-mirror':'1'}); root=mg;
+      fl(xo(0.60),roof+0.02,xo(0.60),roof+0.10,C_HI,SW1,.9);
+      fr(xo(0.68),xo(0.52),roof+0.08,roof+0.26,'#3a4552',C_HI,SW1,0.05);
+      root=sv2;
+      if(true){ var sv3=root; var dz=gnew({'data-detail':'zoom'}); root=dz;
+        fl(xo(0.70),roof+0.04,xo(1.58),roof+0.04,C_HI,SW1,.85);
+        fr(xo(1.18),xo(1.04),roof+0.02,roof+0.13,'#2f3843',C_HI,SW1);
+        root=sv3; }
+      root=p0;
+    }
     /* v79 LTM 트럭 캡 — 도면: 앞 기둥 사선·노란 캡, 아래는 회색 차체(어프로치 경사) */
     function drawATCabLtm(B,ft,pb,roofOpt,o1055){
       var p0=root; var cg=gnew({'data-truckcab':'1'}); root=cg;
@@ -6582,11 +6649,15 @@
         else if(NGS){ drawATCabNG(NGS,B,ft,pb); drawATEngineNG(NGS,B,ft,RR); }
         else if(IS_1100_52){ drawATCabLtm(B,ft,pb,2.80); drawATEngine1100(B,ft,RR); }
         else if(IS_1055_31){ drawATCabLtm(B,ft,pb,2.80,1); drawATEngineLtm(B,ft,RR,{roof:2.80,dF:1.70,dHi:1.11,dMid:0.20,dLo:0.70,topL:2.31,exhDx:0.36,band:1,bandFrom:3.58,noModelText:1,noBand:1}); }   /* v108c: 후드 위 작은 검은 띠 글씨는 뺀다 — 오렌지 엔진 옆판 위 긴 LIEBHERR 워드마크로 옮김(9-a) */
-        else if(IS_108E){ drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR,{noBand:1}); }   /* v108e: 1055~1090 6기종 — 캡·후드는 기종 데이터 그대로, 후드 위 띠·흰 글씨만 빼고 검은 워드마크로 통일(9-a) */
+        else if(IS_108E){ var _cs6=LTM_CAB_SPEC[String((model&&model.id)||'')];
+          if(_cs6){ drawATCabLtmSpec(B,ft,pb,_cs6.cab); var _ho6=_cs6.hood; drawATEngineLtm(B,ft,RR,{roof:_ho6.roof,dF:_ho6.dF,dHi:_ho6.dHi,dMid:_ho6.dMid,dLo:_ho6.dLo,topL:_ho6.topL,exhDx:_ho6.exhDx,noBand:1,noModelText:1}); }
+          else { drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR,{noBand:1}); } }   /* v108f: 1055~1090 6기종 — 캡·후드를 치수도 실측값으로 */
+        else if(LTM_CAB_SPEC[String((model&&model.id)||'')]){ var _cs7=LTM_CAB_SPEC[String((model&&model.id)||'')]; drawATCabLtmSpec(B,ft,pb,_cs7.cab); var _ho7=_cs7.hood; drawATEngineLtm(B,ft,RR,{roof:_ho7.roof,dF:_ho7.dF,dHi:_ho7.dHi,dMid:_ho7.dMid,dLo:_ho7.dLo,topL:_ho7.topL,exhDx:_ho7.exhDx,noBand:1,noModelText:1}); }
         else { drawATCabLtm(B,ft,pb); drawATEngineLtm(B,ft,RR); }
         /* 6) 아웃트리거(앞·뒤) — 앞: 캡 문 뒤(앞바퀴 바로 앞), 뒤: 뒷바퀴 바로 뒤 */
-        drawOutLtm(oxF,+1,0,ft,pb,r,(IS_1055_31?{topH:1.84,padHalf:0.40}:null));
-        drawOutLtm(oxR,-1,1,ft,pb,r,null);
+        var _os8=LTM_OUT_SPEC[String((model&&model.id)||'')]||null;
+        drawOutLtm(oxF,+1,0,ft,pb,r,(_os8?{topH:_os8.topH,padHalf:_os8.padHalf}:(IS_1055_31?{topH:1.84,padHalf:0.40}:null)));
+        drawOutLtm(oxR,-1,1,ft,pb,r,(_os8?{topH:_os8.topH,padHalf:_os8.padHalf}:null));
         /* 6-b) v80: 은색 다이아몬드무늬 공구통 (정호 님 2026-12-23 실차 사진) —
            뒤 아웃트리거 상자 위에 얹히고 사다리(루버) 뒤쪽으로만 간다. 상부(카운터웨이트)가 돌 때 걸리지 않게
            윗면은 카운터웨이트 밑면(cwBase) 아래로 낮게 둔다. 바퀴보다 먼저 그려 뒤바퀴에 조금 가린다. */
@@ -7202,7 +7273,8 @@
              xEnd = max(RR+0.45, xLo−0.10), xLo = xF−1.02−0.17−0.84. 화면에서 후드는 [−xF, −xEnd].
              왼쪽은 캡 뒤에서 0.12 안쪽, 오른쪽은 후드 끝·카운터웨이트 오른쪽 가장자리(cwF) 중 더 왼쪽에서 0.09 안쪽
              (1055-3-3 은 후드 끝이 cwF 보다 오른쪽까지 가므로 cwF 에서 자른다). 1055-3.1 과 같은 높이 2.115·글자 0.20 m. */
-          var hdF6=B-1.80, hdR6=Math.max(RR+0.45, (hdF6-1.02-0.17-0.84)-0.10);
+          var _cs6w=LTM_CAB_SPEC[String((model&&model.id)||'')], _h6w=_cs6w?_cs6w.hood:null;
+          var hdF6=_h6w?(B-_h6w.dF):(B-1.80), hdR6=_h6w?Math.max(RR+0.45, (hdF6-_h6w.dHi-_h6w.dMid-_h6w.dLo)-0.10):Math.max(RR+0.45, (hdF6-1.02-0.17-0.84)-0.10);
           var wL6=-hdF6+0.12, wR6=Math.min(-hdR6, cwF)-0.09;
           var wtx6=el('text',{'x':SX((wL6+wR6)/2).toFixed(1),'y':Y(2.115).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
             'textLength':((wR6-wL6)*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
