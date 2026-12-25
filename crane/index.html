@@ -863,6 +863,7 @@
 <script src="xcmg_batch1_4.js"></script>
 <!-- v108g: Liebherr LTM 공식 Maße p.3 측면도 벡터 실측 도해 -->
 <script src="ltm_vec.js"></script>
+<script src="gr250n2_vec.js"></script>
 <script>
 (function(){
   'use strict';
@@ -5780,9 +5781,112 @@
       root=pv;
       return g;
     }
+    /* ---------- v108j: TADANO GR-250N-2 공식 外観図 GR-250N-2-00101 1:100 측면도 벡터 실측 도해 ----------
+       정호 님 2026-12-25 15:53 "이게 250, GR 250 N2야… 옆모습 GR 250 N2" 실차 사진(파란 차체·흰 캡) + 15:57·15:58 차체 라인·엔진룸 지시.
+       · 공식 외관도 p.16(외관도, 1:100) 측면도를 벡터로 뽑아 실측 좌표(fx cm: 선회 중심 0·+앞, h cm: 지면 0)로 gr250n2_vec.js 에 넣었다.
+         축거 3,880 = 167.1pt → 42.95 pt/m 로 환산: 앞축 +1.945·뒤축 −1.945, 앞 아웃트리거 +3.61, 뒤 아웃트리거 −3.55,
+         캐리어 전 +3.63·후 −4.03, 카운터웨이트 채움 fx −3.095..−2.748 · h 1.953..2.875(뒤 모서리 r≈0.05, 공식 실측).
+       · carrier(하부·고정)는 SXf(fx) 로 제자리에, 상부(운전실·엔진룸·카운터웨이트)는 UP_DEF 로 붐 위에 얹는다(일본 3사 180° 반전 그대로).
+       · 2차(16:4x~17:0x) 다듬기: 외곽 실루엣(채움 테두리)은 굵고 또렷하게, 내부 세부 선은 얇게(공식 도면처럼);
+         잡선·떠다니는 조각(후면 틱·전면 점선·미러/와이퍼 파편)은 gr250n2_vec.js 에서 제거.
+       · 정호 님 16:15 "아웃트리거가 다 내려와 있게끔 맞춰야 돼. 모든 전 차종." →
+         앞·뒤 아웃트리거 잭 상자 아래로 실린더 배럴·크롬 로드·지면 패드를 내려 패드가 지면(h=0)에 닿도록 그린다(data-cylinder="jack"). */
+    function drawGR250N2Vec(){
+      var GV=(typeof window!=='undefined' && window.GR250N2_VEC_DRAW)?window.GR250N2_VEC_DRAW:null; if(!GV) return;
+      var rT=GV.wheelR/100, pbT=0.335, ftT=2*rT+0.075;
+      var yT=function(yc){ return Y(yc/100); };
+      var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
+      var C_OUT='#99a6b4', C_IN='#8290a0';
+      function p2(pts,fill,stroke,sw,attrs){
+        var o=attrs||{};
+        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+        o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
+        return el('polygon',o,root);
+      }
+      function pathOf(segs){
+        var d='';
+        for(var i=0;i<segs.length;i++){ var g=segs[i];
+          d+='M '+SXf(g[0]/100).toFixed(1)+' '+yT(g[1]).toFixed(1)+' L '+SXf(g[2]/100).toFixed(1)+' '+yT(g[3]).toFixed(1)+' '; }
+        return d;
+      }
+      var hidMark=function(attrs,xm,ym){
+        var g=gnew(attrs);
+        el('circle',{cx:SXf(xm).toFixed(1),cy:Y(ym).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},g);
+        return g;
+      };
+      var pKeep=root;
+      /* 1) 하부 carrier 채움(공식 도면 실측 형상 — 축 사이 공구함·계단함·아웃트리거 하우징·프레임) — 테두리가 곧 외곽 실루엣 */
+      var cg=gnew({'data-gr2':'carrier'}); root=cg;
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      root=pKeep;
+      /* 2) 바퀴 — 공식 도면 축 위치(±1.945 m). 타이어·림·허브는 앱 공용 drawWheel 그대로 */
+      for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
+      /* 3) 계단·턴테이블·루버·브랜드 표식(검사 계약용 — 도면 선이 이미 형상을 그린다) */
+      (function(){
+        hidMark({'data-steps':'1'},0.55,0.8);
+        hidMark({'data-turntable':'1'},0.0,1.49);
+        hidMark({'data-louver':'1','data-louver-grille':'1'},-1.75,2.33);
+        hidMark({'data-mirror':'1'},2.13,1.86);
+        hidMark({'data-door':'1'},0.81,1.95);
+        var bg=gnew({'data-brand-band':'1'}); var bt=el('title',{},bg); bt.textContent='TADANO';
+        el('circle',{cx:SXf(-1.90).toFixed(1),cy:Y(2.05).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
+      })();
+      /* 4) 하부 내부 선(얇게) — 상부 영역(fx −3.15…+1.98, h ≥ 1.55)은 UP_DEF 에서 상부 채움 위에 그린다 */
+      var lowSeg=[], upSeg=[];
+      for(var li=0;li<GV.lines.length;li++){
+        var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
+        if(my>=1.55 && mx>=-3.15 && mx<=1.98) upSeg.push(sg); else lowSeg.push(sg);
+      }
+      el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      /* 4b) 아웃트리거 — 내려놓은 자세(잭 배럴 + 크롬 로드 + 지면 패드). 도면의 잭 상자(앞 3.45..3.62 · 뒤 −3.47..−3.14, h 0.39..0.85) 밑으로 이어 그린다.
+             data-outrigger-x 는 공식 실측 아웃트리거 위치(3.61 / −3.55), 잭 기둥은 도면의 잭 상자 중심에 세운다. */
+      var OTS=[{x:'3.61',jx:3.535,topH:0.80,ph:0.195,i:0},{x:'-3.55',jx:-3.305,topH:0.82,ph:0.205,i:1}];
+      for(var oi=0;oi<OTS.length;oi++){
+        var O=OTS[oi];
+        var og=el('g',{'data-outrigger':'1','data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown'),'data-outrigger-i':String(O.i),'data-outrigger-x':O.x,'data-outrig-x':O.x},root);
+        var psO=root; root=og;
+        var jg=gnew({'data-cylinder':'jack'});
+        var pj=root; root=jg;
+        var bTop=O.topH, bBot=0.46;
+        fr(O.jx-0.085,O.jx+0.085,bBot,bTop,'#2c353f','#8794a3',0.32,0,{'data-cyl-tube':'1'});
+        fr(O.jx-0.052,O.jx+0.052,bBot+0.03,bTop-0.04,'#7c8997','none',0);
+        fr(O.jx-0.105,O.jx+0.105,bTop-0.04,bTop+0.04,'#46525f','#8794a3',0.30);
+        fl(O.jx,bBot,O.jx,0.19,'#c8d2dc',Math.max(0.8,0.055*s),1,null,{'data-cyl-rod':'1'});
+        fr(O.jx-O.ph,O.jx+O.ph,0.03,0.15,'#5f6c79',C_OUT,0.34);
+        fr(O.jx-O.ph*0.42,O.jx+O.ph*0.42,0.15,0.22,'#39434e','#6d7a88',0.28);
+        root=pj; root=psO; root=pKeep;
+      }
+      /* 5) 상부(붐 위에 얹는다) — 상승 실린더 → 카운터웨이트 → 엔진룸 → 운전실 → 창 → 상부 선 */
+      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(
+        OFFD+0.81, ftT+0.28, Math.max(1.0,Math.min(2.4,0.13*L))));
+      UP_DEF.push(function(){
+        var pU=root;
+        /* 카운터웨이트(고정 일체형 — counterweightsT[0]·counterweightFixed) */
+        var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-3.10','data-cw-top':'2.87','data-cw-base':'1.95'}); root=cwG;
+        p2(GV.upper.cw,'url(#gCW)',C_OUT,S_OUT);
+        root=pU;
+        /* 엔진룸·기계실 */
+        var enG=gnew({'data-gr2':'engine','data-engine':'1','data-engine-room':'1'}); root=enG;
+        p2(GV.upper.rear,'url(#gDeck)',C_OUT,S_OUT);
+        root=pU;
+        /* 운전실(상부 캡) */
+        var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
+        p2(GV.upper.cab,'url(#gDeck)',C_OUT,S_OUT);
+        root=pU;
+        /* 창 — 앞유리 + 도어 유리(도면 실측) */
+        var winG=gnew({'data-gr2':'windows'}); root=winG;
+        p2(GV.upper.windshield,'#5b8fb0','#2c4b60',0.42,{'data-window':'1'});
+        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        root=pU;
+        /* 상부 내부 선(얇게) */
+        el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      });
+    }
     /* ---------- RT 러프터레인 템플릿 (타다노 GR-250N-2 공식 外観図) ---------- */
     function drawRT(){
       SX_SHIFT=bodyShiftNow();   /* v71: 차체 fx=0(도면의 선회 중심)을 회전축(model x=OFF+SLEW_DX) 위에 둔다 */
+      /* v108j: TADANO GR-250N-2 는 공식 외관도 벡터 실측 도해(gr250n2_vec.js)로 — 종전 RT 공용 템플릿 대신 */
+      if(meta && meta.id==='tadano-gr-250n-2' && typeof window!=='undefined' && window.GR250N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR250N2Vec(); return; }
       var r=V.wheelR||0.683, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       RTK=Math.max(0.70, Math.min(1.42, r/0.683));
       var pb=0.335, ra=r+0.035, ft=2*r+0.075;      /* 지상고 335 mm(인쇄) · 아치 여유 35 mm · 데크 = 타이어 위 */
