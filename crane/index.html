@@ -6061,6 +6061,9 @@
         for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
         root=pU;
         if(GV.ulines && GV.ulines.length) el('path',{'data-kato-lines':'up',d:pathOf(GV.ulines),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+        /* v2 SL 5기종: 붐 1단 제조사·기종명 글씨는 붐 위에 그려지는데(UP_DEF 보다 먼저) 붐 뿌리 브래킷이 그 첫 글자를 덮었다.
+           meta.brandOnTop 인 기종만 글씨 노드를 맨 뒤로 옮겨 상부 위에 보이게 한다(KA 3기종은 이 표시가 없어 그대로). */
+        if(GV.meta && GV.meta.brandOnTop){ var btTop=root.querySelector('[data-boom-brand]'); if(btTop && btTop.parentNode) btTop.parentNode.appendChild(btTop); }
       });
     }
 
