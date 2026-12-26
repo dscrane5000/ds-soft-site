@@ -5081,9 +5081,12 @@
     var B, RR;
     if(isRT){
       var oF=Number(V&&V.outrigF)||0;
-      /* v108m: 앞범퍼가 앞 아웃트리거보다 훨씬 앞인 기종(TR-450M 4.9 m, KOBELCO·XCMG·GRT8120 등)은 종전 규칙(oF+0.40)이
-         차체 앞을 잘라 전장이 짧게 그려졌다. 데이터 bumper 가 앞 아웃트리거 앞(≥ oF−0.15)이고 앞축 앞 9 m 안이면 그 값을 그대로 쓴다. */
-      B=(bm>=oF-0.15 && (bm-a0)<=9.0)?bm:(oF+0.40);
+      /* v113 (2026-12-26 정호 님): v108o 의 (bm-a0)<=9.0 규칙은 TR-450M·KOBELCO·XCMG·GRT8120 처럼 bumper 데이터가
+         실제 차체 앞끝이 아니라 전장(붐 받침대 끝) 기준인 기종까지 그 값으로 그려, 앞 아웃트리거에서 2~7 m 튀어나온
+         긴 빈 앞 상자를 만들었다("앞 아웃트리거에서 너무 길게 튀어나와 있어"). 공식 도면(TR-500M-2 p.13)에서도
+         차체 앞끝은 앞 아웃트리거 자리(1800 mm)이고 4900 mm 는 붐 받침대 끝까지의 전장 앞끝이다.
+         → 종전 규칙으로 복구: 데이터 bumper 가 앞 아웃트리거 바로 앞(oF−0.15..oF+0.75)일 때만 그 값을 쓰고, 그 밖이면 oF+0.40. */
+      B=(bm>=oF-0.15 && bm<=oF+0.75)?bm:(oF+0.40);
       if(ax.length) B=Math.max(B, a0+r+0.15);
       RR=(ax.length && fr0<=aN-1.5 && fr0>=aN-3.2)?fr0:(ax.length?aN-2.1:fr0);
       if(ax.length) RR=Math.min(RR, aN-r-0.15);
@@ -6305,9 +6308,17 @@
          하단 높이는 v74 그대로 ft+0.28·RTK. 하단이 새 카운터웨이트 상자 안에 들어오면(차체 fx 로 cwB0..cwF0)
          그릴 때 배럴을 상자 밑면(ft+0.50·RTK) 위로 잘라(yClip) 밑으로 삐져나오는 꼬리가 보이지 않게 한다(좌표·각도·길이는 그대로).
          비반전 기종처럼 하단이 상자 밖이면 자르지 않는다. */
+      /* v113 (2026-12-26 정호 님): TR-450M 상승 실린더가 "너무 앞으로 가 있어 … 웨이트 쪽(뒤쪽)에서 올라가게".
+         하단 x 를 종전의 그려지는 피벗 앞(OFFD+0.81·RTK) 대신 카운터웨이트 상자 뒤쪽(뒤끝에서 0.45·RTK)에 두어
+         실린더가 카운터웨이트 쪽에서 올라오게 한다. 하단 높이는 종전 그대로 ft+0.28·RTK 이고, 하단이 상자 안이므로
+         배럴을 상자 밑면(cwBase0) 위로 자른다(그리는 순서가 실린더 → 카운터웨이트 → 옆 판넬 이라 밑동은 상자 뒤로 묻힌다).
+         다른 RT 기종은 종전 그대로. */
+      var tr450m=(meta && meta.id==='tadano-tr-450m');
+      var liftBaseFx=tr450m ? (cwB0+0.45*RTK) : (ndOFF+(BODY_FLIP?1:-1)*0.81*RTK);   /* 차체 fx(선회 중심 0 기준) — TR-450M 은 카운터웨이트 뒤쪽 안 */
+      var liftBaseMx=tr450m ? (BODY_FLIP ? (liftBaseFx + SX_SHIFT) : -(liftBaseFx + SX_SHIFT)) : (OFFD+0.81*RTK);   /* 실린더 그리기 좌표는 model x (SXf: flip 은 fx+SX_SHIFT, 아니면 그 음수) */
       UP_DEF.push((function(ax0,ay0,u0,yc){ return function(){ drawLiftCyl(ax0,ay0,u0,yc); }; })(
-        OFFD+0.81*RTK, ft+0.28*RTK, Math.max(1.0, Math.min(2.4*RTK, 0.13*L)),
-        ((ndOFF+(BODY_FLIP?1:-1)*0.81*RTK) >= cwB0-0.01 && (ndOFF+(BODY_FLIP?1:-1)*0.81*RTK) <= cwF0+0.01) ? (ft+0.50*RTK) : null));
+        liftBaseMx, ft+0.28*RTK, Math.max(1.0, Math.min(2.4*RTK, 0.13*L)),
+        (liftBaseFx >= cwB0-0.01 && liftBaseFx <= cwF0+0.01) ? (tr450m ? cwBase0 : (ft+0.50*RTK)) : null));
       /* 9-a) 카운터웨이트(판 3장, 노란 상자) — 붐·실린더 위에 덮어 붐 뿌리·실린더 하단을 가린다 */
       if(GR1450){
         /* v90 GR-1450EX: 받침 판(표준 18.2 t) + 그 위 추가 11.1 t, 턴테이블 후면 선회 중심 뒤 2.55~4.60 m 에 붙여 그린다 */
@@ -6336,18 +6347,39 @@
       }else if(cwB0<cwF0-0.25){
         UP_DEF.push(function(){
           var pw=root; var cwg=gnew({'data-cw':'1'}); root=cwg;
-          MP([[cwB0,cwBase0],[cwB0,cwTop0-0.12*RTK],[cwB0+0.12*RTK,cwTop0],[cwF0,cwTop0],[cwF0,cwBase0]],'url(#gCW)','#3f4954',SW0);
+          /* v113 (2026-12-26 정호 님): TR-450M 은 카운터웨이트(노란 상자) 뒤 밑 모서리를 45° 로 잘라 낸다.
+             정호 님 사진 표시(흰색으로 덮은 뒤 밑부분) + "거기 지워주고 … 밑부분은 45도로 이렇게 해줘야 돼".
+             다른 RT 기종은 종전 모양 그대로. */
+          var tr45cut=(meta && meta.id==='tadano-tr-450m') ? 0.50*RTK : 0;
+          function tr45x(hh){ return cwB0 + (cwBase0 + tr45cut - hh); }   /* 45° 사선 위의 x (높이 hh) */
+          if(tr45cut>0){
+            MP([[cwB0,cwBase0+tr45cut],[cwB0,cwTop0-0.12*RTK],[cwB0+0.12*RTK,cwTop0],[cwF0,cwTop0],[cwF0,cwBase0],[cwB0+tr45cut,cwBase0]],'url(#gCW)','#3f4954',SW0);
+          }else{
+            MP([[cwB0,cwBase0],[cwB0,cwTop0-0.12*RTK],[cwB0+0.12*RTK,cwTop0],[cwF0,cwTop0],[cwF0,cwBase0]],'url(#gCW)','#3f4954',SW0);
+          }
           var dw=gnew({'data-detail':'zoom'}); root=dw;
-          for(var ci=1; ci<3; ci++){ var cy2=cwBase0+(cwTop0-cwBase0)*ci/3; fl(cwB0+0.06*RTK, cy2, cwF0-0.08*RTK, cy2, '#333d48', SW2, .95); fl(cwB0+0.07*RTK, cy2+0.035, cwF0-0.09*RTK, cy2+0.035, '#c6ced6', SW2, .45); }
+          for(var ci=1; ci<3; ci++){ var cy2=cwBase0+(cwTop0-cwBase0)*ci/3;
+            var lx0=cwB0+0.06*RTK;
+            if(tr45cut>0 && cy2<cwBase0+tr45cut) lx0=Math.max(lx0, tr45x(cy2)+0.04*RTK);   /* 45° 사선에 잘린 아래 줄은 사선에서 시작 */
+            fl(lx0, cy2, cwF0-0.08*RTK, cy2, '#333d48', SW2, .95); fl(lx0+0.01*RTK, cy2+0.035, cwF0-0.09*RTK, cy2+0.035, '#c6ced6', SW2, .45); }
           root=cwg;
           for(var li=0; li<3; li++){ var ly=cwTop0-0.12*RTK-li*0.08*RTK; fl(cwF0-1.10*RTK, ly, cwF0-0.16*RTK, ly, '#333d48', SW2, .8, null, {'data-louver':'1'}); }
           root=pw;
           /* 브랜드 밴드 — 카운터웨이트 옆면 아래쪽 띠(제조사 구분은 여기만) */
           var pb2=root; var bbg=gnew({'data-brand-band':'1'}); root=bbg;
-          fr(cwB0+0.18*RTK, cwF0-0.18*RTK, cwBase0+0.08*RTK, cwBase0+0.32*RTK, bc2, C_LINE, SW1, 0);
-          /* 글씨는 넣지 않는다(치수 라벨과 겹침 검사 대상이 되므로) — 색 띠와 밝은 테두리로만 브랜드 표시. title 은 툴팁용. */
-          if(MAKER){ var nt2=el('title',{},root); nt2.textContent=String(MAKER).toUpperCase(); }
-          fl(cwB0+0.24*RTK, cwBase0+0.20*RTK, cwF0-0.26*RTK, cwBase0+0.20*RTK, '#e9eef3', 0.45, .55);
+          if(tr45cut>0){
+            /* 45° 잘린 부분은 띠도 사선을 따라 잘라 낸다(사각형이면 잘린 자리 밖으로 삐져나온다) */
+            var bY0=cwBase0+0.08*RTK, bY1=cwBase0+0.32*RTK, bX1=cwF0-0.18*RTK;
+            MP([[Math.max(cwB0+0.18*RTK,tr45x(bY1)),bY1],[bX1,bY1],[bX1,bY0],[Math.max(cwB0+0.18*RTK,tr45x(bY0)),bY0]],bc2,C_LINE,SW1,1);
+            if(MAKER){ var nt2=el('title',{},root); nt2.textContent=String(MAKER).toUpperCase(); }
+            var hY=cwBase0+0.20*RTK;
+            fl(Math.max(cwB0+0.24*RTK, tr45x(hY)+0.04*RTK), hY, cwF0-0.26*RTK, hY, '#e9eef3', 0.45, .55);
+          }else{
+            fr(cwB0+0.18*RTK, cwF0-0.18*RTK, cwBase0+0.08*RTK, cwBase0+0.32*RTK, bc2, C_LINE, SW1, 0);
+            /* 글씨는 넣지 않는다(치수 라벨과 겹침 검사 대상이 되므로) — 색 띠와 밝은 테두리로만 브랜드 표시. title 은 툴팁용. */
+            if(MAKER){ var nt2=el('title',{},root); nt2.textContent=String(MAKER).toUpperCase(); }
+            fl(cwB0+0.24*RTK, cwBase0+0.20*RTK, cwF0-0.26*RTK, cwBase0+0.20*RTK, '#e9eef3', 0.45, .55);
+          }
           root=pb2;
         });
       }
@@ -8262,19 +8294,7 @@
         .map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' ');
       el('polygon',{points:pts,fill:'#f0a100',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'base','data-hidden':'1',opacity:0},root);
     })();
-    /* v68: 텔레스코프(붐 인출) 실린더 — 밑동 붐 안쪽. data-cylinder="tele" */
-    (function(){
-      var d0=depths[0]||1.1;
-      var tg2=el('g',{'data-cylinder':'tele'},root);
-      var pvt=root; root=tg2;
-      var u0=0.35, u1=Math.max(u0+0.5, Math.min(L-0.4, (BG.retractedM||L)*0.94));
-      var vv=-d0*0.15, frac=0.58;
-      boomLine(u0,vv, u0+(u1-u0)*frac, vv, '#4e5a67', Math.max(1.4,0.15*s), 0.95, {'data-cyl-tube':'1'});
-      boomLine(u0,vv, u0+(u1-u0)*frac, vv, '#8d9aa7', Math.max(0.7,0.07*s), 0.9);
-      boomLine(u0+(u1-u0)*frac,vv, u1, vv, '#dfe6ec', Math.max(0.9,0.085*s), 0.95, {'data-cyl-rod':'1'});
-      el('circle',{cx:X(OFFD+(u0+(u1-u0)*frac)*Math.cos(th)).toFixed(1),cy:Y(PIVH+(u0+(u1-u0)*frac)*Math.sin(th)-vv).toFixed(1),r:Math.max(1.0,0.06*s),fill:'#2b333d',stroke:'#c8d2dc','stroke-width':0.5},root);
-      root=pvt;
-    })();
+    /* v111 (2026-12-26 정호 님): 텔레스코프(붐 인출) 실린더는 붐 안에 있어 밖에서 보이지 않으므로 전 기종에서 그리지 않는다. */
     /* v68: 붐 상승 실린더 — 붐 위에 표시(붐 밑면에 붙은 튜브·크롬 로드) */
     for(var ldi=0; ldi<LIFT_DEF.length; ldi++){ try{ LIFT_DEF[ldi](); }catch(e){} }
     LIFT_DEF.length=0;
@@ -8427,20 +8447,6 @@
       var _jTipX=X(headX+jl*ca2), _jTipY=Y(headY+jl*sa2);
       var _jOffView=!(jl>0) || _jTipX<0 || _jTipX>W || _jTipY<0 || _jTipY>H;
       if(svgEl){ if(_jOffView && jStageIdx>0) svgEl.setAttribute('data-jib-off','1'); else svgEl.removeAttribute('data-jib-off'); }
-    } else if(!(G&&G.noFoldedJib)) {
-      /* 접힌 바이폴드 지브: 붐 헤드에 달려 붐 아래로 접혀 있음(2단) */
-      var sxd=Math.sin(th), syd=-Math.cos(th);
-      var fspan=(G&&G.foldedJibM)?G.foldedJibM:4.75;
-      var fseg=(G&&G.foldedJibM)?fspan/2:2.30;
-      var fl1=Math.max(0,L-fspan), fl2=Math.min(L,fl1+fseg), fl3=Math.min(L,fl2+fseg);
-      [[fl1,fl2,0.44,0.15],[fl2,fl3,0.36,0.12]].forEach(function(g){
-        var q=[[OFFD+g[0]*Math.cos(th)+sxd*g[2],PIVH+g[0]*Math.sin(th)+syd*g[2]],
-               [OFFD+g[1]*Math.cos(th)+sxd*g[2],PIVH+g[1]*Math.sin(th)+syd*g[2]]]
-          .map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' ');
-        el('line',{x1:q.split(' ')[0].split(',')[0],y1:q.split(' ')[0].split(',')[1],
-                   x2:q.split(' ')[1].split(',')[0],y2:q.split(' ')[1].split(',')[1],
-                   stroke:JP.main,'stroke-width':Math.max(1.5,g[3]*s),'stroke-linecap':'round',opacity:.9},root);
-      });
     }
 
     /* v69: 훅 크기를 먼저 정하고, 세로 기본 화면에서 축척이 아주 작은 대형 기종은 로프 최소 길이를 훅 키에 맞춰 늘린다(훅이 팁을 넘지 않게) */
