@@ -851,6 +851,15 @@
 <!-- v51: 카토 MR-130Rf 4기종 · KA-2200 -->
 <script src="kato_batch4.js"></script>
 <script src="kato_ka2200.js"></script>
+<script src="kato-sl-500rf3.js"></script>
+<script src="kato-sl-600rf3.js"></script>
+<script src="kato-sl-700r.js"></script>
+<script src="kato-sl-750rf3.js"></script>
+<script src="kato-sl-850rf3.js"></script>
+<script src="kato-ka-1000sl.js"></script>
+<script src="kato-ka-1100r.js"></script>
+<script src="kato-ka-1300r.js"></script>
+<script src="kato_vec.js"></script>
 <!-- v50: 코벨코(KOBELCO) 신규 17기종 -->
 <script src="kobelco_batch1.js"></script>
 <!-- v52: 그루브(Grove) batch1 24기종 (105기종) -->
@@ -6004,6 +6013,54 @@
       });
     }
 
+    /* ---------- KATO 공식 全体図 측면도 벡터 실측 도해(신규 8기종) ----------
+       · vec_kato_build.py 가 PDF 벡터를 fx cm(선회 중심 0·+앞)/h cm(지면 0) 로 뽑아 kato_vec.js 에 넣었다.
+       · carrier(하부·고정)는 SXf(fx) 로 제자리에, 상부(운전실·기계실·카운터웨이트)는 UP_DEF 로 붐 위에 얹는다.
+       · 접은 붐·지브는 도면에서 빼고 앱이 붐을 그린다. 아웃트리거 패드는 도면의 지면 밑 위치를 지면(h=0)으로 올렸다. */
+    function drawKatoVec(mid){
+      var GV=(typeof window!=='undefined' && window.KATO_VEC_DRAW)?window.KATO_VEC_DRAW[mid]:null; if(!GV) return;
+      var rT=GV.wheelR/100, ftT=2*rT+0.075;
+      var yT=function(yc){ return Y(yc/100); };
+      var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
+      var C_OUT='#99a6b4', C_IN='#8290a0';
+      function p2(pts,fill,stroke,sw,attrs){
+        var o=attrs||{};
+        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+        o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
+        return el('polygon',o,root);
+      }
+      function pathOf(segs){
+        var d='';
+        for(var i=0;i<segs.length;i++){ var g=segs[i];
+          d+='M '+SXf(g[0]/100).toFixed(1)+' '+yT(g[1]).toFixed(1)+' L '+SXf(g[2]/100).toFixed(1)+' '+yT(g[3]).toFixed(1)+' '; }
+        return d;
+      }
+      var pKeep=root;
+      var cg=gnew({'data-kato-vec':'1'}); root=cg;
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      root=pKeep;
+      for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
+      if(GV.lines && GV.lines.length) el('path',{'data-kato-lines':'ca',d:pathOf(GV.lines),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(
+        OFFD+0.85, ftT+0.30, Math.max(1.0,Math.min(2.4,0.13*L))));
+      UP_DEF.push(function(){
+        var pU=root;
+        var cwG=gnew({'data-cw':'1','data-cw-fixed':'1'}); root=cwG;
+        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT);
+        root=pU;
+        var enG=gnew({'data-gr2':'engine','data-engine':'1'}); root=enG;
+        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT);
+        root=pU;
+        var opG=gnew({'data-opcab':'1'}); root=opG;
+        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT);
+        root=pU;
+        var winG=gnew({'data-gr2':'windows'}); root=winG;
+        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        root=pU;
+        if(GV.ulines && GV.ulines.length) el('path',{'data-kato-lines':'up',d:pathOf(GV.ulines),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      });
+    }
+
     /* ---------- v108k: TADANO GR-160N-1 공식 外観図 GR-160N-1-00101 1:100 측면도 벡터 실측 도해 ----------
        · 공식 외관도 측면도를 벡터로 뽑아 실측 좌표(fx cm: 선회 중심 0·+앞, h cm: 지면 0)로 gr160n1_vec.js 에 넣었다.
          전장 8,230(3,235+3,200+1,795): SC 56.69 pt/m → 앞축 +1.60·뒤축 −1.60, 앞 아웃트리거 잭 +2.53·뒤 −2.875, 앞끝 +4.834·뒤끝 −3.395. 도면의 접은 붐·지브·훅은 제외.
@@ -6091,6 +6148,7 @@
     /* ---------- RT 러프터레인 템플릿 (타다노 GR-250N-2 공식 外観図) ---------- */
     function drawRT(){
       SX_SHIFT=bodyShiftNow();   /* v71: 차체 fx=0(도면의 선회 중심)을 회전축(model x=OFF+SLEW_DX) 위에 둔다 */
+      if(meta && typeof window!=='undefined' && window.KATO_VEC_DRAW && window.KATO_VEC_DRAW[meta.id]){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawKatoVec(meta.id); return; }
       /* v108k: TADANO GR-130N-2 · GR-160N-1 은 공식 외관도 벡터 실측 도해(gr130n2_vec.js · gr160n1_vec.js)로 — 종전 RT 공용 템플릿 대신 */
       if(meta && meta.id==='tadano-gr-130n-2' && typeof window!=='undefined' && window.GR130N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR130N2Vec(); return; }
       if(meta && meta.id==='tadano-gr-160n-1' && typeof window!=='undefined' && window.GR160N1_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR160N1Vec(); return; }
@@ -7253,6 +7311,7 @@
     }
     function drawAT(){
       SX_SHIFT=bodyShiftNow();   /* v71: AT 는 보통 0 (body fx=0 이 이미 회전축 model x=0) — KA-2200 만 회전축만큼 이동 */
+      if(meta && typeof window!=='undefined' && window.KATO_VEC_DRAW && window.KATO_VEC_DRAW[meta.id]){ drawKatoVec(meta.id); return; }
       if(model && model.id==='demag-ac-55-3'){ drawAC553(); return; }   /* v109 (2026-12-26): DEMAG AC 55-3 전용 도해 — 공식 p.4 치수도 실측 */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않고 앞 캡 하나만. */
