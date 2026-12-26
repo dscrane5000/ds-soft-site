@@ -6171,7 +6171,7 @@
           root=tg;
         }
       }else{
-        fr(-2.93*RTK, 1.86*RTK, ft, supB+0.10, '#2f3843', C_LINE2, SW1);   /* v73: 캡 앞(1.90)까지 데크 판 연장 */
+        fr(-2.93*RTK, (meta && meta.id==='tadano-tr-450m' && G && G.counterweight && isFinite(Number(G.counterweight.backM))) ? Math.abs(Number(G.counterweight.backM)) : 1.86*RTK, ft, supB+0.10, '#2f3843', C_LINE2, SW1);   /* v73: 캡 앞(1.90)까지 데크 판 연장 · v108q: TR-450M 은 운전실 앞끝(+3.5 = 테일 스윙)까지 */
         fr(-1.16*RTK, 1.16*RTK, ft, supB, '#39434e', C_LINE, SW1);
         if(true){ var dt=gnew({'data-detail':'zoom'}); root=dt;
           for(var ti=0; ti<10; ti++){ var tbx=-1.04*RTK+ti*0.23*RTK; fl(tbx, ft+0.02, tbx, ft+0.10, C_HI, SW2, .8); }
@@ -6230,6 +6230,17 @@
       if(GR1450){
         cF=1.25; cR=-0.90; floor=2.44-0.10; roof=3.75;
         cwB0=-4.60; cwF0=-2.55; cwTop0=3.75; cwBase0=2.54; yMid=2.90; cwDegen=false; xSlant0=cwF0;
+      }
+      /* v108q (2026-12-26 정호 님 "가운데로 전체 노란, 주황색 그 부분을 가운데로 맞춰 줘야지. 센터 크레인 턴테이블 센터를 중심으로 맞춰 줘야 돼"):
+         TR-450M 상부(노란색: 카운터웨이트·옆 판넬·운전실)의 좌우 범위 [cwB0, cF] 중심을 선회 중심(fx 0 = SLEWX)에 맞춘다.
+         · 카운터웨이트 뒤끝 cwB0 = −3.5 (공식 테일 스윙 3,500 mm · geometry.counterweight.backM) 그대로.
+         · 운전실 앞끝 cF = −cwB0 = +3.5 (좌우 대칭) · 운전실 길이 1.24·RTK 는 템플릿 그대로 두고 운전실만 앞으로 옮긴다(cR = cF − 1.24·RTK).
+         · 옆 판넬은 카운터웨이트 앞면(cwF0)에서 새 운전실 뒷벽(cR)까지 늘어난다. 붐 피벗·차체·아웃트리거·R 계산은 그대로.
+         다른 RT 기종은 종전 그대로. */
+      if(meta && meta.id==='tadano-tr-450m'){
+        var trCabLen=(1.90-0.66)*RTK;
+        if(-cwB0>cF){ cF=-cwB0; cR=cF-trCabLen; }
+        if(xSlant0>cR){ xSlant0=cR; yMid=cwTop0-(xSlant0-cwF0)*_slopeTan; }
       }
       /* 9-0) v75: 붐 상승(리프트) 실린더 — 카운터웨이트보다 먼저 그려 하단이 상자 뒤로 묻힌다.
          하단 x = 그려지는 피벗에서 붐이 뻗는 쪽(model +x)으로 0.81·RTK (v74 와 같은 식에서 OFF → OFFD).
