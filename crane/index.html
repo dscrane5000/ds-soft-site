@@ -5073,6 +5073,8 @@
     if(isRT){
       var oF=Number(V&&V.outrigF)||0;
       /* v108m: 앞범퍼가 앞 아웃트리거보다 훨씬 앞인 기종(TR-450M 4.9 m, KOBELCO·XCMG·GRT8120 등)은 종전 규칙(oF+0.40)이
+         차체 앞을 잘라 전장이 짧게 그려졌다. 데이터 bumper 가 앞 아웃트리거 앞(≥ oF−0.15)이고 앞축 앞 9 m 안이면 그 값을 그대로 쓴다. */
+      B=(bm>=oF-0.15 && (bm-a0)<=9.0)?bm:(oF+0.40);
       if(ax.length) B=Math.max(B, a0+r+0.15);
       RR=(ax.length && fr0<=aN-1.5 && fr0>=aN-3.2)?fr0:(ax.length?aN-2.1:fr0);
       if(ax.length) RR=Math.min(RR, aN-r-0.15);
@@ -6194,8 +6196,13 @@
       var floor=ft+0.42*RTK, roof=ft+1.06*RTK;
       var nOFF=(BODY_FLIP?OFF:-OFF)-SX_SHIFT;   /* 숫자 피벗(model x=OFF)을 차체 fx 좌표로 되돌린 값 */
       var ndOFF=nOFF+(BODY_FLIP?BOOM_DRAW_DX:-BOOM_DRAW_DX);   /* v75: 그려지는 붐 피벗(fx) = nOFF − 1.15·RTK */
-         차체 앞을 잘라 전장이 짧게 그려졌다. 데이터 bumper 가 앞 아웃트리거 앞(≥ oF−0.15)이고 앞축 앞 9 m 안이면 그 값을 그대로 쓴다. */
-      B=(bm>=oF-0.15 && (bm-a0)<=9.0)?bm:(oF+0.40);
+      /* v108m: 붐 피벗이 회전축보다 앞인 기종(TR-450M, slewDx<0)은 템플릿 기본식(카운터웨이트 앞면 = 숫자 피벗 + 0.10·RTK)을
+         쓰면 카운터웨이트 상자가 피벗 자리까지 늘어나 차체 전체를 덮는다. 이때만 데이터 geometry.counterweight(frontM·backM,
+         선회 중심 기준)를 쓴다. 다른 RT 기종은 종전 그대로. */
+      var cwG0=(G&&G.counterweight)||null;
+      var cwUseData=(slewDx()<0 && cwG0 && isFinite(Number(cwG0.frontM)) && isFinite(Number(cwG0.backM)));
+      var cwB0=cwUseData?Math.max(Number(cwG0.backM), RR+0.04):Math.max(RT_CW_BACK_RTK*RTK, RR+0.04);   /* v75: −3.10 → −2.72·RTK (카운터웨이트 조금 줄임) */
+      var cwF0=cwUseData?Number(cwG0.frontM):(nOFF+0.10*RTK);                    /* 카운터웨이트 앞면 = 숫자 피벗 앞 0.10·RTK (v74 그대로) */
       if(cwF0<=cwB0+0.98*RTK) cwF0=cwB0+0.98*RTK;   /* 데이터가 이상한 기종(GRT8120: RR 양수)은 v73 처럼 0.98·RTK 깊이 보장 */
       var cwDegen=(cwB0>nOFF);                   /* GRT8120 — 카운터웨이트 자리가 피벗보다 앞(데이터 이상): 경사 판넬 생략 */
       var cwTop0=Math.max(ft+RT_CW_TOP_FT_RTK*RTK, PIVH+RT_CW_TOP_PIVH_RTK*RTK), cwBase0=supB;   /* v106: 카운터웨이트 밑면 = 상부 운전실 바닥(supB) 일자 (정호 님 12-25 09:01) — 종전 ft+0.50·RTK 보다 0.35·RTK 낮았다 */
