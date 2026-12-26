@@ -5969,7 +5969,7 @@
       var lowSeg=[], upSeg=[];
       for(var li=0;li<GV.lines.length;li++){
         var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
-        if(my>=1.22 && mx>=-3.30 && mx<=1.06) upSeg.push(sg); else lowSeg.push(sg);
+        if(my>=1.22 && mx>=-3.30 && mx<=1.26) upSeg.push(sg); else lowSeg.push(sg);   /* v109b: 캡 앞 아래 판 선(109..124 cm)까지 상부 위에 */
       }
       el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
       /* 4b) 아웃트리거 — 내려놓은 자세 표식(패드는 도면 벡터를 지면까지 내려 그렸고, 잭 로드를 잇는다) */
