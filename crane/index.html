@@ -10970,7 +10970,7 @@
     if(m){
       var mcap=(m.capacityClassT!=null)?fmt(m.capacityClassT)+' t':'';
       $('modelTitle').innerHTML=escHtml(m.model)+(mcap?'<span class="cap">'+escHtml(mcap)+'</span>':'');
-      document.title=m.model+' '+t.docTitle;
+      document.title='크레인 제원 시뮬레이션';
     }
     if(model){ buildOutChips(); buildJibTypeChips(); buildJibChips(); buildCwChips(); buildSources(); render(); }
   }
@@ -11370,7 +11370,7 @@
     var nm=cm?cm.model:mk.name;
     var mt=$('modelTitle');
     if(mt) mt.innerHTML=escHtml(nm)+((cm && cm.t!=null)?'<span class="cap">'+escHtml(fmt(cm.t))+' t</span>':'');
-    document.title=nm+' '+t.docTitle;
+    document.title='크레인 제원 시뮬레이션';
   }
   /* ---------- v42: 기종 선택 커스텀 드롭다운 ----------
      안드로이드 WebView/크롬의 네이티브 <select> <option>은 글자색을 바꿀 수 없어,
