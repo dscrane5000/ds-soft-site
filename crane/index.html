@@ -6950,11 +6950,23 @@
         }
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        /* v159 (2026-12-28 정호 님 00:22 "유리창 3개"): 뒤 세로 창 · 가운데 문 창 · 앞 경사(삼각) 창이 기둥을 사이에 두고 뚜렷이 보이게
-           공식 외관도 측정 창을 문 기둥 자리(x 100~116 cm)에서 나눈다. 창 밑변·윗변·A필러 기울기는 공식 도면 실측 그대로. */
+        /* v160 (2026-12-28 정호 님 00:35 "유리창 타다노 유리창으로 해줘"): GR-250N-2 벡터 도해의 타다노 3창 그대로 —
+           왼쪽 뒤 기울어진 사각 창 · 가운데 반듯한 문 창 · 오른쪽 좁은 경사 앞 창(짙은 테두리·그라데이션·반사선).
+           GR-250N-2 창 좌표를 이 캡 자리에 맞춰 옮긴다(캡 뒤벽 −52→−34 · 지붕 322→312: x +18 cm, y −10 cm). */
         var GVWIN=GV.win||[];
-        if(GV.id==='tadano-gr-160n-1' && GVWIN.length===3){ GVWIN=[ GVWIN[1], [[48,282],[56,248],[96,238],[104,283]], [[116,283],[108,238],[171,232],[141,284]] ]; }
-        for(var wi2=0;wi2<GVWIN.length;wi2++) p2(GVWIN[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
+        if(GV.id==='tadano-gr-160n-1'){
+          GVWIN=[ [[-22,233],[0,289],[45,291],[31,218]], [[60,221],[60,291],[133,291],[133,221]], [[146,202],[186,202],[181,216],[176,232],[167,255],[156,273],[146,272]] ];
+        }
+        var winT=function(pts,rCm){
+          el('path',{'data-window':'1',d:roundPolyD(pts,rCm,{map:mapPT}),fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.62,'stroke-linejoin':'round'},root);
+          var wx0=1e9,wx1=-1e9,wy0=1e9,wy1=-1e9;
+          for(var qi=0;qi<pts.length;qi++){ var q=pts[qi]; if(q[0]<wx0)wx0=q[0]; if(q[0]>wx1)wx1=q[0]; if(q[1]<wy0)wy0=q[1]; if(q[1]>wy1)wy1=q[1]; }
+          var ins=Math.max(3, rCm*0.9), gy=wy1-ins, gx0=1e9, gx1=-1e9;
+          for(var gj=0;gj<pts.length;gj++){ var ga=pts[gj], gb=pts[(gj+1)%pts.length];
+            if((ga[1]>gy)!==(gb[1]>gy)){ var gxi=ga[0]+(gy-ga[1])*(gb[0]-ga[0])/(gb[1]-ga[1]); if(gxi<gx0)gx0=gxi; if(gxi>gx1)gx1=gxi; } }
+          if(gx1-gx0>ins*4) el('line',{'data-window-glint':'1',x1:SXf((gx0+ins*1.2)/100).toFixed(1),y1:yT(gy).toFixed(1),x2:SXf((gx1-ins*1.4)/100).toFixed(1),y2:yT(gy).toFixed(1),stroke:'#e4f2fd','stroke-width':0.42,'stroke-linecap':'round',opacity:0.55},root);
+        };
+        for(var wi2=0;wi2<GVWIN.length;wi2++) winT(GVWIN[wi2],4);
         root=pU;
         /* v146 TADANO 워드마크 — 운전석 유리창 아래 노란 하부 차체. GR-250N-2 벡터 texts[] 의 같은 글씨와 같은 규칙
            (fx 78 cm · h 181 cm · 글자 높이 26 cm · 폭 90 cm · #111111). */
