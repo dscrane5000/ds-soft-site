@@ -646,6 +646,9 @@
           <linearGradient id="gCW" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#ffb02a"/><stop offset=".55" stop-color="#f2a000"/><stop offset="1" stop-color="#c98400"/>
           </linearGradient>
+          <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9d9ee"/><stop offset=".34" stop-color="#74a3c4"/><stop offset=".72" stop-color="#3f6b88"/><stop offset="1" stop-color="#274a61"/>
+          </linearGradient>
           <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#28313b" stroke-width="2"/>
           </pattern>
@@ -4962,6 +4965,49 @@
     if(parent) parent.appendChild(e);
     return e;
   }
+  /* v121 (2026-12-27 정호 님): 도해 공용 — 폴리곤 모서리를 둥글게(Q 2차 베지어) 그리는 SVG path 문자열.
+     pts=[[x,y],...] (호출한 도해의 좌표 단위), r=모서리 반지름(같은 단위, 숫자 또는 꼭짓점별 배열),
+     opt.map=좌표 변환 함수(없으면 그대로), opt.minTurn=이보다 덜 꺾인 꼭짓점은 각진 채로 둔다(rad, 기본 0.20),
+     opt.k=접점 거리 계수(기본 1.25). 긴 변에 비해 크면 변의 45%로 제한해 이웃 모서리와 겹치지 않는다. */
+  function roundPolyD(pts, r, opt){
+    opt=opt||{}; var mp=opt.map||null; var n=pts.length; if(n<2) return '';
+    var k=(opt.k!=null?opt.k:1.25), minTurn=(opt.minTurn!=null?opt.minTurn:0.20);
+    var A=[], B=[], C0=[];
+    function M(p){ return mp?mp(p):p; }
+    for(var i=0;i<n;i++){
+      var p0=pts[(i+n-1)%n], p1=pts[i], p2=pts[(i+1)%n];
+      var e1x=p0[0]-p1[0], e1y=p0[1]-p1[1], e2x=p2[0]-p1[0], e2y=p2[1]-p1[1];
+      var l1=Math.sqrt(e1x*e1x+e1y*e1y), l2=Math.sqrt(e2x*e2x+e2y*e2y);
+      var rr=(typeof r==='number')?r:(r&&r[i]||0);
+      var cut=0;
+      if(rr>0 && l1>1e-6 && l2>1e-6 && n>2){
+        var cv=(e1x*e2x+e1y*e2y)/(l1*l2); cv=Math.max(-1,Math.min(1,cv));
+        var turn=Math.acos(cv);
+        if(turn>minTurn) cut=Math.min(rr*k, l1*0.45, l2*0.45);
+      }
+      if(cut>0){ A[i]=M([p1[0]+e1x/l1*cut, p1[1]+e1y/l1*cut]); B[i]=M([p1[0]+e2x/l2*cut, p1[1]+e2y/l2*cut]); C0[i]=M(p1); }
+      else { var q=M(p1); A[i]=q; B[i]=q; C0[i]=q; }
+    }
+    var d='M '+B[0][0].toFixed(1)+' '+B[0][1].toFixed(1);
+    for(var j=1;j<n;j++){
+      d+=' L '+A[j][0].toFixed(1)+' '+A[j][1].toFixed(1);
+      if(A[j]!==B[j]) d+=' Q '+C0[j][0].toFixed(1)+' '+C0[j][1].toFixed(1)+' '+B[j][0].toFixed(1)+' '+B[j][1].toFixed(1);
+    }
+    d+=' L '+A[0][0].toFixed(1)+' '+A[0][1].toFixed(1);
+    if(A[0]!==B[0]) d+=' Q '+C0[0][0].toFixed(1)+' '+C0[0][1].toFixed(1)+' '+B[0][0].toFixed(1)+' '+B[0][1].toFixed(1);
+    return d+' Z';
+  }
+  /* v121: 폴리곤을 세로선 x 로 잘라 한쪽만 남긴다(창을 문 창·뒤 창 두 개로 나눌 때). 좌표는 이미 그리기 좌표. */
+  function clipPolyX(pts, x, keepGreater){
+    var out=[], n=pts.length;
+    for(var i=0;i<n;i++){
+      var a=pts[i], b=pts[(i+1)%n];
+      var ain=keepGreater?(a[0]>=x):(a[0]<=x), bin=keepGreater?(b[0]>=x):(b[0]<=x);
+      if(ain) out.push(a);
+      if(ain!==bin){ var t=(x-a[0])/((b[0]-a[0])||1e-9); out.push([x, a[1]+(b[1]-a[1])*t]); }
+    }
+    return out.length>=3?out:null;
+  }
   /* ---------- 고정 도해 프레임 (v22 → v30) ----------
      v22 는 기종마다 한 번 정한 고정 프레임을 썼고, v26 은 "위쪽 빈 여백이 싫다"는 요청으로
      축척·캔버스 높이를 지금 자세에 맞춰 매번 다시 잡았다. 그랬더니 슬라이더를 움직일 때마다
@@ -5599,12 +5645,13 @@
                           붐 뿌리 박스·피벗 핀·리프트 실린더 하단을 몸통 안에 묻는다(실차 CREVO 250 G3 · LTM 1055 측면도) */
     var SX_SHIFT=0;    /* v70: RT 템플릿만 +RT_BODY_DX (붐 피벗을 차체 뒤쪽에 두는 평행이동). AT 는 0 */
     function SXf(fx){ var q=fx+SX_SHIFT; var xx=BODY_FLIP?q:-q; return SXfLate ? X(xx) : (padX+(CRX+xx-xMin)*s); }   /* v65: 차체도 craneX 만큼 평행이동 · v69: 반전 기종은 fx→+화면 x(피벗 기준 미러) · v70: RT 차체를 +RT_BODY_DX 평행이동 */
-    function fp(pts,fill,stroke,w,op,attrs){
-      var o=attrs||{};
-      o.points=pts.map(function(q){return SXf(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1);}).join(' ');
+    function fp(pts,fill,stroke,w,op,attrs,rm){
+      var o=attrs||{}; var rnd=(rm && pts.length>2);
+      if(rnd){ o.d=roundPolyD(pts, rm, {map:function(q){ return [SXf(q[0]), Y(q[1])]; }}); }
+      else { o.points=pts.map(function(q){return SXf(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1);}).join(' '); }
       o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(w==null?1:w); o['stroke-linejoin']='round';
       if(op!=null) o.opacity=op;
-      return el('polygon',o,root);
+      return el(rnd?'path':'polygon',o,root);
     }
     function fr(x0,x1,y0,y1,fill,stroke,w,rx,attrs){
       var o=attrs||{};
@@ -5622,12 +5669,23 @@
       return el('line',o,root);
     }
     function MPT(x,y){ return SXf(x).toFixed(1)+' '+Y(y).toFixed(1); }
-    function MP(pts,fill,stroke,w,op,attrs){ return fp(pts,fill,stroke,w,op,attrs); }
+    function MP(pts,fill,stroke,w,op,attrs,rm){ return fp(pts,fill,stroke,w,op,attrs,rm); }   /* v121: rm(m) 주면 둥근 모서리 path */
     function mpath(d,fill,stroke,w,attrs){
       var o=attrs||{}; o.d=d; o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(w==null?1:w); o['stroke-linejoin']='round';
       return el('path',o,root);
     }
     function gnew(attrs){ return el('g',attrs,root); }
+    /* v121 (2026-12-27 정호 님): 공용 — 캡 옆 유리창 폴리곤(월드 좌표 m)을 문 창(앞)·뒤 창 두 장으로 나눠
+       그라데이션 유리 + 고무 창틀로 그린다. 템플릿 RT·AT 운전실 공용. pts=월드 m 폴리곤, rM=모서리 반지름(m) */
+    function MPwin2(pts, rM){
+      var wS=pts.map(function(q){ return [SXf(q[0]), Y(q[1])]; });
+      var bx0=1e9, bx1=-1e9; for(var i=0;i<wS.length;i++){ if(wS[i][0]<bx0)bx0=wS[i][0]; if(wS[i][0]>bx1)bx1=wS[i][0]; }
+      var ww=bx1-bx0, div=bx0+ww*0.37, gap=Math.max(0.022*s, ww*0.05);
+      var a=clipPolyX(wS, div-gap/2, false), b=clipPolyX(wS, div+gap/2, true);
+      var rs=(rM==null?0.05:rM)*s;
+      if(a){ var da=roundPolyD(a, rs, {}); if(da) el('path',{'data-window':'1',d:da,fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.60,'stroke-linejoin':'round'},root); }
+      if(b){ var db=roundPolyD(b, rs, {}); if(db) el('path',{'data-window':'1',d:db,fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.60,'stroke-linejoin':'round'},root); }
+    }
     /* 바퀴 아치가 타이어를 꽉 감싸는 캐리어 옆판 — 아래 모서리(pb)에서 원호(중심 = 축 높이 r, 반지름 ra)로 파인 모양.
        v70: 호는 타이어 위쪽을 지나는 작은 호(large-arc 0)로만 그린다. 이음 방향(sweep)은 반전 기종이면 0, 아니면 1.
        v68 의 '0 la 1' 은 큰 호를 골라 타이어 아래로 크게 둘러 내려가는 원호(정호 님 “타이어 밑에 동그란 선”)가 됐다. */
@@ -5833,11 +5891,14 @@
       var yT=function(yc){ return Y(yc/100); };
       var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
       var C_OUT='#99a6b4', C_IN='#8290a0';
-      function p2(pts,fill,stroke,sw,attrs){
-        var o=attrs||{};
-        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+      /* v121 (2026-12-27 정호 님): 모서리 둥글게 — rCm(cm)을 주면 roundPolyD 로 둥근 모서리 path (타다노 벡터 3기종 공통) */
+      var mapPT=function(q){ return [SXf(q[0]/100), yT(q[1])]; };
+      function p2(pts,fill,stroke,sw,attrs,rCm){
+        var o=attrs||{}; var rnd=(rCm && pts.length>2);
+        if(rnd){ o.d=roundPolyD(pts, rCm, {map:mapPT}); }
+        else { o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' '); }
         o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
-        return el('polygon',o,root);
+        return el(rnd?'path':'polygon',o,root);
       }
       function pathOf(segs){
         var d='';
@@ -5853,7 +5914,7 @@
       var pKeep=root;
       /* 1) 하부 carrier 채움(공식 도면 실측 형상 — 축 사이 공구함·계단함·아웃트리거 하우징·프레임) — 테두리가 곧 외곽 실루엣 */
       var cg=gnew({'data-gr2':'carrier'}); root=cg;
-      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92,null,4);
       root=pKeep;
       /* 2) 바퀴 — 공식 도면 축 위치(±1.945 m). 타이어·림·허브는 앱 공용 drawWheel 그대로 */
       for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
@@ -5906,20 +5967,20 @@
         var pU=root;
         /* 카운터웨이트(고정 일체형 — counterweightsT[0]·counterweightFixed) */
         var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-3.10','data-cw-top':'2.87','data-cw-base':'1.95'}); root=cwG;
-        p2(GV.upper.cw,'url(#gCW)',C_OUT,S_OUT);
+        p2(GV.upper.cw,'url(#gCW)',C_OUT,S_OUT,null,6);
         root=pU;
         /* 엔진룸·기계실 */
         var enG=gnew({'data-gr2':'engine','data-engine':'1','data-engine-room':'1'}); root=enG;
-        p2(GV.upper.rear,'url(#gDeck)',C_OUT,S_OUT);
+        p2(GV.upper.rear,'url(#gDeck)',C_OUT,S_OUT,null,7);
         root=pU;
         /* 운전실(상부 캡) */
         var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
-        p2(GV.upper.cab,'url(#gDeck)',C_OUT,S_OUT);
+        p2(GV.upper.cab,'url(#gDeck)',C_OUT,S_OUT,null,11);
         root=pU;
         /* 창 — 앞유리 + 도어 유리(도면 실측) */
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        p2(GV.upper.windshield,'#5b8fb0','#2c4b60',0.42,{'data-window':'1'});
-        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        p2(GV.upper.windshield,'url(#gGlass)','#14283a',0.62,{'data-window':'1'},3);
+        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
         root=pU;
         /* 상부 내부 선(얇게) */
         el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
@@ -5936,11 +5997,14 @@
       var yT=function(yc){ return Y(yc/100); };
       var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
       var C_OUT='#99a6b4', C_IN='#8290a0';
-      function p2(pts,fill,stroke,sw,attrs){
-        var o=attrs||{};
-        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+      /* v121 (2026-12-27 정호 님): 모서리 둥글게 — rCm(cm)을 주면 roundPolyD 로 둥근 모서리 path (타다노 벡터 3기종 공통) */
+      var mapPT=function(q){ return [SXf(q[0]/100), yT(q[1])]; };
+      function p2(pts,fill,stroke,sw,attrs,rCm){
+        var o=attrs||{}; var rnd=(rCm && pts.length>2);
+        if(rnd){ o.d=roundPolyD(pts, rCm, {map:mapPT}); }
+        else { o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' '); }
         o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
-        return el('polygon',o,root);
+        return el(rnd?'path':'polygon',o,root);
       }
       function pathOf(segs){
         var d='';
@@ -5956,7 +6020,7 @@
       var pKeep=root;
       /* 1) 하부 carrier 채움(공식 도면 실측 형상) — 테두리가 곧 외곽 실루엣 */
       var cg=gnew({'data-gr2':'carrier'}); root=cg;
-      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92,null,4);
       root=pKeep;
       /* 2) 바퀴 — 공식 도면 축 위치(±1.375 m). 타이어·림·허브는 앱 공용 drawWheel 그대로 */
       for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
@@ -5994,16 +6058,16 @@
       UP_DEF.push(function(){
         var pU=root;
         var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-2.34','data-cw-top':'1.92','data-cw-base':'1.14'}); root=cwG;
-        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT);
+        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT,null,6);
         root=pU;
         var enG=gnew({'data-gr2':'engine','data-engine':'1','data-engine-room':'1'}); root=enG;
-        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT,null,7);
         root=pU;
         var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
-        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT,null,11);
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
         root=pU;
         el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
       });
@@ -6019,11 +6083,20 @@
       var yT=function(yc){ return Y(yc/100); };
       var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
       var C_OUT='#99a6b4', C_IN='#8290a0';
-      function p2(pts,fill,stroke,sw,attrs){
-        var o=attrs||{};
-        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+      /* v121 (2026-12-27 정호 님): 카토 공식 도면 라운드·유리창·KATO 글씨
+         · 모서리 둥글게: roundPolyD(cm) — 차체 4.5·CW 6·기계실 7·운전실 11·창 5 (cm, RTK 비례).
+         · 유리창: 그라데이션 유리 + 고무 창틀. 창이 1개뿐이던 기종은 문 창(앞)·뒤 창 두 개로 나눈다(카토 공통).
+         · 문 이음선·손잡이(문 창 아래). · 하부 몸체 옆판에 KATO 워드마크(어두운 차체라 밝은 강철색). */
+      var R_K=Math.max(0.70, Math.min(1.42, (Number(GV.wheelR)||68.3)/68.3));
+      var mapP=function(q){ return [SXf(q[0]/100), yT(q[1])]; };
+      var c2s=function(cm){ return cm/100*s; };
+      function pbb(pts){ var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(var i=0;i<pts.length;i++){ var q=pts[i]; if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0]; if(q[1]<y0)y0=q[1]; if(q[1]>y1)y1=q[1]; } return [x0,x1,y0,y1]; }
+      function p2(pts,fill,stroke,sw,attrs,rCm){
+        var o=attrs||{}; var rnd=(rCm && pts.length>2);
+        if(rnd){ o.d=roundPolyD(pts, rCm, {map:mapP}); }
+        else { o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' '); }
         o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
-        return el('polygon',o,root);
+        return el(rnd?'path':'polygon',o,root);
       }
       function pathOf(segs){
         var d='';
@@ -6031,27 +6104,91 @@
           d+='M '+SXf(g[0]/100).toFixed(1)+' '+yT(g[1]).toFixed(1)+' L '+SXf(g[2]/100).toFixed(1)+' '+yT(g[3]).toFixed(1)+' '; }
         return d;
       }
+      /* 유리창 한 장 — 그리기 좌표(SVG) 폴리곤. 그라데이션 유리 + 검은 고무 창틀 + 윗변 반사 하이라이트 */
+      function kwinS(WS, rSvg){
+        var d=roundPolyD(WS, rSvg, {});
+        el('path',{'data-window':'1',d:d,fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.62,'stroke-linejoin':'round'},root);
+        var b=pbb(WS), ins=Math.max(0.7, rSvg*0.55);
+        var hy=(b[2]+ins).toFixed(1), hx0=(b[0]+ins*1.4).toFixed(1), hx1=(b[1]-ins*1.4).toFixed(1);
+        if(b[1]-b[0]>ins*4) el('line',{'data-window-glint':'1',x1:hx0,y1:hy,x2:hx1,y2:hy,stroke:'#e4f2fd','stroke-width':0.42,'stroke-linecap':'round',opacity:0.55},root);
+      }
       var pKeep=root;
       var cg=gnew({'data-kato-vec':'1'}); root=cg;
-      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92,null,4.5*R_K);
       root=pKeep;
       for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
       if(GV.lines && GV.lines.length) el('path',{'data-kato-lines':'ca',d:pathOf(GV.lines),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      /* v121 (2026-12-27 정호 님): 하부 몸체 옆판 KATO 워드마크 — 바퀴 사이 가장 넓은 평평한 판에 */
+      (function(){
+        var polys=GV.carrier||[]; if(!polys.length) return;
+        var main=null, mw=-1;
+        for(var i=0;i<polys.length;i++){
+          var b=pbb(polys[i]);
+          if(b[1]-b[0]>mw && (b[3]-b[2])>=45){ mw=b[1]-b[0]; main=b; }
+        }
+        if(!main) return;
+        var wr=Number(GV.wheelR)||68.3;
+        var axs=(GV.axle||[]).map(function(a){return a[0];}).sort(function(a,b){return a-b;});
+        var gaps=[], prev=main[0];
+        for(var a=0;a<axs.length;a++){ gaps.push([prev, axs[a]-wr-4]); prev=axs[a]+wr+4; }
+        gaps.push([prev, main[1]]);
+        var best=null, bw=0;
+        for(var g=0;g<gaps.length;g++){ var gw=gaps[g][1]-gaps[g][0], gc=(gaps[g][0]+gaps[g][1])/2; if(gw>bw && gc>main[0] && gc<main[1]){ bw=gw; best=gaps[g]; } }
+        if(!best || bw<50) return;
+        var pTop=Math.min(main[3], 2.0*wr+15), pBot=Math.max(main[2], 0.38*wr);
+        var pH=Math.max(20, pTop-pBot);
+        var fsCm=Math.min(pH*0.40, bw*0.34, 0.48*wr); if(fsCm<9) return;
+        var cx=(best[0]+best[1])/2, cy=(pBot+pTop)/2;
+        var wmg=gnew({'data-brand-band':'1','data-kato-wordmark':'1'}); root=wmg;
+        var wmT=el('title',{},wmg); wmT.textContent='KATO';
+        var wm=el('text',{'x':SXf(cx/100).toFixed(1),'y':yT(cy).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
+          'fill':'#e8eef6','font-size':(fsCm/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.02*s).toFixed(1),
+          'font-family':'Barlow Condensed, Pretendard, sans-serif','data-brand-text':'1','pointer-events':'none'},wmg);
+        wm.textContent='KATO';
+        root=pKeep;
+      })();
       UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(
         OFFD+0.85, ftT+0.30, Math.max(1.0,Math.min(2.4,0.13*L))));
       UP_DEF.push(function(){
         var pU=root;
         var cwG=gnew({'data-cw':'1','data-cw-fixed':'1'}); root=cwG;
-        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT);
+        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT,null,6*R_K);
         root=pU;
         var enG=gnew({'data-gr2':'engine','data-engine':'1'}); root=enG;
-        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT,null,7*R_K);
         root=pU;
         var opG=gnew({'data-opcab':'1'}); root=opG;
-        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT,null,11*R_K);
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        var wins=GV.win||[]; var doorWin=null;
+        if(wins.length>=2){
+          for(var wi2=0;wi2<wins.length;wi2++){
+            var WS=wins[wi2].map(mapP);
+            kwinS(WS, c2s(5*R_K));
+            var wx=0; for(var q2=0;q2<WS.length;q2++) wx+=WS[q2][0]; wx/=WS.length;
+            if(!doorWin || wx>doorWin.cx) doorWin={cx:wx, poly:WS};
+          }
+        } else if(wins.length===1){
+          var WS1=wins[0].map(mapP), bx=pbb(WS1), ww=bx[1]-bx[0];
+          var div=bx[0]+ww*0.37, gap=Math.max(c2s(2.5), ww*0.05);
+          var rearW=clipPolyX(WS1, div-gap/2, false), doorW=clipPolyX(WS1, div+gap/2, true);
+          if(rearW) kwinS(rearW, c2s(4.5*R_K));
+          if(doorW){ kwinS(doorW, c2s(4.5*R_K)); doorWin={cx:(div+bx[1])/2, poly:doorW}; }
+        }
+        /* 문 이음선·손잡이 — 문 창 아래로 (공식 사진의 문틀) */
+        if(doorWin){
+          var db=pbb(doorWin.poly), baseY=-1e9;
+          for(var cbi=0;cbi<GV.upper.cab.length;cbi++){
+            var cp=GV.upper.cab[cbi];
+            for(var cpi=0;cpi<cp.length;cpi++){ var sy=yT(cp[cpi][1]); if(sy>baseY) baseY=sy; }
+          }
+          if(baseY-db[3] > c2s(5)){
+            el('line',{'data-kato-door':'1',x1:db[0].toFixed(1),y1:db[3].toFixed(1),x2:db[0].toFixed(1),y2:(baseY-0.4).toFixed(1),stroke:'#2b3a47','stroke-width':0.42,opacity:0.7},root);
+            var hh=c2s(2.2*R_K), hw=c2s(6.5*R_K), hx=db[0]+c2s(3*R_K), hy=db[3]+(baseY-db[3])*0.42;
+            el('rect',{'data-kato-handle':'1',x:hx.toFixed(1),y:hy.toFixed(1),width:Math.max(1.4,hw).toFixed(1),height:Math.max(0.9,hh).toFixed(1),rx:Math.max(0.45,c2s(1.0*R_K)).toFixed(1),fill:'#16273a',opacity:0.85},root);
+          }
+        }
         root=pU;
         if(GV.ulines && GV.ulines.length) el('path',{'data-kato-lines':'up',d:pathOf(GV.ulines),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
         /* v2 SL 5기종: 붐 1단 제조사·기종명 글씨는 붐 위에 그려지는데(UP_DEF 보다 먼저) 붐 뿌리 브래킷이 그 첫 글자를 덮었다.
@@ -6071,11 +6208,14 @@
       var yT=function(yc){ return Y(yc/100); };
       var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
       var C_OUT='#99a6b4', C_IN='#8290a0';
-      function p2(pts,fill,stroke,sw,attrs){
-        var o=attrs||{};
-        o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' ');
+      /* v121 (2026-12-27 정호 님): 모서리 둥글게 — rCm(cm)을 주면 roundPolyD 로 둥근 모서리 path (타다노 벡터 3기종 공통) */
+      var mapPT=function(q){ return [SXf(q[0]/100), yT(q[1])]; };
+      function p2(pts,fill,stroke,sw,attrs,rCm){
+        var o=attrs||{}; var rnd=(rCm && pts.length>2);
+        if(rnd){ o.d=roundPolyD(pts, rCm, {map:mapPT}); }
+        else { o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' '); }
         o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
-        return el('polygon',o,root);
+        return el(rnd?'path':'polygon',o,root);
       }
       function pathOf(segs){
         var d='';
@@ -6091,7 +6231,7 @@
       var pKeep=root;
       /* 1) 하부 carrier 채움(공식 도면 실측 형상) — 테두리가 곧 외곽 실루엣 */
       var cg=gnew({'data-gr2':'carrier'}); root=cg;
-      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92);
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92,null,4);
       root=pKeep;
       /* 2) 바퀴 — 공식 도면 축 위치(±1.60 m). 타이어·림·허브는 앱 공용 drawWheel 그대로 */
       for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
@@ -6129,16 +6269,16 @@
       UP_DEF.push(function(){
         var pU=root;
         var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-2.40','data-cw-top':'2.68','data-cw-base':'1.44'}); root=cwG;
-        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT);
+        for(var ci2=0;ci2<GV.upper.cw.length;ci2++) p2(GV.upper.cw[ci2],'url(#gCW)',C_OUT,S_OUT,null,6);
         root=pU;
         var enG=gnew({'data-gr2':'engine','data-engine':'1','data-engine-room':'1'}); root=enG;
-        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT,null,7);
         root=pU;
         var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
-        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT);
+        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT,null,11);
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'#4e7794','#2c4b60',0.42,{'data-window':'1'});
+        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
         root=pU;
         el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
       });
@@ -6437,8 +6577,8 @@
         var pKeep=root; var cabG=gnew({'data-opcab':'1'}); root=cabG;
         if(GR1450){
           /* v90 GR-1450EX: 운전실이 선회 중심 위(−0.90~+1.25)에 온다 — 사양서 p.1 도해 실측 */
-          MP([[cR,supB],[cR,roof],[cF-0.42,roof],[cF,floor+0.08],[cF,supB]],'url(#gDeck)',YEL_LINE,SW0);
-          MP([[cR+0.06,floor+0.10],[cR+0.06,roof-0.12],[cF-0.50,roof-0.12],[cF-0.10,floor+0.10]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+          MP([[cR,supB],[cR,roof],[cF-0.42,roof],[cF,floor+0.08],[cF,supB]],'url(#gDeck)',YEL_LINE,SW0,null,null,0.10);
+          MPwin2([[cR+0.06,floor+0.10],[cR+0.06,roof-0.12],[cF-0.50,roof-0.12],[cF-0.10,floor+0.10]],0.05);
           fl(cR+0.62, floor+0.04, cR+0.62, roof-0.10, YEL_LINE, SW1, .95, null, {'data-door':'1'});
           fl(cR+0.52, floor+0.24, cR+0.52, floor+0.38, '#fff2a0', 1.2, .95);
           if(true){ var dc1=gnew({'data-detail':'zoom'}); root=dc1;
@@ -6452,8 +6592,8 @@
           fr(cF-0.15, cF-0.01, roof-0.30, roof-0.04, '#2f3843', C_HI, SW1, 1);
           root=pm3;
         }else{
-          MP([[cR,supB],[cR,roof],[cF-0.40*RTK,roof],[cF,floor+0.08],[cF,supB]],'url(#gDeck)',YEL_LINE,SW0);
-          MP([[cR+0.05,floor+0.10],[cR+0.05,roof-0.09],[cF-0.45*RTK,roof-0.09],[cF-0.08,floor+0.10]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+          MP([[cR,supB],[cR,roof],[cF-0.40*RTK,roof],[cF,floor+0.08],[cF,supB]],'url(#gDeck)',YEL_LINE,SW0,null,null,0.10*RTK);
+          MPwin2([[cR+0.05,floor+0.10],[cR+0.05,roof-0.09],[cF-0.45*RTK,roof-0.09],[cF-0.08,floor+0.10]],0.05*RTK);
           fl(cR+0.60*RTK, floor+0.04, cR+0.60*RTK, roof-0.05, YEL_LINE, SW1, .95, null, {'data-door':'1'});
           fl(cR+0.50*RTK, floor+0.24, cR+0.50*RTK, floor+0.38, '#fff2a0', 1.2, .95);
           if(true){ var dc=gnew({'data-detail':'zoom'}); root=dc;
@@ -6480,11 +6620,11 @@
       var roof=2.86;
       fr(B-0.18,B,0.84,1.42,'#2f3843',C_LINE,SW1);
       fr(B-0.20,B-0.02,0.62,0.82,'#333d48',C_LINE2,SW1);
-      MP([[B-0.03,1.44],[B-0.14,1.74],[B-0.62,roof],[B-1.84,roof],[B-1.92,roof-0.12],[B-1.92,1.02],[B-0.30,1.02]],'url(#gDeck)',YEL_LINE,SW0);
+      MP([[B-0.03,1.44],[B-0.14,1.74],[B-0.62,roof],[B-1.84,roof],[B-1.92,roof-0.12],[B-1.92,1.02],[B-0.30,1.02]],'url(#gDeck)',YEL_LINE,SW0,null,null,0.09);
       MP([[B-0.03,1.02],[B-0.03,1.50],[B-1.92,1.50],[B-1.92,1.02]],'#262e37',C_LINE2,SW1);
-      MP([[B-0.17,1.80],[B-0.62,2.72],[B-0.74,2.72],[B-0.30,1.80]],'#5b8fb0','#2c4b60',SW1,0.97,{'data-window':'1'});
-      MP([[B-0.34,1.86],[B-0.70,2.68],[B-1.12,2.68],[B-1.12,1.86]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
-      MP([[B-1.20,1.86],[B-1.20,2.68],[B-1.80,2.68],[B-1.80,1.86]],'#4e7794','#2c4b60',SW1,0.97,{'data-window':'1'});
+      MP([[B-0.17,1.80],[B-0.62,2.72],[B-0.74,2.72],[B-0.30,1.80]],'url(#gGlass)','#14283a',0.60,0.97,{'data-window':'1'},0.05);
+      MP([[B-0.34,1.86],[B-0.70,2.68],[B-1.12,2.68],[B-1.12,1.86]],'url(#gGlass)','#14283a',0.60,0.97,{'data-window':'1'},0.05);
+      MP([[B-1.20,1.86],[B-1.20,2.68],[B-1.80,2.68],[B-1.80,1.86]],'url(#gGlass)','#14283a',0.60,0.97,{'data-window':'1'},0.05);
       if(true){ var sv=root; var dc=gnew({'data-detail':'zoom'}); root=dc;
         fl(B-0.36,1.92,B-0.69,2.62,'#8fb9d4',SW2,.75);
         fl(B-1.22,1.92,B-1.22,2.62,'#8fb9d4',SW2,.55);
