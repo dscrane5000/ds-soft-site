@@ -6911,7 +6911,11 @@
       var lowSeg=[], upSeg=[];
       for(var li=0;li<GV.lines.length;li++){
         var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
-        if(my>=1.30 && mx>=-2.45 && mx<=2.00) upSeg.push(sg); else lowSeg.push(sg);
+        if(my>=1.30 && mx>=-2.45 && mx<=2.00){
+          /* v159 (2026-12-28 정호 님 00:21 "웨이트 위쪽을 더 내려"): 낮춘 뒤쪽 덩어리(x≤−1.28 m · 2.66 m 위)의 시브·붐 뿌리 디테일 선은 그리지 않는다(허공에 뜸 방지) */
+          if(GV.id==='tadano-gr-160n-1' && mx<=-1.28 && my>2.66) continue;
+          upSeg.push(sg);
+        } else lowSeg.push(sg);
       }
       el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
       /* 4b) 아웃트리거 — 내려놓은 자세 표식(패드는 도면 벡터를 지면까지 내려 그렸고, 잭 로드를 잇는다) */
@@ -6937,10 +6941,20 @@
         for(var ci3=0;ci3<GV.upper.rear.length;ci3++) p2(GV.upper.rear[ci3],'url(#gDeck)',C_OUT,S_OUT,null,7);
         root=pU;
         var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
-        for(var ci4=0;ci4<GV.upper.cab.length;ci4++) p2(GV.upper.cab[ci4],'url(#gDeck)',C_OUT,S_OUT,null,11);
+        /* v159 (2026-12-28 정호 님 00:21 "웨이트 위쪽을 더 내려"): 공식 도면의 붐 뿌리 시브 블록(폭 0.8 m · 높이 3.13 m — 운전석 지붕 3.12 m 와 거의 같음)은 우리가 붐을 따로 그리므로
+           상부 폴리곤에서는 운전석 뒤 엔진·카운터웨이트 윗면 높이(2.66 m)로 낮춘다. 뒤쪽 꼭대기가 운전석 지붕(3.12 m)보다 0.46 m 아래로 내려온다. */
+        for(var ci4=0;ci4<GV.upper.cab.length;ci4++){
+          var cabP=GV.upper.cab[ci4];
+          if(GV.id==='tadano-gr-160n-1' && cabP && cabP.length>6 && cabP[0][0]===-210){ cabP=cabP.map(function(q){ return (q[0]<=-128 && q[1]>268) ? [q[0],266] : q; }); }
+          p2(cabP,'url(#gDeck)',C_OUT,S_OUT,null,11);
+        }
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        for(var wi2=0;wi2<GV.win.length;wi2++) p2(GV.win[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
+        /* v159 (2026-12-28 정호 님 00:22 "유리창 3개"): 뒤 세로 창 · 가운데 문 창 · 앞 경사(삼각) 창이 기둥을 사이에 두고 뚜렷이 보이게
+           공식 외관도 측정 창을 문 기둥 자리(x 100~116 cm)에서 나눈다. 창 밑변·윗변·A필러 기울기는 공식 도면 실측 그대로. */
+        var GVWIN=GV.win||[];
+        if(GV.id==='tadano-gr-160n-1' && GVWIN.length===3){ GVWIN=[ GVWIN[1], [[48,282],[56,248],[96,238],[104,283]], [[116,283],[108,238],[171,232],[141,284]] ]; }
+        for(var wi2=0;wi2<GVWIN.length;wi2++) p2(GVWIN[wi2],'url(#gGlass)','#14283a',0.62,{'data-window':'1'},5);
         root=pU;
         /* v146 TADANO 워드마크 — 운전석 유리창 아래 노란 하부 차체. GR-250N-2 벡터 texts[] 의 같은 글씨와 같은 규칙
            (fx 78 cm · h 181 cm · 글자 높이 26 cm · 폭 90 cm · #111111). */
