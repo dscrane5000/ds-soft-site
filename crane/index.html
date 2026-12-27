@@ -6775,6 +6775,12 @@
         root=pU;
         var winG=gnew({'data-gr2':'windows'}); root=winG;
         var wins=GV.win||[]; var doorWin=null;
+        /* v161 (2026-12-28 정호 님 00:11 "카토 유리창도 3개로 해야 돼, 다. 타다노처럼"): KATO 10·13톤 4기종 —
+           공식 도면(흑백 1m 격자, Screenshot 232329)에서 창 3개를 다시 실측: 뒤 세로 창(−76..−40 · h 205..282, 그대로) ·
+           가운데 문 창(−5..57 · h 217..270) · 앞 경사 창(70..125 · h 196..270). 종전 가운데 창(−25..118)이 앞 창과 겹쳐 앞 창이 묻혀 보였다. */
+        if(GV.id==='kato-mr-100lsp-v' || GV.id==='kato-mr-130r-h' || GV.id==='kato-mr-130ri-h' || GV.id==='kato-mr-130rf-h'){
+          wins=[ wins[0], [[-5,217],[-5,270],[56,270],[58,217]], [[70,270],[90,270],[125,196],[70,196]] ];
+        }
         if(wins.length>=2){
           for(var wi2=0;wi2<wins.length;wi2++){
             var WS=wins[wi2].map(mapP);
