@@ -3873,7 +3873,7 @@
        바퀴 반지름은 각 기종 공식 타이어 반지름(geometry.sil.wheelR).
      · 회전축→붐 피벗(붐대 뒤끝) 거리 — 정호 님 확인값 그대로: GR-250N-2/3/4/5 2.60 · GR-500N-1 3.00 · GR-600N-1 3.00 ·
        GR-500N-2 3.01 · GR-600N-2 3.35 · GR-600N-3 3.31 · GR-700N 3.03 · GR-1000N 1.08 · 나머지 6기종 잠정값(v147 그대로). */
-  var GR250VEC_IDS={'tadano-gr-250n-1':1,'tadano-gr-250n-3':1,'tadano-gr-250n-4':1,'tadano-gr-250n-5':1,'tadano-tr-250m-6':1,'tadano-tr-250m-7':1,'tadano-gr-350n-1':1,'tadano-tr-350m-3':1,'tadano-tr-450m':1,'tadano-gr-500n-1':1,'tadano-gr-500n-2':1,'tadano-gr-600n-1':1,'tadano-gr-600n-2':1,'tadano-gr-600n-3':1,'tadano-gr-700n':1,'tadano-gr-700n-1':1,'tadano-gr-1000n':1,'tadano-gr-160n-1':1,'tadano-gr-160n-4':1,'tadano-gr-130n-2':1,'tadano-gr-120nl-1':1};
+  var GR250VEC_IDS={'tadano-gr-250n-1':1,'tadano-gr-250n-3':1,'tadano-gr-250n-4':1,'tadano-gr-250n-5':1,'tadano-tr-250m-6':1,'tadano-tr-250m-7':1,'tadano-gr-350n-1':1,'tadano-tr-350m-3':1,'tadano-tr-450m':1,'tadano-gr-500n-1':1,'tadano-gr-500n-2':1,'tadano-gr-600n-1':1,'tadano-gr-600n-2':1,'tadano-gr-600n-3':1,'tadano-gr-700n':1,'tadano-gr-700n-1':1,'tadano-gr-1000n':1,'tadano-gr-160n-4':1,'tadano-gr-130n-2':1,'tadano-gr-120nl-1':1};   /* v158: GR-160N-1 은 공식 외관도 벡터(drawGR160N1Vec, −9° 붐 자세·낮은 엔진부) 경로로 되돌림 */
   /* v154 (2026-12-27 정호 님): TR-250M-6·TR-250M-7·TR-350M-3 — 하부 차체·바퀴·아웃트리거가 선회 중심 기준으로 앞(건물 쪽)으로 쏠려
      상부 운전석이 앞 범퍼 끝에 붙어 보였다. 다른 차종(GR-250N-2: 바퀴 두 축의 중간점이 선회 중심 ±0.10 m)처럼 바퀴 축 중간점이
      선회 중심 위에 오도록 하부 차체(앞끝·뒤끝·축·아웃트리거·붐 받침대)를 통째로 같은 양만큼 옮긴다(TR-250M-6/7 +1.45 m · TR-350M-3 +1.58 m
@@ -6973,6 +6973,10 @@
       /* v108n (2026-12-26 정호 님): GR-250N-5(5세대)도 GR-250N-2와 똑같은 도해 — 같은 공식 외관도 벡터로 그린다(소유 글씨는 GR-250N-2 에만). */
       /* v147 (2026-12-27 정호 님): TADANO GR-250N-2 벡터 도해를 쓰는 기종 — 250N-2/3/4/5 + 9기종(GR-250N-1·5, TR-250M-6·7, GR-350N-1, TR-350M-3, TR-450M, GR-500N-1, GR-600N-1).
          9기종은 drawGR250N2Vec 안에서 제원표 전장 비율·축 위치(axx)로 x 만 늘려 그린다(상부·하부 같은 모델 모양 그대로). */
+      /* v158 (2026-12-28 정호 님 00:03~00:10): GR-160N-1 — −9° 최소 붐각 자세가 GR-250N-2 모델(뒤 엔진부가 운전석 위까지 솟음, 붐 피벗 3.11 m)과 달라
+         공식 외관도 GR-160N-1-00101 측면도 벡터(gr160n1_vec.js · drawGR160N1Vec — 엔진부는 카운터웨이트 밑에 낮게, 운전석은 타다노 3창 그대로)로 되돌리고
+         붐 피벗을 공식 도면 실측(선회중심 뒤 1.94 m · 높이 2.44 m)으로 내린다. 붐 두께는 v157 그대로(0.64/0.57). */
+      if(meta && meta.id==='tadano-gr-160n-1' && typeof window!=='undefined' && window.GR160N1_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR160N1Vec(); return; }
       if(meta && gr250IsVec(meta.id) && typeof window!=='undefined' && window.GR250N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR250N2Vec(); return; }
       /* v136 (2026-12-27 정호 님): TADANO GR-500N-2 — GR-250N-2 와 같은 벡터 도해 결(운전석·기계실·카운터웨이트·노란 엔진 덮개·매끈한 2장 유리), 공식 작업반경도 1m 격자 실측(gr500n2_vec.js). 차체 3축(+2.60/+1.10/−3.50). */
       if(meta && meta.id==='tadano-gr-500n-2' && typeof window!=='undefined' && window.GR500N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR500N2Vec(); return; }
@@ -11658,6 +11662,8 @@
     G=drawGeomFor(meta&&meta.id, G);   /* v108n: GR-250N-5 도해 기하는 GR-250N-2 공식 외관도 벡터와 같게 */
     OFF=(chartT.geometry&&chartT.geometry.pivotOffsetM);
     if(OFF==null) OFF=1.4;
+    /* v158: GR-160N-1 붐 피벗 — 공식 외관도 p.16 측면도 실측 선회중심 뒤 1.94 m (붐 길이 6.5 m 치수선 끝 = 붐 끝 핀 +4.47 m 와 −9.3° 로 일치). 종전 −1.85. */
+    if(meta && meta.id==='tadano-gr-160n-1') OFF=-1.94;
     ANG_MIN=(chartT.geometry&&chartT.geometry.angleMinDeg);
     if(ANG_MIN==null) ANG_MIN=0;
     /* v152 (2026-12-27 정호 님): KATO KR-10H-L2 — 공식 仕様書 ブーム起伏範囲 −9°~81°(skr0007 p.2). 이 기종만 0° 아래(마이너스) 각도 허용. */
@@ -11686,8 +11692,11 @@
     /* v153 (2026-12-27 정호 님): 위 GR-700N·500N-2·600N-2·600N-3 도 GR-250N-2 벡터 모델 도해로 옮기므로 전부 PIVH 3.63
        (GR-250N-2 모델의 붐 피벗 높이 — 그림 전용. R = L·cosθ − SLEW_DX·하중표는 그대로, 붐 끝 높이 표시 기준만 3.63). */
     if(meta && gr250IsVec(meta.id)) PIVH=3.63;
-    /* v138: GR-160N-1 붐 피벗 높이 = 정면 작업반경도 1m 격자 실측 3.11 m (종전 2.85). */
-    if(meta && (meta.id==='tadano-gr-160n-1' || meta.id==='tadano-gr-130n-2' || meta.id==='tadano-gr-160n-4' || meta.id==='tadano-gr-120nl-1')) PIVH=3.11;
+    /* v158 (2026-12-28 정호 님 00:03~00:05): GR-160N-1 붐 피벗 높이 = 공식 외관도 p.16(GR-160N-1-00101, 1:50) 측면도 실측 2.44 m
+       (붐 −9.3° 자세, 붐 축이 선회중심 뒤 1.94 m·높이 2.44 m 에서 시작해 붐 윗선이 운전석 창 중간 높이, 뿌리 꼭대기는 운전석 지붕 3.14 m 아래 2.80 m).
+       종전 3.11 m(작업반경도 격자에서 뽑은 값)은 붐이 운전석 위로 솟아 보여 맞지 않았다. */
+    if(meta && meta.id==='tadano-gr-160n-1') PIVH=2.44;
+    if(meta && (meta.id==='tadano-gr-130n-2' || meta.id==='tadano-gr-160n-4' || meta.id==='tadano-gr-120nl-1')) PIVH=3.11;
     /* v138: Liebherr LTM 1055-3.1 붐 피벗 높이 = 공식 작업반경도 p.5 실측 3.66 m (종전 근사 2.6). 그림 전용. */
     if(meta && meta.id==='liebherr-ltm-1055-3-1') PIVH=3.66;
 
