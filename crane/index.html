@@ -3828,6 +3828,19 @@
   /* v147 (2026-12-27 정호 님): GR-250N-2 벡터 도해의 TADANO 워드마크 — 유리 밑 노란 판넬, 더 크게 + 왼쪽(뒷유리 쪽)으로.
      한 곳에서 크기·위치를 바꾼다(원래 값 x 78 · y 181 · fs 26 · len 90). */
   var GR250_TEXT={x:18,y:181,fs:30,len:108};
+  /* ---------- v148 (2026-12-27 정호 님 통화 19:12~19:15): GR-250N-2 한 모델만 — 흰 펜 캡처(1000081633) 실측값을 한 곳에 모은다 ----------
+     · boomThin 0.90 — "여기서 한 10% 정도 더 얇게 줄여도 돼. 10%." 붐 단면 두께 ×0.90 (그림 전용: baseDepthM 0.95→0.855 · tipDepthM 0.55→0.495).
+     · pinX/pinY −2.28 m / 3.30 m(선회 중심 기준) — 흰 펜 동그라미 중심 실측(캡처 150.16 px/m: 421.9 px→−2.285 m · 344.3 px→3.305 m).
+       "하얀색 그려 준 거, 그게 핀으로 그 정도 위치 잡아야 돼." "겉에 가는 선으로 하나 하고 가운데에 하나 또 검정색으로 해서 두 줄로."
+     · pinRingR 0.10 m(가운데 선) · pinRingW 0.010 m(가는 선, 최소 0.30 viewBox 단위) · pinDotR 0.05 m(안쪽 검정 원) — 흰 동그라미 바깥 반지름 17 px≒0.113 m(선 두께 4.5 px 포함) 기준.
+     · heel A→B→C — 붐 축 로컬(u: 축 방향 m, v: 위 법선 m). 52° 캡처의 흰 펜 V 자: 뒤꼭지=터렛 왼쪽 위 모서리(−3.01, 3.61) → 밑점(−2.22, 3.02) → 오른쪽 끝(−1.725, 3.52).
+       (피벗 −2.60, 3.63 · 52° 에서 로컬로 환산: A −0.268/+0.311 · B −0.40/−0.675(흰 펜 밑점 −0.247 에서 핀 원을 0~84° 내내 담기게 6 cm 뒤로) · C +0.452/−0.757 — 힐은 붐과 함께 돌고, D=(uC,−반두께)·E=(0,−반두께)·F=(0,+반두께)로 붐에 닿는다.)
+     · 숫자(붐 길이·작업반경 R·하중표·피벗 오프셋 2.60)는 하나도 바꾸지 않는다 — 도해 모양만. */
+  var GR250N2_TUNE={id:'tadano-gr-250n-2', boomThin:0.90, pinX:-2.28, pinY:3.30, pinRingR:0.10, pinRingW:0.010, pinDotR:0.05,
+    heelA:[-0.268,0.311], heelB:[-0.40,-0.675], heelC:[0.452,-0.757]};
+  /* v148 (2026-12-27 정호 님): GR-250N-2 차체 밑변~지면 사이 빈 곳(회색 채움) 제거용 밴드 윗선(차체 fx m, 높이 m) — 캡처 1000081638 흰 펜 범위 실측.
+     뒤 끝 블록(−4.02~−3.69)은 0.54~0.84 m(외관도 꼬리 밑단), 중간은 지상고 0.36 m, 앞 끝(3.44~3.61)은 0.43 m. */
+  var GR250N2_BANDPROF=[[-4.10,0.545],[-3.97,0.60],[-3.93,0.84],[-3.72,0.84],[-3.72,0.39],[-3.69,0.36],[3.44,0.36],[3.44,0.43],[3.61,0.43],[3.70,0.44]];
   var GR250N2_DRAW_SIL={style:'rt',bumper:3.515,frameRear:-4.13,tail:3.1,axle:[1.84,-2.04],wheelR:0.683,outrigF:2.99,outrigR:-3.63,padW:0.4,panelBot:0.335,frameTop:1.366,deckY:1.52,cabRoof:2.55,turntY:1.52,supFront:1.5,supTop:2.3,cab2F:1.5,cab2R:-0.1,cab2Top:2.55,cwFront:-2.14,cwBack:-3.1,cwTop:2.8,cwBase:1.87,cwSlabs:3,pivotX:0.0,engineFront:-2.14,engineRear:-4.05,boomRestX:3.4,boomRestTop:1.9};
   /* ---------- v147 (2026-12-27 정호 님): GR-250N-2 벡터 도해를 그대로 쓰되 제원표 전장(len) 비율만큼 길이 방향(x)으로 늘리는 9기종 ----------
      대상: GR-250N-1·5, TR-250M-6·7, GR-350N-1, TR-350M-3, TR-450M, GR-500N-1, GR-600N-1.
@@ -5603,6 +5616,9 @@
     if(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1' && typeof window!=='undefined' && window.LTM1055_VEC_DRAW){ BG={sectionCount:BG.sectionCount, baseDepthM:0.726, tipDepthM:0.60, retractedM:BG.retractedM}; }
     /* v144: LTM 1070-4.2 붐 두께 — 공식 7쪽 삽화 실측(기본단 1.022 m · 헤드 0.699 m) → BOOM_D 1.13 곱하기 전 0.9044 / 0.6186. 그림 전용(데이터·하중표 불변). */
     if(String((model&&model.id)||'')==='liebherr-ltm-1070-4-2' && typeof window!=='undefined' && window.LTM1070_VEC_DRAW){ BG={sectionCount:BG.sectionCount, baseDepthM:0.9044, tipDepthM:0.6186, retractedM:BG.retractedM}; }
+    /* v148 (2026-12-27 정호 님 19:15 "여기서 한 10% 정도 더 얇게 줄여도 돼. 10%." · "GR-250N-2 이거 한 모델만 하는 거야"): GR-250N-2 만 붐 두께 ×0.90 (그림 전용).
+       붐 사각형·붐 헤드·기복 실린더 부착점(vh=baseDepthM×0.5×1.13) 이 한 값에서 함께 따라온다. 숫자·하중표 불변. */
+    if(String((model&&model.id)||'')==='tadano-gr-250n-2' && typeof window!=='undefined' && window.GR250N2_VEC_DRAW && typeof GR250N2_TUNE!=='undefined'){ BG={sectionCount:BG.sectionCount, baseDepthM:BG.baseDepthM*GR250N2_TUNE.boomThin, tipDepthM:BG.tipDepthM*GR250N2_TUNE.boomThin, retractedM:BG.retractedM}; }
     var V=(G&&G.sil)?G.sil:SIL;
 
     var th=deg2rad(angleDeg);
@@ -5646,7 +5662,9 @@
     function Xw(w){ return padX+(w-xMin)*s; }        /* 세계 좌표(m, 건물) → 도해 x */
     function Y(y){ return groundY-y*s; }
 
-    /* v147 (2026-12-27 정호 님 "차체에 포함되지 않는 공간은 검정색으로"): 지면 해칭 띠(회색 사각형) 제거 — 지면선 아래는 도해 배경색 그대로 보인다. 지면 경계선·치수선은 그대로. */
+    /* v148 (2026-12-27 정호 님 19:13 "지면선 밑에는 빗금으로 이렇게 돼 있었잖아. 그건 넣어 주면 좋고"): 지면선 아래 빗금 띠 복원(전 기종 공통, v146 그대로).
+       (v147 에서 뺐던 해칭 사각형 — 지면 경계선·치수선은 그대로.) 차체 밑변~지면 사이 빈 곳을 검정으로 하는 것은 GR-250N-2 도해(drawGR250N2Vec) 안에서 처리한다. */
+    el('rect',{x:0,y:groundY,width:W,height:H-groundY,fill:'url(#hatch)'},root);
     el('line',{x1:0,y1:groundY,x2:W,y2:groundY,stroke:'#4a5665','stroke-width':1.6},root);
 
     if(bldShown){
@@ -6018,6 +6036,8 @@
       var GV=(typeof window!=='undefined' && window.GR250N2_VEC_DRAW)?window.GR250N2_VEC_DRAW:null; if(!GV) return;
       /* v147: 9기종 — 제원표 전장 비율 k 와 축 위치(axx)로 x 만 늘린다. ST=null 이면 GR-250N-2 원본 그대로. */
       var ST=gr250Stretch(meta&&meta.id);
+      /* v148 (2026-12-27 정호 님 19:15 "GR-250N-2 이거 한 모델만 하는 거야"): 이번 도해 수정(붐 10% 얇게·붐 뿌리 힐 아래로·핀 두 겹·차체 밑~지면 빈 곳 검정)은 GR-250N-2 하나에만. 250N-3·4·5 와 공유 9기종은 v147 그대로 둔다. */
+      var IS_N2=!!(meta && meta.id==='tadano-gr-250n-2');
       function mL(x){ return gr250MapL(ST,x); }
       function mU(x){ return gr250MapU(ST,x); }
       function mPoly(pts,f){ if(!f||!pts) return pts; var o=[]; for(var mi=0;mi<pts.length;mi++) o.push([f(pts[mi][0]), pts[mi][1]]); return o; }
@@ -6048,7 +6068,25 @@
       var pKeep=root;
       /* 1) 하부 carrier 채움(공식 도면 실측 형상 — 축 사이 공구함·계단함·아웃트리거 하우징·프레임) — 테두리가 곧 외곽 실루엣 */
       var cg=gnew({'data-gr2':'carrier'}); root=cg;
-      for(var ci=0;ci<GV.carrier.length;ci++) p2(mPoly(GV.carrier[ci],mL),'#28313b',C_OUT,S_OUT*0.92,null,4);
+      /* v148 (2026-12-27 정호 님 19:12 캡처 1000081638 "차체에 포함되지 않는 공간은 바탕처럼 검정으로"): GR-250N-2 만 —
+         carrier[7] 은 차체 옆판 실루엣이 바닥(h=1 cm)까지 채워진 폴리곤이라, 차체 밑변~지면 사이 빈 띠가 회색으로 칠해져 보였다.
+         폴리곤 7 의 채움을 '차체 밑변 위' 클립으로 자르고(빈 띠는 투명 → 도해 바탕 검정), 외곽선·안쪽 선은 그대로 다시 그린다.
+         바퀴·아웃트리거 잭·지면 패드는 이후 단계에서 그려지므로 그대로 남는다. */
+      if(IS_N2 && typeof GR250N2_BANDPROF!=='undefined'){
+        var cp7=el('clipPath',{id:'gr250n2BandClip'},root);
+        var bp7=GR250N2_BANDPROF, cpts=[[SXf(bp7[bp7.length-1][0]),-60],[SXf(bp7[0][0]),-60]];
+        for(var bi7=0;bi7<bp7.length;bi7++) cpts.push([SXf(bp7[bi7][0]), Y(bp7[bi7][1])]);
+        el('polygon',{points:cpts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')},cp7);
+      }
+      for(var ci=0;ci<GV.carrier.length;ci++){
+        if(IS_N2 && ci===7){
+          var pp7=mPoly(GV.carrier[ci],mL), d7=roundPolyD(pp7,4,{map:mapPT});
+          el('path',{d:d7,fill:'#28313b',stroke:'none','clip-path':'url(#gr250n2BandClip)','data-gr2':'carrier-fill'},root);
+          el('path',{d:d7,fill:'none',stroke:C_OUT,'stroke-width':S_OUT*0.92,'stroke-linejoin':'round','data-gr2':'carrier-outline'},root);
+          continue;
+        }
+        p2(mPoly(GV.carrier[ci],mL),'#28313b',C_OUT,S_OUT*0.92,null,4);
+      }
       /* v133 (2026-12-27 정호 님 "노란색으로 이런 모양으로 해줘 2축 차량들은~", "응 외이트 밑까지 들어가는거야", "엔진이 사각형이 아니고", "엔진위로 웨이트가 돌아가는거야"):
          뒤쪽 노란 L자 엔진 덮개 — 하부 캐리어 데크 위(고정). 뒤가 높고 앞으로 꺾여 내려가(계단형 경사) 상부 카운터웨이트 밑까지 들어간다.
          상부(UP_DEF)보다 먼저, 즉 아래 레이어에 그려서 카운터웨이트가 덮개 위를 선회하는 모양이 되게 한다. */
@@ -6116,8 +6154,9 @@
       UP_DEF.push(function(){
         var pU=root;
         /* v147 (2026-12-27 정호 님): 붐 뿌리 둥근 밑단 — 피벗을 감싸는 반원을 붐 1단 색으로 깔아, 붐이 잘린 네모로
-           공중에 뜨지 않고 상부 몸체(터렛) 안으로 이어져 보이게 한다. 상부 폴리곤이 이 위에 그려져 몸통 밖만 보인다. */
-        (function(){
+           공중에 뜨지 않고 상부 몸체(터렛) 안으로 이어져 보이게 한다. 상부 폴리곤이 이 위에 그려져 몸통 밖만 보인다.
+           v148: GR-250N-2 는 흰 펜 표시대로 아래 '붐 뿌리 힐'(붐과 함께 도는 V 자 힐)로 바꿈 — 다른 기종(250N-3·4·5·9기종)은 v147 그대로. */
+        if(!IS_N2)(function(){
           var dPiv=GR250_PIVOT_OFF[(meta&&meta.id)||'']||2.6;
           var rr=((BG&&BG.baseDepthM?BG.baseDepthM:0.95)*0.5*1.13);
           var cg0=gnew({'data-gr2':'boom-root-cap'});
@@ -6169,8 +6208,32 @@
             'fill':TQ.fill||'#111111','font-size':((TQ.fs||20)/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.008*s).toFixed(1),
             'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-vec-text':'1'},root);
           tqEl.textContent=String(TQ.t||''); root=pTq; } }
-        /* v147 (2026-12-27 정호 님): 붐 뿌리 핀 자리 — 작은 검정 동그라미(반지름 0.12 m)를 피벗(−d, PIVH) 위에 찍는다. */
-        (function(){
+        /* v148 (2026-12-27 정호 님 19:13 "분핀… 그거 내가 흰색으로 동그라미 칠했는데 그 정도로 해서 붐을 약간 밑으로 더 내리고 거기다가 핀 자리를…"):
+           GR-250N-2 붐 뿌리 힐 — 붐 축 로컬(u: 축 방향, v: 위 법선)에 붙어 붐과 함께 돌며, 흰 펜 V 자(뒤꼭지 → 밑점 → 오른쪽)대로 터렛 안으로 내려간다.
+           채움은 붐 1단 색(#f9a400), 테두리는 흰 펜 V 자(테두리→밑점→오른쪽→붐 밑면)만 긋는다. 뒤·위 쪽 변은 붐 사각형 안이라 긋지 않는다. */
+        if(IS_N2 && typeof GR250N2_TUNE!=='undefined'){
+          var N2H=GR250N2_TUNE, hca=Math.cos(th), hsa=Math.sin(th);
+          var hvd=(BG&&BG.baseDepthM?BG.baseDepthM:0.855)*0.5*1.13;
+          var hpiv=-Math.abs(GR250_PIVOT_OFF[(meta&&meta.id)||'']||2.6);
+          var hloc=[N2H.heelA, N2H.heelB, N2H.heelC, [N2H.heelC[0],-hvd], [0,-hvd], [0,hvd]];
+          var hxy=hloc.map(function(q){ return [hpiv+q[0]*hca-q[1]*hsa, PIVH+q[0]*hsa+q[1]*hca]; });
+          var hg0=gnew({'data-gr2':'boom-root','data-boom-root':'heel','data-heel-hvd':hvd.toFixed(3)}); var ph0=root; root=hg0;
+          el('polygon',{points:hxy.map(function(p){ return SXf(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '),fill:'#f9a400',stroke:'none','stroke-linejoin':'round'},root);
+          var hd='M '+SXf(hxy[0][0]).toFixed(1)+' '+Y(hxy[0][1]).toFixed(1)+' L '+SXf(hxy[1][0]).toFixed(1)+' '+Y(hxy[1][1]).toFixed(1)
+                 +' L '+SXf(hxy[2][0]).toFixed(1)+' '+Y(hxy[2][1]).toFixed(1)+' L '+SXf(hxy[3][0]).toFixed(1)+' '+Y(hxy[3][1]).toFixed(1);
+          el('path',{d:hd,fill:'none',stroke:'#5f6b78','stroke-width':1.0,'stroke-linejoin':'round','stroke-linecap':'round'},root);
+          root=ph0;
+        }
+        /* v147 (2026-12-27 정호 님): 붐 뿌리 핀 자리 — v148: GR-250N-2 는 흰 펜 동그라미 자리(−2.28 m, 3.30 m)에 두 겹 원: 바깥 가는 회색 선 원(r 0.10 m) + 안쪽 검정 원(r 0.05 m).
+           "핀을. 겉에 가는 선으로 하나 하고 가운데에 하나 또 검정색으로 해서 두 줄로 해 줘." — 크기·자리는 GR250N2_TUNE 한 곳. 다른 기종은 v147 그대로(피벗 중심 검정 원 r 0.12 m). */
+        if(IS_N2 && typeof GR250N2_TUNE!=='undefined'){
+          var N2P=GR250N2_TUNE;
+          var pg0=gnew({'data-gr2':'boom-pin','data-pin-x':String(N2P.pinX),'data-pin-y':String(N2P.pinY),'data-pin-ring-r':String(N2P.pinRingR),'data-pin-dot-r':String(N2P.pinDotR)});
+          var pp0=root; root=pg0;
+          el('circle',{cx:SXf(N2P.pinX).toFixed(1),cy:Y(N2P.pinY).toFixed(1),r:(N2P.pinRingR*s).toFixed(1),fill:'none',stroke:'#c3ced9','stroke-width':Math.max(0.30,N2P.pinRingW*s).toFixed(2),'data-pin-ring':'1'},root);
+          el('circle',{cx:SXf(N2P.pinX).toFixed(1),cy:Y(N2P.pinY).toFixed(1),r:(N2P.pinDotR*s).toFixed(1),fill:'#0f1216','data-pin-hole':'1'},root);
+          root=pp0;
+        } else (function(){
           var dPiv=GR250_PIVOT_OFF[(meta&&meta.id)||'']||2.6;
           var pg0=gnew({'data-gr2':'boom-pin','data-pin-x':String(-dPiv),'data-pin-y':String(PIVH)});
           var pp0=root; root=pg0;
