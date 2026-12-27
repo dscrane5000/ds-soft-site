@@ -5699,6 +5699,21 @@
       d+=' L '+MPT(RR,pb)+' L '+MPT(RR,ft)+' L '+MPT(B,ft)+' Z';
       return d;
     }
+    /* v122 (2026-12-27 정호 님 "뒤에 웨이트 … 밑에 부분이 이렇게 올라갔잖아. 비스듬하게 두 번 딱 꺾여서 올라갔잖아"):
+       TADANO GR-500N-2 캐리어 옆판 — 공식 외관도 p.8(1/100) 실측. 뒤 아웃트리거 하우징(−4.70…−4.34) 뒤로는 차체 밑 pb(0.335)를 쓰지 않는다:
+       하우징 위 펜더는 0.88 에서 시작하고, 그 뒤(뒤 끝 패널 밑선)는 0.90 으로 뜬다. 앞·바퀴 아치·데크·윗선은 carrierPath 와 같다.
+       실측: 뒤 끝 패널 밑 y475 px → 0.90 m (fx −4.73…−5.23) · 빔 끝 상자 밑 0.38 · 하우징 밑 0.32 · 하우징·빔 상자 윗선 0.88. */
+    function carrierPath500(B,RR,pb,ft,ax,ra,r){
+      var d='M '+MPT(B,pb);
+      var sw=(BODY_FLIP?0:1);
+      for(var i=0;i<ax.length;i++){
+        var a=ax[i], dy=Math.max(0, r-pb), dx=Math.sqrt(Math.max(0.04, ra*ra-dy*dy));
+        d+=' L '+MPT(a+dx,pb)+' A '+(ra*s).toFixed(1)+' '+(ra*s).toFixed(1)+' 0 0 '+sw+' '+MPT(a-dx,pb);
+      }
+      var hxF=RR+0.88, hxB=RR+0.53;   /* 뒤 아웃트리거 하우징 앞·뒤 모서리(−4.35 · −4.70) */
+      d+=' L '+MPT(hxF,pb)+' L '+MPT(hxF,0.88)+' L '+MPT(hxB,0.88)+' L '+MPT(hxB,ft)+' L '+MPT(B,ft)+' Z';
+      return d;
+    }
     /* v70: archTrim(바퀴 둘레를 크게 두르던 검은 원호 선) 삭제 — 정호 님 지시 2026-12-21 20:45 “타이어 밑에 동그란 선은 왜 있는 거야? 그거 없애.” */
     /* 바퀴 — 타이어 트레드·사이드월·림·허브·휠 너트. data-wheel(축 위치)은 검증기가 body_specs 와 대조한다. */
     function drawWheel(axx,i){
@@ -5765,6 +5780,30 @@
     function drawOutRT(ox,side,idx,ft,pb,r){
       var k=RTK; var g=el('g',{'data-outrigger':'1','data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown'),'data-outrig-i':String(idx),'data-outrig-x':String(ox)},root);
       var pv=root; root=g;
+      /* v122 (2026-12-27 정호 님): GR-500N-2 뒤 아웃트리거만 공식 외관도 p.8 실측 모양 — 하우징 상자 fx −4.70…−4.34(ox∓0.18)·pb…0.88
+         + 그 뒤 빔 끝 상자 −5.00…−4.70(ox−0.48…ox−0.18)·0.38…0.88. 종전 RT 공용 상자는 pb…ft(1.44) 의 큰 상자 하나라
+         뒤 엔진룸 낮은 판(0.90…1.25)을 덮어 하부가 일자로 잘린 것처럼 보였다. 앞 아웃트리거·다른 RT 기종은 종전 그대로. */
+      if(meta && meta.id==='tadano-gr-500n-2' && side<0){
+        var hx0=ox-0.18*k, hx1=ox+0.18*k, bex0=ox-0.48*k, jx5=ox;
+        var bTop5=0.88, bBot5=0.38;
+        /* 빔 끝 상자(뒤 아웃트리거 빔 머리) — 도면의 세로 홈 2줄 */
+        fr(bex0,hx0,bBot5,bTop5,C_BLK3,C_LINE,SW1);
+        if(true){ var dbe=gnew({'data-detail':'zoom'}); root=dbe;
+          for(var s5=1;s5<=2;s5++){ var sx5=bex0+(hx0-bex0)*s5/3; fl(sx5,bBot5+0.07,sx5,bTop5-0.07,C_LINE2,SW2,.8); }
+          fl(bex0+0.04,bBot5+0.05,hx0-0.04,bBot5+0.05,C_HI,SW2,.45);
+          root=g;
+        }
+        /* 하우징 상자 */
+        fr(hx0,hx1,pb,bTop5,C_BLK3,C_LINE,SW1);
+        fr(hx0+0.05,hx1-0.05,pb+0.07,bTop5-0.07,'#333d48',C_LINE2,SW1*0.8);
+        if(true){ var dh5=gnew({'data-detail':'zoom'}); root=dh5;
+          fl(hx0+0.07,pb+0.24,hx1-0.07,pb+0.24,C_LINE2,SW2,.8);
+          root=g;
+        }
+        jackAt(jx5,0.235,bTop5-0.02);
+        if(OT_FULL===null) fl(bex0,pb-0.10,hx1,pb-0.10,'#9aa6b4',0.6,0.6,'2 2');
+        root=pv; return g;
+      }
       var bx0,bx1,jx=ox;
       if(side>0){
         bx0=Math.max(EXT.a0+r+0.13, ox-0.55*k);
@@ -6298,7 +6337,8 @@
       RTK=Math.max(0.70, Math.min(1.42, r/0.683));
       var pb=0.335, ra=r+0.035, ft=2*r+0.075;      /* 지상고 335 mm(인쇄) · 아치 여유 35 mm · 데크 = 타이어 위 */
       /* 1) 캐리어 옆판(휠아치) + 데크 띠 (v70: archTrim 원호 제거) */
-      mpath(carrierPath(B,RR,pb,ft,ax,ra,r),'url(#gBody)',C_LINE,SW0);
+      /* v122 (2026-12-27 정호 님): GR-500N-2 만 뒤쪽 하부를 올린 옆판(carrierPath500)으로 — 다른 RT 기종은 종전 carrierPath 그대로. */
+      mpath((meta && meta.id==='tadano-gr-500n-2') ? carrierPath500(B,RR,pb,ft,ax,ra,r) : carrierPath(B,RR,pb,ft,ax,ra,r),'url(#gBody)',C_LINE,SW0);
       fr(RR,B,ft,ft+0.11,'#333d48',C_LINE2,SW1);
       if(true){ var d0=gnew({'data-detail':'zoom'}); var p0=root; root=d0;
         fl(RR+0.05, ft+0.085, B-0.05, ft+0.085, C_HI, SW2, .55);
@@ -6310,7 +6350,10 @@
          공식 사양서 p.7 主要寸法図 실측 — 엔진룸 후드 꼭대기 2,720 mm (fx −4.70…−3.79) · 앞쪽 기계실 2,440 mm (−3.40…−2.29) ·
          뒤 끝(RR −5.23)…−4.70 은 낮은 판(1.00). 근거: 도면 높이 치수 2,720·2,435·323 과 수평선(2.72: −4.70…−3.79 · 2.44: −3.40…−2.29). */
       if(meta && meta.id==='tadano-gr-500n-2'){
-        MP([[RR,pb],[RR,1.00],[RR+0.53,1.00],[RR+0.53,2.72],[RR+1.44,2.72],[RR+1.44,2.44],[RR+2.94,2.44],[RR+2.94,pb]],'#2b333d',C_LINE,SW0,undefined,{'data-engine-room':'1'});
+        /* v122 (2026-12-27 정호 님 "뒤에 웨이트 … 일자가 아니고 밑에 부분이 이렇게 올라갔잖아 … 일자 통으로 완전히 뚝 잘려 있잖아"):
+           공식 외관도 p.8 · 주요치수도 p.7 실측 — 뒤 끝 낮은 판은 밑선 0.90 m · 윗선 1.25(뒤끝)~1.32(−4.70) 이고, 그 밑은 차체 밑(pb 0.335)이 아니라
+           뒤 아웃트리거 빔 끝 상자(0.38…0.88)와 하우징(pb…0.88)이 두 단으로 받친다(drawOutRT 의 GR-500N-2 분기). 앞쪽(−4.70…−2.29) 밑은 종전 pb 그대로. */
+        MP([[RR,0.90],[RR,1.25],[RR+0.53,1.32],[RR+0.53,2.72],[RR+1.44,2.72],[RR+1.44,2.44],[RR+2.94,2.44],[RR+2.94,pb],[RR+0.53,pb],[RR+0.53,0.90]],'#2b333d',C_LINE,SW0,undefined,{'data-engine-room':'1'});
       } else {
         MP([[RR,pb],[RR,topRear],[RR+0.46,topRear],[RR+0.66,topRear-0.40],[RR+0.66,pb]],'#2b333d',C_LINE,SW0);
       }
