@@ -3842,7 +3842,7 @@
      · heel A→B→C — 붐 축 로컬(u: 축 방향 m, v: 위 법선 m). 52° 캡처의 흰 펜 V 자: 뒤꼭지=터렛 왼쪽 위 모서리(−3.01, 3.61) → 밑점(−2.22, 3.02) → 오른쪽 끝(−1.725, 3.52).
        (피벗 −2.60, 3.63 · 52° 에서 로컬로 환산: A −0.268/+0.311 · B −0.40/−0.675(흰 펜 밑점 −0.247 에서 핀 원을 0~84° 내내 담기게 6 cm 뒤로) · C +0.452/−0.757 — 힐은 붐과 함께 돌고, D=(uC,−반두께)·E=(0,−반두께)·F=(0,+반두께)로 붐에 닿는다.)
      · 숫자(붐 길이·작업반경 R·하중표·피벗 오프셋 2.60)는 하나도 바꾸지 않는다 — 도해 모양만. */
-  var GR250N2_TUNE={id:'tadano-gr-250n-2', boomThin:0.90, pinX:-2.28, pinY:3.30, pinRingR:0.10, pinRingW:0.010, pinDotR:0.05,
+  var GR250N2_TUNE={id:'tadano-gr-250n-2', boomThin:0.81,   /* v157 (2026-12-27 정호 님 00:18): "두께를 10% 더 빼야 되겠는데" 0.90 → 0.81 */ pinX:-2.28, pinY:3.30, pinRingR:0.10, pinRingW:0.010, pinDotR:0.05,
     heelA:[-0.268,0.311], heelB:[-0.40,-0.675], heelC:[0.452,-0.757]};
   /* v150 (2026-12-27 정호 님 20:19 "엔진 덮개 그 밑에… 위에 노란색 부분 엔진 커버 거기다가"): GR-250N-2 노란 엔진 덮개(GV.engCover) 아래쪽에 새기는 홈페이지 주소.
      위 TADANO 워드마크와 같은 글씨(검정 #111111 · Barlow Condensed 800 · textLength). 좌표·크기는 fx cm·h cm — 한 곳에서 바꾼다.
@@ -5682,7 +5682,7 @@
     if(typeof gr250IsVec==='function' && gr250IsVec(String((model&&model.id)||'')) && typeof window!=='undefined' && window.GR250N2_VEC_DRAW && typeof GR250N2_TUNE!=='undefined'){ BG={sectionCount:BG.sectionCount, baseDepthM:BG.baseDepthM*GR250N2_TUNE.boomThin, tipDepthM:BG.tipDepthM*GR250N2_TUNE.boomThin, retractedM:BG.retractedM}; }   /* v153: GR-250N-2 벡터 모델 16기종 모두 붐 두께 ×0.90 (GR-250N-2 그대로) */
     /* v155 (2026-12-27 정호 님 23:16): GR-160N-1·GR-160N-4·GR-130N-2·GR-120NL-1 네 소형 기종은 붐 뿌리 단면을 더 얇게
        — GR-160N-1 공식 외관도 실측(붐 위 320.6 pt·아래 361 pt → 0.71 m, 끝 0.66 m) 기준. 그림 전용(숫자·하중표 불변). */
-    if(meta && (meta.id==='tadano-gr-160n-1' || meta.id==='tadano-gr-160n-4' || meta.id==='tadano-gr-130n-2' || meta.id==='tadano-gr-120nl-1')){ BG={sectionCount:BG.sectionCount, baseDepthM:0.64, tipDepthM:0.57, retractedM:BG.retractedM}; }   /* v155: GR-160N-1 공식 외관도 실측(그림 0.723·0.644 m) */
+    if(meta && (meta.id==='tadano-gr-160n-1' || meta.id==='tadano-gr-160n-4' || meta.id==='tadano-gr-130n-2' || meta.id==='tadano-gr-120nl-1')){ var TH13=(meta.id==='tadano-gr-130n-2')?[0.576,0.513]:[0.64,0.57]; BG={sectionCount:BG.sectionCount, baseDepthM:TH13[0], tipDepthM:TH13[1], retractedM:BG.retractedM}; }   /* v155: GR-160N-1 공식 외관도 실측(그림 0.723·0.644 m) · v157(00:24 정호 님): GR-130N-2 13톤은 10% 더 얇게(0.576/0.513) */
     /* v155 (2026-12-27 정호 님 23:17 "붐이 너무 두꺼워"): KATO KR-10H-L2·KRM-13H-2/-3/-F — 흑백 공식 도면 실측 붐 두께
        (밑동 약 80 cm → 끝 약 56 cm) ÷ 1.13. 그림 전용(숫자·하중표 불변). */
     if(meta && (meta.id==='kato-mr-100lsp-v' || meta.id==='kato-mr-130r-h' || meta.id==='kato-mr-130ri-h' || meta.id==='kato-mr-130rf-h')){ BG={sectionCount:BG.sectionCount, baseDepthM:0.708, tipDepthM:0.50, retractedM:BG.retractedM}; }
