@@ -649,6 +649,9 @@
           <linearGradient id="gCW" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#ffb02a"/><stop offset=".55" stop-color="#f2a000"/><stop offset="1" stop-color="#c98400"/>
           </linearGradient>
+          <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a436f"/><stop offset=".55" stop-color="#1c3257"/><stop offset="1" stop-color="#12213a"/>
+          </linearGradient>
           <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#b9d9ee"/><stop offset=".34" stop-color="#74a3c4"/><stop offset=".72" stop-color="#3f6b88"/><stop offset="1" stop-color="#274a61"/>
           </linearGradient>
@@ -3766,8 +3769,8 @@
        LTM 1055-3.1·1060-3.1 은 도면에서 475 확인(drawing), 나머지 리브헤르는 같은 규칙(rule1055).
      · 도면을 직접 재지 못한 기종은 추정(est): RT 는 꼬리 스윙 비례(0.86 × tail/3.1, 0.5~1.6 m), AT(Grove·XCMG)는
        body_specs 공식 치수 좌표의 fx=0(=선회 중심) 유지. 출처는 SLEW_SRC_MAP(data-slew-src)에 남긴다. */
-  var SLEW_DX_MAP={'tadano-gr-130n-2':1.85,'tadano-gr-160n-1':1.9,'tadano-gr-160n-4':1.85,'tadano-gr-120nl-1':1.85,'tadano-gr-250n-2':2.6,'tadano-gr-250n-5':2.6,'tadano-gr-250n-3':2.6,'tadano-gr-250n-4':2.6,'tadano-gr-250n-1':2.5,'tadano-tr-250m-6':2.5,'tadano-tr-250m-7':2.5,'tadano-gr-350n-1':2.9,'tadano-tr-350m-3':2.9,'tadano-gr-500n-1':3,'tadano-gr-600n-1':3,'tadano-gr-500n-2':3.01,'liebherr-ltm-1055-3-1':2.5,'liebherr-ltm-1060-3-1':2.5,'liebherr-ltm-1070-4-2':2.2,'liebherr-ltm-1100-5-2':1.7,'tadano-tr-450m':2.6,'liebherr-ltm-1030-2-1':2.3,'liebherr-ltm-1040-2-1':2.545,'liebherr-ltm-1090-4-2':2.025,'liebherr-ltm-1150-5-3':2.586,'liebherr-ltm-1230-5-1':2.55,'liebherr-ltm-1250-5-1':1.7,'liebherr-ltm-1300-6-2':2.15,'liebherr-ltm-1350-6-1':1.9,'kobelco-rk130':0.5,'kobelco-rk130m':0.5,'kobelco-rk120-3':0.5,'kobelco-rk120m-3':0.5,'kobelco-rk130-2':0.5,'kobelco-rk130m-2':0.5,'kobelco-rk160-5':0.66,'kobelco-rk160-6':0.66,'kobelco-rk160-8':0.66,'kobelco-rk250-6':0.83,'kobelco-rk250-7':2.47,'kobelco-rk250-8':2.47,'kobelco-rk250-9':2.6,'kobelco-rk500-2':1.01,'kobelco-rk700':2.625,'kobelco-rk700-2':0.98,'kobelco-rk700-3':0.98,'grove-gmk-3055':2.26,'grove-gmk-3060-2':2.4,'grove-gmk-3060l-1':2.517,'grove-gmk-4070l':2.4,'grove-gmk-4080-3':2.2,'grove-gmk-4080l':2.4,'grove-gmk-4090':2.2,'grove-gmk-4090-1':2.2,'grove-gmk-4100l-1':2.786,'grove-gmk-4100l-2':2.3,'grove-gmk-5120l':2.3,'grove-gmk-5150':3.248,'grove-gmk-5150-1':2.38,'grove-gmk-5150l':3.248,'grove-gmk-5150l-1':3.248,'grove-gmk-5150xl':3.248,'grove-gmk-5180-1':3.75,'grove-gmk-5200-1':3.714,'grove-gmk-5250l':3.714,'grove-gmk-5250l-1':3.714,'grove-gmk-5250xl-1':3.85,'grove-gmk-6300l-1':4,'grove-gmk-5150l-1e':3.248,'grove-gmk-5150xle':3.248,'grove-grt8120':-1.27,'xcmg-xca150-u':3.539,'xcmg-xcr100-u':-1.26,'xcmg-xcr130-u':-1.36,'xcmg-xca60-e':2.679,'xcmg-xca220':3.686,'xcmg-xca250g7-1e':3.732,'xcmg-xcr55l5':-1.15,'xcmg-xcr70':-1.17,'xcmg-xcr120-au':-1.36,'xcmg-xca120g7-1h':3.3,'xcmg-xct60-y1':-1.17,'xcmg-xct30-s1':-1.11,'xcmg-xct35-sr':-1.04,'xcmg-xca100-s':3.021,'xcmg-xca160-s':3.65,'xcmg-xca180-s':3.446,'liebherr-ltm-1050-3-1':2.65,'liebherr-ltm-1110-5-2':2,'liebherr-ltm-1120-4-2':3.195,'liebherr-ltm-1160-5-2':1.92,'liebherr-ltm-1400-6-1':1.75,'tadano-gr-700n':3.03,'tadano-gr-600n-3':3.31,'tadano-gr-1000n':1.08,'demag-ac-45-city':2.2,'demag-ac-55-3':2.3,'demag-ac-60-3':2.3,'demag-ac-100-4':2.3,'demag-ac-100-4l':2.3,'demag-ac-130-5':2.5,'demag-ac-160-5':-2,'demag-ac-220-5':2.55,'demag-ac-250-5':2.55,'demag-ac-300-6':2.6,'demag-ac-350-6':2.6,'demag-ac-450-7':2.8,'demag-ac-500-8':1.8,'demag-ac-40-2':2.2,'demag-ac-40-city':2.67,'kato-ka-1300sl':2.73,'kato-kr-25h-f':2.6,'kato-kr-25h-v8':2.6,'kato-kr-50h-f':2.94,'kato-kr-75h':2.94,'kato-kr-80h-f':2.94,'kato-mr-130r-h':1.32,'kato-mr-130rf-h':1.32,'kato-mr-130ri-h':1.32,'kato-mr-200rf-h':1.88,'kato-mr-200ri-h':1.88,'kato-mr-250r':1.9,'kato-mr-350r':2.33,'kato-mr-350sl':2.33,'tadano-gr-600n-2':3.35};
-  var SLEW_SRC_MAP={'tadano-gr-130n-2':'drawing','tadano-gr-160n-1':'drawing','tadano-gr-160n-4':'drawing','tadano-gr-120nl-1':'drawing','tadano-gr-250n-2':'drawing','tadano-gr-250n-5':'drawing','tadano-gr-250n-3':'drawing','tadano-gr-250n-4':'drawing','tadano-gr-250n-1':'drawing','tadano-tr-250m-6':'drawing','tadano-tr-250m-7':'drawing','tadano-gr-350n-1':'drawing','tadano-tr-350m-3':'drawing','tadano-gr-500n-1':'drawing','tadano-gr-600n-1':'drawing','tadano-gr-500n-2':'drawing','liebherr-ltm-1055-3-1':'drawing','liebherr-ltm-1060-3-1':'drawing','liebherr-ltm-1070-4-2':'drawing','liebherr-ltm-1100-5-2':'rule1055','tadano-tr-450m':'drawing','liebherr-ltm-1030-2-1':'drawing','liebherr-ltm-1040-2-1':'drawing','liebherr-ltm-1090-4-2':'drawing','liebherr-ltm-1150-5-3':'rule1055','liebherr-ltm-1230-5-1':'rule1055','liebherr-ltm-1250-5-1':'rule1055','liebherr-ltm-1300-6-2':'drawing','liebherr-ltm-1350-6-1':'drawing','kobelco-rk130':'est','kobelco-rk130m':'est','kobelco-rk120-3':'est','kobelco-rk120m-3':'est','kobelco-rk130-2':'est','kobelco-rk130m-2':'est','kobelco-rk160-5':'est','kobelco-rk160-6':'est','kobelco-rk160-8':'est','kobelco-rk250-6':'est','kobelco-rk250-7':'drawing','kobelco-rk250-8':'drawing','kobelco-rk250-9':'drawing','kobelco-rk500-2':'est','kobelco-rk700':'drawing','kobelco-rk700-2':'est','kobelco-rk700-3':'est','grove-gmk-3055':'drawing','grove-gmk-3060-2':'drawing','grove-gmk-3060l-1':'est','grove-gmk-4070l':'drawing','grove-gmk-4080-3':'drawing','grove-gmk-4080l':'drawing','grove-gmk-4090':'drawing','grove-gmk-4090-1':'drawing','grove-gmk-4100l-1':'est','grove-gmk-4100l-2':'drawing','grove-gmk-5120l':'drawing','grove-gmk-5150':'drawing','grove-gmk-5150-1':'est','grove-gmk-5150l':'drawing','grove-gmk-5150l-1':'drawing','grove-gmk-5150xl':'drawing','grove-gmk-5180-1':'est','grove-gmk-5200-1':'est','grove-gmk-5250l':'est','grove-gmk-5250l-1':'est','grove-gmk-5250xl-1':'est','grove-gmk-6300l-1':'est','grove-gmk-5150l-1e':'drawing','grove-gmk-5150xle':'drawing','grove-grt8120':'est','xcmg-xca150-u':'est','xcmg-xcr100-u':'est','xcmg-xcr130-u':'est','xcmg-xca60-e':'est','xcmg-xca220':'est','xcmg-xca250g7-1e':'est','xcmg-xcr55l5':'est','xcmg-xcr70':'est','xcmg-xcr120-au':'est','xcmg-xca120g7-1h':'est','xcmg-xct60-y1':'est','xcmg-xct30-s1':'est','xcmg-xct35-sr':'est','xcmg-xca100-s':'est','xcmg-xca160-s':'est','xcmg-xca180-s':'est','liebherr-ltm-1050-3-1':'drawing','liebherr-ltm-1110-5-2':'drawing','liebherr-ltm-1120-4-2':'rule1055','liebherr-ltm-1160-5-2':'drawing','liebherr-ltm-1400-6-1':'drawing','tadano-gr-700n':'drawing','tadano-gr-600n-3':'drawing','tadano-gr-1000n':'est','demag-ac-45-city':'est','demag-ac-55-3':'est','demag-ac-60-3':'est','demag-ac-100-4':'est','demag-ac-100-4l':'est','demag-ac-130-5':'est','demag-ac-160-5':'drawing','demag-ac-220-5':'est','demag-ac-250-5':'est','demag-ac-300-6':'est','demag-ac-350-6':'est','demag-ac-450-7':'est','demag-ac-500-8':'drawing','demag-ac-40-2':'drawing','demag-ac-40-city':'drawing','kato-ka-1300sl':'drawing','kato-kr-25h-f':'drawing','kato-kr-25h-v8':'drawing','kato-kr-50h-f':'drawing','kato-kr-75h':'drawing','kato-kr-80h-f':'drawing','kato-mr-130r-h':'drawing','kato-mr-130rf-h':'drawing','kato-mr-130ri-h':'drawing','kato-mr-200rf-h':'drawing','kato-mr-200ri-h':'drawing','kato-mr-250r':'drawing','kato-mr-350r':'drawing','kato-mr-350sl':'drawing','tadano-gr-600n-2':'drawing'};
+  var SLEW_DX_MAP={'kato-mr-100lsp-v':1.5,'tadano-gr-130n-2':1.85,'tadano-gr-160n-1':1.9,'tadano-gr-160n-4':1.85,'tadano-gr-120nl-1':1.85,'tadano-gr-250n-2':2.6,'tadano-gr-250n-5':2.6,'tadano-gr-250n-3':2.6,'tadano-gr-250n-4':2.6,'tadano-gr-250n-1':2.5,'tadano-tr-250m-6':2.5,'tadano-tr-250m-7':2.5,'tadano-gr-350n-1':2.9,'tadano-tr-350m-3':2.9,'tadano-gr-500n-1':3,'tadano-gr-600n-1':3,'tadano-gr-500n-2':3.01,'liebherr-ltm-1055-3-1':2.5,'liebherr-ltm-1060-3-1':2.5,'liebherr-ltm-1070-4-2':2.2,'liebherr-ltm-1100-5-2':1.7,'tadano-tr-450m':2.6,'liebherr-ltm-1030-2-1':2.3,'liebherr-ltm-1040-2-1':2.545,'liebherr-ltm-1090-4-2':2.025,'liebherr-ltm-1150-5-3':2.586,'liebherr-ltm-1230-5-1':2.55,'liebherr-ltm-1250-5-1':1.7,'liebherr-ltm-1300-6-2':2.15,'liebherr-ltm-1350-6-1':1.9,'kobelco-rk130':0.5,'kobelco-rk130m':0.5,'kobelco-rk120-3':0.5,'kobelco-rk120m-3':0.5,'kobelco-rk130-2':0.5,'kobelco-rk130m-2':0.5,'kobelco-rk160-5':0.66,'kobelco-rk160-6':0.66,'kobelco-rk160-8':0.66,'kobelco-rk250-6':0.83,'kobelco-rk250-7':2.47,'kobelco-rk250-8':2.47,'kobelco-rk250-9':2.6,'kobelco-rk500-2':1.01,'kobelco-rk700':2.625,'kobelco-rk700-2':0.98,'kobelco-rk700-3':0.98,'grove-gmk-3055':2.26,'grove-gmk-3060-2':2.4,'grove-gmk-3060l-1':2.517,'grove-gmk-4070l':2.4,'grove-gmk-4080-3':2.2,'grove-gmk-4080l':2.4,'grove-gmk-4090':2.2,'grove-gmk-4090-1':2.2,'grove-gmk-4100l-1':2.786,'grove-gmk-4100l-2':2.3,'grove-gmk-5120l':2.3,'grove-gmk-5150':3.248,'grove-gmk-5150-1':2.38,'grove-gmk-5150l':3.248,'grove-gmk-5150l-1':3.248,'grove-gmk-5150xl':3.248,'grove-gmk-5180-1':3.75,'grove-gmk-5200-1':3.714,'grove-gmk-5250l':3.714,'grove-gmk-5250l-1':3.714,'grove-gmk-5250xl-1':3.85,'grove-gmk-6300l-1':4,'grove-gmk-5150l-1e':3.248,'grove-gmk-5150xle':3.248,'grove-grt8120':-1.27,'xcmg-xca150-u':3.539,'xcmg-xcr100-u':-1.26,'xcmg-xcr130-u':-1.36,'xcmg-xca60-e':2.679,'xcmg-xca220':3.686,'xcmg-xca250g7-1e':3.732,'xcmg-xcr55l5':-1.15,'xcmg-xcr70':-1.17,'xcmg-xcr120-au':-1.36,'xcmg-xca120g7-1h':3.3,'xcmg-xct60-y1':-1.17,'xcmg-xct30-s1':-1.11,'xcmg-xct35-sr':-1.04,'xcmg-xca100-s':3.021,'xcmg-xca160-s':3.65,'xcmg-xca180-s':3.446,'liebherr-ltm-1050-3-1':2.65,'liebherr-ltm-1110-5-2':2,'liebherr-ltm-1120-4-2':3.195,'liebherr-ltm-1160-5-2':1.92,'liebherr-ltm-1400-6-1':1.75,'tadano-gr-700n':3.03,'tadano-gr-600n-3':3.31,'tadano-gr-1000n':1.08,'demag-ac-45-city':2.2,'demag-ac-55-3':2.3,'demag-ac-60-3':2.3,'demag-ac-100-4':2.3,'demag-ac-100-4l':2.3,'demag-ac-130-5':2.5,'demag-ac-160-5':-2,'demag-ac-220-5':2.55,'demag-ac-250-5':2.55,'demag-ac-300-6':2.6,'demag-ac-350-6':2.6,'demag-ac-450-7':2.8,'demag-ac-500-8':1.8,'demag-ac-40-2':2.2,'demag-ac-40-city':2.67,'kato-ka-1300sl':2.73,'kato-kr-25h-f':2.6,'kato-kr-25h-v8':2.6,'kato-kr-50h-f':2.94,'kato-kr-75h':2.94,'kato-kr-80h-f':2.94,'kato-mr-130r-h':1.32,'kato-mr-130rf-h':1.32,'kato-mr-130ri-h':1.32,'kato-mr-200rf-h':1.88,'kato-mr-200ri-h':1.88,'kato-mr-250r':1.9,'kato-mr-350r':2.33,'kato-mr-350sl':2.33,'tadano-gr-600n-2':3.35};
+  var SLEW_SRC_MAP={'kato-mr-100lsp-v':'drawing','tadano-gr-130n-2':'drawing','tadano-gr-160n-1':'drawing','tadano-gr-160n-4':'drawing','tadano-gr-120nl-1':'drawing','tadano-gr-250n-2':'drawing','tadano-gr-250n-5':'drawing','tadano-gr-250n-3':'drawing','tadano-gr-250n-4':'drawing','tadano-gr-250n-1':'drawing','tadano-tr-250m-6':'drawing','tadano-tr-250m-7':'drawing','tadano-gr-350n-1':'drawing','tadano-tr-350m-3':'drawing','tadano-gr-500n-1':'drawing','tadano-gr-600n-1':'drawing','tadano-gr-500n-2':'drawing','liebherr-ltm-1055-3-1':'drawing','liebherr-ltm-1060-3-1':'drawing','liebherr-ltm-1070-4-2':'drawing','liebherr-ltm-1100-5-2':'rule1055','tadano-tr-450m':'drawing','liebherr-ltm-1030-2-1':'drawing','liebherr-ltm-1040-2-1':'drawing','liebherr-ltm-1090-4-2':'drawing','liebherr-ltm-1150-5-3':'rule1055','liebherr-ltm-1230-5-1':'rule1055','liebherr-ltm-1250-5-1':'rule1055','liebherr-ltm-1300-6-2':'drawing','liebherr-ltm-1350-6-1':'drawing','kobelco-rk130':'est','kobelco-rk130m':'est','kobelco-rk120-3':'est','kobelco-rk120m-3':'est','kobelco-rk130-2':'est','kobelco-rk130m-2':'est','kobelco-rk160-5':'est','kobelco-rk160-6':'est','kobelco-rk160-8':'est','kobelco-rk250-6':'est','kobelco-rk250-7':'drawing','kobelco-rk250-8':'drawing','kobelco-rk250-9':'drawing','kobelco-rk500-2':'est','kobelco-rk700':'drawing','kobelco-rk700-2':'est','kobelco-rk700-3':'est','grove-gmk-3055':'drawing','grove-gmk-3060-2':'drawing','grove-gmk-3060l-1':'est','grove-gmk-4070l':'drawing','grove-gmk-4080-3':'drawing','grove-gmk-4080l':'drawing','grove-gmk-4090':'drawing','grove-gmk-4090-1':'drawing','grove-gmk-4100l-1':'est','grove-gmk-4100l-2':'drawing','grove-gmk-5120l':'drawing','grove-gmk-5150':'drawing','grove-gmk-5150-1':'est','grove-gmk-5150l':'drawing','grove-gmk-5150l-1':'drawing','grove-gmk-5150xl':'drawing','grove-gmk-5180-1':'est','grove-gmk-5200-1':'est','grove-gmk-5250l':'est','grove-gmk-5250l-1':'est','grove-gmk-5250xl-1':'est','grove-gmk-6300l-1':'est','grove-gmk-5150l-1e':'drawing','grove-gmk-5150xle':'drawing','grove-grt8120':'est','xcmg-xca150-u':'est','xcmg-xcr100-u':'est','xcmg-xcr130-u':'est','xcmg-xca60-e':'est','xcmg-xca220':'est','xcmg-xca250g7-1e':'est','xcmg-xcr55l5':'est','xcmg-xcr70':'est','xcmg-xcr120-au':'est','xcmg-xca120g7-1h':'est','xcmg-xct60-y1':'est','xcmg-xct30-s1':'est','xcmg-xct35-sr':'est','xcmg-xca100-s':'est','xcmg-xca160-s':'est','xcmg-xca180-s':'est','liebherr-ltm-1050-3-1':'drawing','liebherr-ltm-1110-5-2':'drawing','liebherr-ltm-1120-4-2':'rule1055','liebherr-ltm-1160-5-2':'drawing','liebherr-ltm-1400-6-1':'drawing','tadano-gr-700n':'drawing','tadano-gr-600n-3':'drawing','tadano-gr-1000n':'est','demag-ac-45-city':'est','demag-ac-55-3':'est','demag-ac-60-3':'est','demag-ac-100-4':'est','demag-ac-100-4l':'est','demag-ac-130-5':'est','demag-ac-160-5':'drawing','demag-ac-220-5':'est','demag-ac-250-5':'est','demag-ac-300-6':'est','demag-ac-350-6':'est','demag-ac-450-7':'est','demag-ac-500-8':'drawing','demag-ac-40-2':'drawing','demag-ac-40-city':'drawing','kato-ka-1300sl':'drawing','kato-kr-25h-f':'drawing','kato-kr-25h-v8':'drawing','kato-kr-50h-f':'drawing','kato-kr-75h':'drawing','kato-kr-80h-f':'drawing','kato-mr-130r-h':'drawing','kato-mr-130rf-h':'drawing','kato-mr-130ri-h':'drawing','kato-mr-200rf-h':'drawing','kato-mr-200ri-h':'drawing','kato-mr-250r':'drawing','kato-mr-350r':'drawing','kato-mr-350sl':'drawing','tadano-gr-600n-2':'drawing'};
   function slewDx(){ var id=(meta&&meta.id)||''; var v=SLEW_DX_MAP[id]; return (v==null||!isFinite(Number(v)))?0:Number(v); }
   /* ---------- v87: LTM 대형(new-gen) 도해 표 ----------
      리브헤르 공식 Technical Data [m/t] p3 Maße 측면도(벡터 경로 bbox 실측) + p10 VarioBallast + p13/p15 Ballast 에서 잰 값.
@@ -5378,7 +5381,8 @@
     if(model && model.id==='liebherr-ltm-1400-6-1') maxTipY=Math.max(maxTipY, 6.85);   /* v86: 140 t 발라스트 탑 꼭대기 6.54 + 여유 */
     else if(model && ltmDrawTop(model.id)) maxTipY=Math.max(maxTipY, ltmDrawTop(model.id));   /* v87 */
     var offs=frameJibOffsets(maxJib);
-    var th=0;
+    var th=0;   /* v152: KATO KR-10H-L2 만 — 붐이 0° 아래(−9°)까지 내려가므로 프레임 아래 한계를 그 각도부터 계산한다(다른 기종 프레임 그대로) */
+    if(meta && meta.id==='kato-mr-100lsp-v' && ANG_MIN<0) th=ANG_MIN;
     while(th<=ANG_MAX+1e-9){
       var r=deg2rad(th);
       var hx=OFF+maxBoom*Math.cos(r), hy=PIVH+maxBoom*Math.sin(r);
@@ -6748,6 +6752,42 @@
       });
     }
 
+
+    /* ---------- v152 (2026-12-27 정호 님): KATO KR-10H-L2 (MR-100Lsp-V) 공식 全体図 측면도 벡터 1:1 도해 ----------
+       · 정호 님 지시: 군청색 실차 사진 그대로(유리창 모양까지) · 공식 도면의 라운드·미러·손잡이·계단·라이트 세부 그대로 ·
+         뒤 엔진 캡은 노란색 · 유리창 아래 KATO · 뒤에 ds-soft.co.kr · 붐을 다 접으면 −9°(仕様書 ブーム起伏範囲 −9°~81°) ·
+         후크 블록은 하나만(빨간색).
+       · 데이터: kato_vec.js "kato-mr-100lsp-v" (v:"kr10h") — 좌표 cm(fx 선회중심 0·+앞 / h 지면 0). KATO 카탈로그
+         MR-100LSP-V.pdf p.8 全体図(1:100) 벡터를 SC 0.283465 pt/cm·선회중심 x 287.3 pt·지면 389.2 pt 로 옮겼다.
+         붐·붐머리·훅·와이어로프(접힘 −9° 자세)는 데이터에서 빼고 앱이 그린다(붐 축: fx −150 cm · 높이 206.3 cm · −9.00°).
+       · 한 그룹에 matrix(a 0 0 d e f) 로 cm→화면 변환(좌우 반전은 SXf 그대로 — 좌우 반전 금지 규칙). */
+    function drawKR10H(mid){
+      var GV=(typeof window!=='undefined' && window.KATO_VEC_DRAW)?window.KATO_VEC_DRAW[mid]:null;
+      if(!GV || !GV.fills || !GV.det) return;
+      var a=SXf(0.01)-SXf(0), dyv=Y(0.01)-Y(0), e0=SXf(0), f0=Y(0);
+      var gt=gnew({'data-kr10h':'1','transform':'matrix('+a.toFixed(4)+' 0 0 '+dyv.toFixed(4)+' '+e0.toFixed(2)+' '+f0.toFixed(2)+')'});
+      var pv=root; root=gt;
+      var FD=GV.fills;
+      var order=[['carrier','#23282f'],['outrig','#5b6773'],['hood','url(#gDeck)'],['upper','url(#gNavy)'],['band','#cf4d1b'],
+                 ['outrigcyl','#cf4d1b'],['wheel/tire','#15181b'],['wheel/rimlip','#9098a2'],['wheel/rim','#c6cad0'],['wheel/hub','#b3312f'],
+                 ['glass','url(#gGlass)'],['glass_ex','url(#gGlass)']];
+      for(var i=0;i<order.length;i++){
+        if(FD[order[i][0]]) el('path',{'data-kr10h-fill':order[i][0],d:FD[order[i][0]],fill:order[i][1],stroke:'none'},root);
+      }
+      /* 공식 도면 선 그대로(선 두께는 화면 단위 고정 — vector-effect) */
+      el('path',{'data-kr10h-det':'1',d:GV.det,fill:'none',stroke:'#a7b6c5','stroke-width':0.55,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',opacity:'0.92'},root);
+      root=pv;
+      /* 글씨는 반전(matrix 의 x 음수 배율) 밖에서 — 좌우 반전 기종이라 그룹 안에 넣으면 거울 글씨가 된다.
+         KATO — 운전석 유리창 아래 판넬(fx 58 cm·h 176 cm), ds-soft.co.kr — 뒤 기계실(카운터웨이트) 옆판(fx −78 cm·h 164 cm). */
+      var kt=el('text',{'x':SXf(0.58).toFixed(1),'y':Y(1.76).toFixed(1),'text-anchor':'middle','dominant-baseline':'central','fill':'#e9eff7','font-size':(22*Math.abs(a)).toFixed(2),'font-weight':'800','letter-spacing':(1.2*Math.abs(a)).toFixed(2),'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-kr10h-text':'kato'},pv);
+      kt.textContent='KATO';
+      var ur=el('text',{'x':SXf(-0.78).toFixed(1),'y':Y(1.64).toFixed(1),'text-anchor':'middle','dominant-baseline':'central','fill':'#e9eff7','font-size':(13.5*Math.abs(a)).toFixed(2),'font-weight':'700','letter-spacing':(0.3*Math.abs(a)).toFixed(2),'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-kr10h-text':'url'},pv);
+      ur.textContent='ds-soft.co.kr';
+      /* 붐 상승 실린더 — 붐 밑 부착점 u 1.60 m, 아래 핀은 선회 테이블 위(fx −50 cm·h 122 cm). 붐 각도 따라 함께 움직인다.
+         (공식 全体図의 접힘 자세에서는 차체 안에 숨는 자리 — p.6 작업반경도 삽화의 81° 자세 실린더 자리 기준) */
+      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(1.00, 1.22, 1.60));
+    }
+
     /* ---------- v108k: TADANO GR-160N-1 공식 外観図 GR-160N-1-00101 1:100 측면도 벡터 실측 도해 ----------
        · 공식 외관도 측면도를 벡터로 뽑아 실측 좌표(fx cm: 선회 중심 0·+앞, h cm: 지면 0)로 gr160n1_vec.js 에 넣었다.
          전장 8,230(3,235+3,200+1,795): SC 56.69 pt/m → 앞축 +1.60·뒤축 −1.60, 앞 아웃트리거 잭 +2.53·뒤 −2.875, 앞끝 +4.834·뒤끝 −3.395. 도면의 접은 붐·지브·훅은 제외.
@@ -6850,6 +6890,8 @@
     /* ---------- RT 러프터레인 템플릿 (타다노 GR-250N-2 공식 外観図) ---------- */
     function drawRT(){
       SX_SHIFT=bodyShiftNow();   /* v71: 차체 fx=0(도면의 선회 중심)을 회전축(model x=OFF+SLEW_DX) 위에 둔다 */
+      /* v152 (2026-12-27 정호 님): KATO KR-10H-L2 (MR-100Lsp-V) — 공식 全体図 측면도 벡터 1:1 도해(사진 색·라운드·미러·세부 그대로, −9° 마이너스 붐각). 다른 KATO 21기종은 아래 공용 drawKatoVec 그대로. */
+      if(meta && meta.id==='kato-mr-100lsp-v' && typeof window!=='undefined' && window.KATO_VEC_DRAW && window.KATO_VEC_DRAW[meta.id] && window.KATO_VEC_DRAW[meta.id].fills){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawKR10H(meta.id); return; }
       if(meta && typeof window!=='undefined' && window.KATO_VEC_DRAW && window.KATO_VEC_DRAW[meta.id]){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawKatoVec(meta.id); return; }
       /* v108k: TADANO GR-130N-2 · GR-160N-1 은 공식 외관도 벡터 실측 도해(gr130n2_vec.js · gr160n1_vec.js)로 — 종전 RT 공용 템플릿 대신 */
       /* v144 (2026-12-27 정호 님 "이 3개는 차 모양이 똑같아. … GR160N1처럼 똑같이 해줘, 3개를"):
@@ -9246,7 +9288,10 @@
        v37: 차체를 1:1(VEH_K=1)로 되돌려도 붐이 너무 가늘지 않게 BOOM_D=1.13 유지(실제 단면의 1.13 배).
        거리·각도 계산에는 쓰지 않는다(그림 전용 값). */
     var BOOM_D=1.13;
-    for(var i=0;i<nsec;i++) depths.push((BG.baseDepthM+(BG.tipDepthM-BG.baseDepthM)*(i/(nsec-1)))*BOOM_D);
+    /* v152: KATO KR-10H-L2 붐 단면 — 공식 全体図 실측: 뿌리 54 cm(0.48×1.13)·끝 45 cm(0.40×1.13). 다른 기종은 데이터 값 그대로. */
+    var _bBase=BG.baseDepthM, _bTip=BG.tipDepthM;
+    if(meta && meta.id==='kato-mr-100lsp-v'){ _bBase=0.48; _bTip=0.40; }
+    for(var i=0;i<nsec;i++) depths.push((_bBase+(_bTip-_bBase)*(i/(nsec-1)))*BOOM_D);
     /* v145 (2026-12-27 정호 님): 붐 단 경계 금은 붐 맨 끝(헤드 바로 뒤)에만, 단 수(sectionCount)만큼(4단→4개, 6단→6개).
        · 접힌 상태(L=retractedM) — 금 nsec 개가 BAND_G0 간격으로 바짝 붙어 있다("딱, 딱, 딱, 딱").
        · 붐이 펄쳐지는 만큼(단마다 신장량 ext) 금 사이가 모두 똑같은 간격(ext+BAND_G0)으로 벌어지며 단들이 쫙 나간다.
@@ -9569,18 +9614,21 @@
     window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw};
     /* 훅 블록 — 모두 중심선 대칭 */
     var hkg=el('g',{'data-hook':'1'},root); var pvh=root; root=hkg;
+    /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
+    var KR10=(meta&&meta.id==='kato-mr-100lsp-v');
+    var HKC=KR10?{eye:'#e0a092',plate:'#b93a2c',sheave:'#6d241c',ring:'#f2b3a8',hook:'#a02c22',hi:'#f2b3a8'}:{eye:'#a9b5c2',plate:'#7d8b99',sheave:'#2f3945',ring:'#c8d2dc',hook:'#b9c5d2',hi:'#eef2f6'};
     /* 상단 아이(셰이브 연결 고리) */
     el('rect',{x:(hbx0-hbw*0.20).toFixed(1),y:(hbTop-hbh*0.10).toFixed(1),width:(hbw*0.40).toFixed(1),height:(hbh*0.16).toFixed(1),rx:0.8,
-      fill:'#a9b5c2',stroke:'#dfe6ec','stroke-width':0.4},root);
+      fill:HKC.eye,stroke:'#dfe6ec','stroke-width':0.4},root);
     /* 옆판 */
     el('rect',{x:(hbx0-hbw/2).toFixed(1),y:hbTop.toFixed(1),width:hbw.toFixed(1),height:hbh.toFixed(1),
-      fill:'#7d8b99',stroke:'#dfe6ec','stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
+      fill:HKC.plate,stroke:'#dfe6ec','stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
     /* 셰이브 2개(도르래) — 초소형이라 실루엣 위주로 간략화, 중심선 대칭(-0.20·+0.20) */
     var shR=hbw*0.20, shY=hbTop+hbh*0.46;
     [-0.20,0.20].forEach(function(dx,si){
       var sx0=hbx0+dx*hbw;
-      el('circle',{'data-sheave':'1','data-sheave-dx':String(dx),cx:sx0.toFixed(1),cy:shY.toFixed(1),r:shR.toFixed(1),fill:'#2f3945',stroke:'#c8d2dc','stroke-width':0.45},root);
-      el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:'#c8d2dc'},root);
+      el('circle',{'data-sheave':'1','data-sheave-dx':String(dx),cx:sx0.toFixed(1),cy:shY.toFixed(1),r:shR.toFixed(1),fill:HKC.sheave,stroke:HKC.ring,'stroke-width':0.45},root);
+      el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:HKC.ring},root);
     });
     el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:'#dfe6ec','stroke-width':0.4,opacity:.9},root);
     /* 훅 갈고리 — 중심선(hbx0) 바로 아래 둥근 새들(반원에 가까운 바닥 호)과 좌우 같은 높이의 어깨·팁(좌우 대칭 U자).
@@ -9593,8 +9641,8 @@
       +' C '+(hbx0-Rk*0.98).toFixed(1)+' '+(cyb+hk*0.20).toFixed(1)+' '+(hbx0-Rk).toFixed(1)+' '+(cyb+hk*0.32).toFixed(1)+' '+(hbx0-Rk).toFixed(1)+' '+sy.toFixed(1)
       +' A '+Rk.toFixed(1)+' '+Rk.toFixed(1)+' 0 0 0 '+(hbx0+Rk).toFixed(1)+' '+sy.toFixed(1)
       +' C '+(hbx0+Rk).toFixed(1)+' '+(cyb+hk*0.32).toFixed(1)+' '+(hbx0+Rk*0.98).toFixed(1)+' '+(cyb+hk*0.20).toFixed(1)+' '+xR.toFixed(1)+' '+tipY0.toFixed(1);
-    el('path',{'data-hook-curve':'1',d:hkPath,fill:'none',stroke:'#b9c5d2','stroke-width':Math.max(1.2,hbw*0.26),'stroke-linecap':'round','stroke-linejoin':'round'},root);
-    el('path',{d:hkPath,fill:'none',stroke:'#eef2f6','stroke-width':Math.max(0.5,hbw*0.11),'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},root);
+    el('path',{'data-hook-curve':'1',d:hkPath,fill:'none',stroke:HKC.hook,'stroke-width':Math.max(1.2,hbw*0.26),'stroke-linecap':'round','stroke-linejoin':'round'},root);
+    el('path',{d:hkPath,fill:'none',stroke:HKC.hi,'stroke-width':Math.max(0.5,hbw*0.11),'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},root);
     /* 안전 걸쇠 — 열린 틈(좌우 팁 사이)을 가로지르는 짧은 중심 대칭 노란 막대 */
     el('line',{'data-latch':'1',x1:xL.toFixed(1),y1:tipY0.toFixed(1),x2:xR.toFixed(1),y2:tipY0.toFixed(1),stroke:'#8794a3','stroke-width':Math.max(0.6,0.04*s),opacity:.9,'stroke-linecap':'round'},root);
     window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:cyb+hk, R:Rk, sy:sy, tipY:tipY0, tipDy:tipDy, tipL:[xL,tipY0], tipR:[xR,tipY0], left:+(hbx0-Rk).toFixed(3), right:+(hbx0+Rk).toFixed(3)};
@@ -11536,6 +11584,8 @@
     if(OFF==null) OFF=1.4;
     ANG_MIN=(chartT.geometry&&chartT.geometry.angleMinDeg);
     if(ANG_MIN==null) ANG_MIN=0;
+    /* v152 (2026-12-27 정호 님): KATO KR-10H-L2 — 공식 仕様書 ブーム起伏範囲 −9°~81°(skr0007 p.2). 이 기종만 0° 아래(마이너스) 각도 허용. */
+    if(meta && meta.id==='kato-mr-100lsp-v') ANG_MIN=-9;
     ANG_MAX=(chartT.geometry&&chartT.geometry.angleMaxDeg);
     if(ANG_MAX==null) ANG_MAX=83;
     /* v31: 화면 붐 각도 슬라이더 상한은 모든 기종 82°(정호 님 지정 — "모든 프레임이 82°부터 0°까지").
@@ -11545,6 +11595,8 @@
     if(ANG_UI_MAX<ANG_MIN) ANG_UI_MAX=ANG_MAX;
     PIVH=(G&&G.boom&&G.boom.pivotHeightM);
     if(PIVH==null) PIVH=2.6;
+    /* v152: KATO KR-10H-L2 — 공식 全体図 붐 중심선 실측: 선회중심 뒤 1.50 m(fx −150)에서 높이 206.3 cm. 작업반경도(1m 격자) 원 중심 R −150·높이 142(훅 기준=붐끝 −6.4 dm)과 일치. */
+    if(meta && meta.id==='kato-mr-100lsp-v') PIVH=2.063;
     /* v135 GR-700N: 붐 피벗(◆) 높이 = p.6 정방향 1m 격자 실측 3.75 m (종전 근사 2.9). R·B/D·하중표 계산에는 쓰이지 않고 붐 도해·붐 끝 높이 표시에만 쓰인다. */
     if(meta && meta.id==='tadano-gr-700n') PIVH=3.75;
     /* v136 GR-500N-2: 붐 피벗(◆) 높이 = 작업반경도 1m 격자 실측 3.73 m (종전 근사 2.9). R·B/D·하중표 계산에는 쓰이지 않고 붐 도해·붐 끝 높이 표시에만 쓰인다. */
