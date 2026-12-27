@@ -872,6 +872,11 @@
 <script src="gr160n1_vec.js"></script>
 <script src="gr250n2_vec.js"></script>
 <script src="gr500n2_vec.js"></script>
+<!-- v137: TADANO GR-500N-1 · GR-600N-1 · GR-600N-2 · GR-600N-3 1m 격자 실측 벡터 도해 -->
+<script src="gr500n1_vec.js"></script>
+<script src="gr600n1_vec.js"></script>
+<script src="gr600n2_vec.js"></script>
+<script src="gr600n3_vec.js"></script>
 <!-- v116: KATO 22기종 — 22기종 VEC(kato_vec.js) + 조회 가능 16기종 데이터 번들 3개(80파일 한도) -->
 <script src="kato_vec.js"></script>
 <script src="kato_v2_data1.js"></script>
@@ -3913,7 +3918,7 @@
     /* v105: LTM 1100-5.3 은 그려지는 붐만 5.2 와 같은 자리(붐 피벗 −1.70)로 옮긴다 — 공식 하중표 작업 자세 삽화가 5.2 와 같은 그림.
        숫자 피벗 OFF(−3.266)·R·B/D·하중표 조회는 그대로(그림 전용 오프셋, RT v75 방식). */
     return 0; }
-  function rtBoomBackDx(V){ if(!V) return 0; if(V.style==='at') return atBoomBackDx(V); /* v135 GR-700N: 그려지는 붐 피벗을 p.6 정방향 1m 격자의 ◆ (−3.03, 3.75) 로 — 선회축 SLEWX(1.11) 기준 −3.03 → OFFD = 1.11 − 3.03 = −1.92 (숫자 피벗 OFF·R·하중표는 그대로). */ if(meta && meta.id==='tadano-gr-700n'){ return slewDx() - 3.03; } /* v136 GR-250N-2/5: 그려지는 붐 피벗 = 작업반경도 실측 (−2.32, 3.63) → OFFD = SLEWX(0.86) − 2.32. */ if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5')){ return slewDx() - 2.32; } /* v136 GR-500N-2: 그려지는 붐 피벗 ◆ = 작업반경도 실측 (−3.01, 3.73) → OFFD = SLEWX(0.99) − 3.01. */ if(meta && meta.id==='tadano-gr-500n-2'){ return slewDx() - 3.01; } var k=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); return (makerFlips()?-1:1)*RT_BOOM_BACK_RTK*k; }
+  function rtBoomBackDx(V){ if(!V) return 0; if(V.style==='at') return atBoomBackDx(V); /* v135 GR-700N: 그려지는 붐 피벗을 p.6 정방향 1m 격자의 ◆ (−3.03, 3.75) 로 — 선회축 SLEWX(1.11) 기준 −3.03 → OFFD = 1.11 − 3.03 = −1.92 (숫자 피벗 OFF·R·하중표는 그대로). */ if(meta && meta.id==='tadano-gr-700n'){ return slewDx() - 3.03; } /* v136 GR-250N-2/5: 그려지는 붐 피벗 = 작업반경도 실측 (−2.32, 3.63) → OFFD = SLEWX(0.86) − 2.32. */ if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5')){ return slewDx() - 2.32; } /* v136 GR-500N-2: 그려지는 붐 피벗 ◆ = 작업반경도 실측 (−3.01, 3.73) → OFFD = SLEWX(0.99) − 3.01. */ if(meta && meta.id==='tadano-gr-500n-2'){ return slewDx() - 3.01; } /* v137: GR-500N-1·GR-600N-1·GR-600N-2·GR-600N-3 — 그려지는 붐 피벗(너클 원 중심)을 1m 격자 도해 실측대로: G 1589 (−3.30,3.77) · E 1586 (−3.31,3.78) · F 1582 (−3.35,3.79) · D 1579 (−3.31,3.81). */ if(meta && meta.id==='tadano-gr-500n-1'){ return slewDx() - 3.30; } if(meta && meta.id==='tadano-gr-600n-1'){ return slewDx() - 3.31; } if(meta && meta.id==='tadano-gr-600n-2'){ return slewDx() - 3.35; } if(meta && meta.id==='tadano-gr-600n-3'){ return slewDx() - 3.31; } var k=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); return (makerFlips()?-1:1)*RT_BOOM_BACK_RTK*k; }
   var OUT_BASES=[], CW_OPTS=[], JIB_LENS=[0], JIB_ANGS=JIB_ANGLES_DEG.slice(), JIB_CHART_ANGS=[], OUT_META={};
   /* 기종이 지브 계열을 여러 개 가지면(예: LTM 1250-6.1 — 접는 지브·고정 격자 지브·루핑 지브)
      chartJ.types 로 종류를 고르고, 종류마다 지브 길이·표 각도 목록이 다르다. */
@@ -6179,6 +6184,148 @@
         root=pU;
       });
     }
+    /* ---------- v137 (2026-12-27 정호 님): TADANO GR-600N-3 · GR-600N-1 · GR-500N-1 · GR-600N-2 —
+       GR-500N-2 와 같은 벡터 결(매끈한 2장 유리 + 앞유리 띠 · 노란 L자 고정 엔진 덮개 · 둥근 모서리 · 1m 격자 1:1 실측)을
+       공통 함수 drawGRVec(GV, CFG) 하나로 그린다. 좌표는 각 기종 정호 님 첨부 1m 격자 작업반경도 실측(gr600n3_vec ·
+       gr600n1_vec · gr500n1_vec · gr600n2_vec.js). 기종별 차이(엔진 덮개 data·아웃트리거 잭 위치·기복 실린더·표식·문)만 CFG 로 넘긴다.
+       (GR-500N-1 상부·창·상부 선은 GR-500N-2 실측 그대로 — gr500n1_vec.js 가 gr500n2_vec.js 상부를 복사해 갖는다.) */
+    function drawGRVec(GV, CFG){
+      if(!GV) return;
+      var yT=function(yc){ return Y(yc/100); };
+      var S_OUT=0.50, S_IN=Math.max(0.15, Math.min(0.22, 0.020*s));
+      var C_OUT='#99a6b4', C_IN='#8290a0';
+      var mapPT=function(q){ return [SXf(q[0]/100), yT(q[1])]; };
+      function p2(pts,fill,stroke,sw,attrs,rCm){
+        var o=attrs||{}; var rnd=(rCm && pts.length>2);
+        if(rnd){ o.d=roundPolyD(pts, rCm, {map:mapPT}); }
+        else { o.points=pts.map(function(q){ return SXf(q[0]/100).toFixed(1)+','+yT(q[1]).toFixed(1); }).join(' '); }
+        o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=(sw==null?S_OUT:sw); o['stroke-linejoin']='round';
+        return el(rnd?'path':'polygon',o,root);
+      }
+      function pathOf(segs){
+        var d='';
+        for(var i=0;i<segs.length;i++){ var g=segs[i];
+          d+='M '+SXf(g[0]/100).toFixed(1)+' '+yT(g[1]).toFixed(1)+' L '+SXf(g[2]/100).toFixed(1)+' '+yT(g[3]).toFixed(1)+' '; }
+        return d;
+      }
+      var hidMark=function(attrs,xm,ym){
+        var g=gnew(attrs);
+        el('circle',{cx:SXf(xm).toFixed(1),cy:Y(ym).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},g);
+        return g;
+      };
+      var pKeep=root;
+      /* 1) 하부 carrier 채움(공식 도면 실측 형상) — 테두리가 곧 외곽 실루엣 */
+      var cg=gnew({'data-gr2':'carrier'}); root=cg;
+      for(var ci=0;ci<GV.carrier.length;ci++) p2(GV.carrier[ci],'#28313b',C_OUT,S_OUT*0.92,null,4);
+      /* 뒤쪽 노란 L자 고정 엔진 덮개 — 하부 캐리어 위·상부(UP_DEF) 아래 레이어 */
+      if(GV.engCover){
+        var egG=gnew({'data-gr2':'engcover','data-engine-cover':'1','data-engine-cover-fixed':'1','data-engcover-back':CFG.eng[0],'data-engcover-top':CFG.eng[1],'data-engcover-base':CFG.eng[2]});
+        root=egG;
+        if(typeof GV.engCover[0][0]==='number') p2(GV.engCover,'url(#gDeck)',C_OUT,S_OUT,null,5);
+        else for(var ei=0;ei<GV.engCover.length;ei++) p2(GV.engCover[ei],'url(#gDeck)',C_OUT,S_OUT,null,5);
+        root=pKeep;
+      }
+      root=pKeep;
+      /* 2) 바퀴 — 공식 도면 축 위치 */
+      for(var wi=0;wi<GV.axle.length;wi++) drawWheel(GV.axle[wi][0]/100, wi);
+      /* 3) 계단·턴테이블·루버·거울·문·브랜드 표식(검사 계약용) */
+      (function(){
+        hidMark({'data-steps':'1'},CFG.mk.steps[0],CFG.mk.steps[1]);
+        hidMark({'data-turntable':'1'},0.0,CFG.mk.turntable);
+        hidMark({'data-louver':'1','data-louver-grille':'1'},CFG.mk.louver[0],CFG.mk.louver[1]);
+        hidMark({'data-mirror':'1'},CFG.mk.mirror[0],CFG.mk.mirror[1]);
+        hidMark({'data-door':'1'},CFG.door[0],CFG.mk.door[1]);
+        var bg=gnew({'data-brand-band':'1'}); var bt=el('title',{},bg); bt.textContent='TADANO';
+        el('circle',{cx:SXf(CFG.mk.brand[0]).toFixed(1),cy:Y(CFG.mk.brand[1]).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
+      })();
+      /* 4) 하부 내부 선(얇게) — 상부 영역은 UP_DEF 에서 상부 채움 위에 그린다 */
+      var lowSeg=[], upSeg=[];
+      for(var li=0;li<GV.lines.length;li++){
+        var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
+        if(my>=CFG.upF[0] && mx>=CFG.upF[1] && mx<=CFG.upF[2]) upSeg.push(sg); else lowSeg.push(sg);
+      }
+      el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      /* 도면 글씨 — 캐리어 옆판 TADANO 워드마크 */
+      if(GV.texts){ for(var txI=0; txI<GV.texts.length; txI++){ var TX0=GV.texts[txI]; var txG=gnew({'data-gr2':'texts'}); var pTxS=root; root=txG;
+        var txEl=el('text',{'x':SXf(TX0.x/100).toFixed(1),'y':yT(TX0.y).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
+          'textLength':((TX0.len||0)/100*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
+          'fill':TX0.fill||'#eef3f8','font-size':((TX0.fs||20)/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.008*s).toFixed(1),
+          'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-vec-text':'1'},root);
+        txEl.textContent=String(TX0.t||''); root=pTxS; } }
+      /* 4b) 아웃트리거 — 내려놓은 자세(잭 배럴 + 크롬 로드 + 지면 패드). 잭 위치는 도면 실측. */
+      var OTS=CFG.ots;
+      for(var oi=0;oi<OTS.length;oi++){
+        var O=OTS[oi];
+        var og=el('g',{'data-outrigger':'1','data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown'),'data-outrigger-i':String(O.i),'data-outrigger-x':O.x,'data-outrig-x':O.x},root);
+        var psO=root; root=og;
+        var jg=gnew({'data-cylinder':'jack'});
+        var pj=root; root=jg;
+        var bTop=O.topH, bBot=Math.min(0.46, bTop-0.08);
+        fr(O.jx-0.085,O.jx+0.085,bBot,bTop,'#2c353f','#8794a3',0.32,0,{'data-cyl-tube':'1'});
+        fr(O.jx-0.052,O.jx+0.052,bBot+0.03,bTop-0.04,'#7c8997','none',0);
+        fr(O.jx-0.105,O.jx+0.105,bTop-0.04,bTop+0.04,'#46525f','#8794a3',0.30);
+        fl(O.jx,bBot,O.jx,0.19,'#c8d2dc',Math.max(0.8,0.055*s),1,null,{'data-cyl-rod':'1'});
+        fr(O.jx-O.ph,O.jx+O.ph,0.03,0.15,'#5f6c79',C_OUT,0.34);
+        fr(O.jx-O.ph*0.42,O.jx+O.ph*0.42,0.15,0.22,'#39434e','#6d7a88',0.28);
+        root=pj; root=psO; root=pKeep;
+      }
+      /* 5) 상부(붐 위에 얹는다) — 기복 실린더 → 카운터웨이트 → 기계실 → 운전실 → 창 → 상부 선 */
+      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(
+        OFFD+CFG.lift[0], CFG.lift[1], CFG.lift[2]));
+      UP_DEF.push(function(){
+        var pU=root;
+        /* 카운터웨이트(고정 일체형) */
+        var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':CFG.cw[0],'data-cw-top':CFG.cw[1],'data-cw-base':CFG.cw[2]}); root=cwG;
+        p2(GV.upper.cw,'url(#gCW)',C_OUT,S_OUT,null,6);
+        root=pU;
+        /* 엔진룸·기계실 */
+        var enG=gnew({'data-gr2':'engine','data-engine':'1','data-engine-room':'1'}); root=enG;
+        p2(GV.upper.rear,'url(#gDeck)',C_OUT,S_OUT,null,7);
+        root=pU;
+        /* 운전실(상부 캡) */
+        var opG=gnew({'data-opcab':'1','data-gr2':'opcab'}); root=opG;
+        p2(GV.upper.cab,'url(#gDeck)',C_OUT,S_OUT,null,11);
+        root=pU;
+        /* 상부 내부 선(얇게) — 창보다 먼저 그려서 창이 잡선을 덮게 한다 */
+        el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+        /* 유리창 — 앞유리 띠 + 2창(뒤 창·도어 창), 매끈한 둥근 사다리꼴(gGlass 그라데이션·#14283a 고무 창틀) + 윗전 반사선 */
+        var winG=gnew({'data-gr2':'windows'}); root=winG;
+        p2(GV.upper.windshield,'url(#gGlass)','#14283a',0.62,{'data-window':'1'},3);
+        var win2=function(pts,rCm){
+          el('path',{'data-window':'1',d:roundPolyD(pts,rCm,{map:mapPT}),fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.62,'stroke-linejoin':'round'},root);
+          var wx0=1e9,wx1=-1e9,wy0=1e9,wy1=-1e9;
+          for(var qi=0;qi<pts.length;qi++){ var q=pts[qi]; if(q[0]<wx0)wx0=q[0]; if(q[0]>wx1)wx1=q[0]; if(q[1]<wy0)wy0=q[1]; if(q[1]>wy1)wy1=q[1]; }
+          var ins=Math.max(3, rCm*0.9);
+          if(wx1-wx0>ins*4) el('line',{'data-window-glint':'1',x1:SXf((wx0+ins*1.2)/100).toFixed(1),y1:yT(wy1-ins).toFixed(1),x2:SXf((wx1-ins*1.4)/100).toFixed(1),y2:yT(wy1-ins).toFixed(1),stroke:'#e4f2fd','stroke-width':0.42,'stroke-linecap':'round',opacity:0.55},root);
+        };
+        for(var wi2=0;wi2<GV.win.length;wi2++) win2(GV.win[wi2],4);
+        /* 도어 이음선·손잡이 — 문 창 아래 (CFG.door = [문x, 손잡이dy]) */
+        var dX=CFG.door[0], dY=CFG.door[1];
+        fl(dX,dY-0.17,dX,dY+0.02,'#2b3a47',0.42,0.7,null,{'data-gr2':'door-seam'});
+        el('rect',{'data-gr2':'door-handle',x:SXf(dX+0.025).toFixed(1),y:yT(dY-0.045).toFixed(1),width:(0.10*s).toFixed(1),height:(0.035*s).toFixed(1),rx:Math.max(0.5,0.012*s).toFixed(1),fill:'#16273a',opacity:0.85},root);
+        root=pU;
+      });
+    }
+    function drawGR500N1Vec(){ drawGRVec((typeof window!=='undefined' && window.GR500N1_VEC_DRAW)?window.GR500N1_VEC_DRAW:null, {
+      eng:['-4.90','2.45','1.05'], cw:['-3.58','3.42','2.42'], lift:[1.55,3.40,3.82],
+      mk:{steps:[0.62,0.85],turntable:1.61,louver:[-4.65,2.25],mirror:[2.05,2.05],door:[0.93,2.00],brand:[-1.90,2.25]},
+      upF:[1.90,-3.15,2.10], door:[0.93,2.10],
+      ots:[{x:'3.665',jx:3.665,topH:0.66,ph:0.09,i:0},{x:'-4.215',jx:-4.215,topH:0.66,ph:0.20,i:1}] }); }
+    function drawGR600N1Vec(){ drawGRVec((typeof window!=='undefined' && window.GR600N1_VEC_DRAW)?window.GR600N1_VEC_DRAW:null, {
+      eng:['-5.04','2.44','1.05'], cw:['-3.57','3.43','2.42'], lift:[1.26,3.40,3.69],
+      mk:{steps:[0.62,0.85],turntable:1.61,louver:[-4.70,2.25],mirror:[2.23,2.05],door:[0.79,2.00],brand:[-1.90,2.25]},
+      upF:[1.90,-3.15,2.25], door:[0.79,2.10],
+      ots:[{x:'3.785',jx:3.785,topH:0.67,ph:0.09,i:0},{x:'-4.355',jx:-4.355,topH:0.66,ph:0.20,i:1}] }); }
+    function drawGR600N2Vec(){ drawGRVec((typeof window!=='undefined' && window.GR600N2_VEC_DRAW)?window.GR600N2_VEC_DRAW:null, {
+      eng:['-5.04','2.52','1.05'], cw:['-3.55','3.42','2.44'], lift:[1.26,3.40,3.69],
+      mk:{steps:[0.62,0.85],turntable:1.61,louver:[-4.75,2.25],mirror:[2.25,2.05],door:[0.83,2.00],brand:[-1.90,2.25]},
+      upF:[1.90,-3.15,2.30], door:[0.83,2.10],
+      ots:[{x:'4.465',jx:4.465,topH:0.66,ph:0.10,i:0},{x:'-4.89',jx:-4.89,topH:0.63,ph:0.09,i:1}] }); }
+    function drawGR600N3Vec(){ drawGRVec((typeof window!=='undefined' && window.GR600N3_VEC_DRAW)?window.GR600N3_VEC_DRAW:null, {
+      eng:['-4.94','2.62','1.02'], cw:['-3.56','3.45','2.56'], lift:[1.26,3.40,3.69],
+      mk:{steps:[0.62,0.85],turntable:1.61,louver:[-4.65,2.30],mirror:[2.40,2.05],door:[1.08,2.00],brand:[-1.90,2.25]},
+      upF:[1.90,-3.15,2.45], door:[1.08,2.10],
+      ots:[{x:'4.005',jx:4.005,topH:0.64,ph:0.12,i:0},{x:'-4.64',jx:-4.64,topH:0.57,ph:0.18,i:1}] }); }
     /* ---------- v108k: TADANO GR-130N-2 공식 外観図 GR-130N-2-00201 1:100 측면도 벡터 실측 도해 ----------
        · 공식 외관도 측면도를 벡터로 뽑아 실측 좌표(fx cm: 선회 중심 0·+앞, h cm: 지면 0)로 gr130n2_vec.js 에 넣었다.
          전장 7,590(3,030+2,750+1,810): SC 28.34 pt/m → 앞축 +1.375·뒤축 −1.375, 앞 아웃트리거 잭 +2.44·뒤 −2.44, 앞끝 +4.405·뒤끝 −3.185.
@@ -6489,6 +6636,11 @@
       if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5') && typeof window!=='undefined' && window.GR250N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR250N2Vec(); return; }
       /* v136 (2026-12-27 정호 님): TADANO GR-500N-2 — GR-250N-2 와 같은 벡터 도해 결(운전석·기계실·카운터웨이트·노란 엔진 덮개·매끈한 2장 유리), 공식 작업반경도 1m 격자 실측(gr500n2_vec.js). 차체 3축(+2.60/+1.10/−3.50). */
       if(meta && meta.id==='tadano-gr-500n-2' && typeof window!=='undefined' && window.GR500N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR500N2Vec(); return; }
+      /* v137 (2026-12-27 정호 님): TADANO GR-500N-1 · GR-600N-1 · GR-600N-2 · GR-600N-3 — GR-500N-2 와 같은 벡터 결(1m 격자 도해 실측, gr500n1/gr600n1/gr600n2/gr600n3_vec.js). */
+      if(meta && meta.id==='tadano-gr-500n-1' && typeof window!=='undefined' && window.GR500N1_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR500N1Vec(); return; }
+      if(meta && meta.id==='tadano-gr-600n-1' && typeof window!=='undefined' && window.GR600N1_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR600N1Vec(); return; }
+      if(meta && meta.id==='tadano-gr-600n-2' && typeof window!=='undefined' && window.GR600N2_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR600N2Vec(); return; }
+      if(meta && meta.id==='tadano-gr-600n-3' && typeof window!=='undefined' && window.GR600N3_VEC_DRAW){ RTK=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); drawGR600N3Vec(); return; }
       var r=V.wheelR||0.683, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       RTK=Math.max(0.70, Math.min(1.42, r/0.683));
       var pb=0.335, ra=r+0.035, ft=2*r+0.075;      /* 지상고 335 mm(인쇄) · 아치 여유 35 mm · 데크 = 타이어 위 */
@@ -10879,6 +11031,11 @@
     if(meta && meta.id==='tadano-gr-500n-2') PIVH=3.73;
     /* v136 GR-250N-2/5: 붐 피벗 높이 = 작업반경도 1m 격자 실측 3.63 m (종전 2.8). */
     if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5')) PIVH=3.63;
+    /* v137: GR-500N-1·GR-600N-1·GR-600N-2·GR-600N-3 붐 피벗(◆) 높이 = 각 1m 격자 작업반경도 실측(너클 원 중심). */
+    if(meta && meta.id==='tadano-gr-500n-1') PIVH=3.77;
+    if(meta && meta.id==='tadano-gr-600n-1') PIVH=3.78;
+    if(meta && meta.id==='tadano-gr-600n-2') PIVH=3.79;
+    if(meta && meta.id==='tadano-gr-600n-3') PIVH=3.81;
 
     /* 기종별 목록 */
     OUT_BASES=[]; OUT_META={};
