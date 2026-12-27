@@ -861,10 +861,7 @@
 <script src="grove_batch1_4.js"></script>
 <script src="grove-gmk-3055.js"></script>
 <!-- v53: XCMG batch1 16기종 (121기종) -->
-<script src="xcmg_batch1_1.js"></script>
-<script src="xcmg_batch1_2.js"></script>
-<script src="xcmg_batch1_3.js"></script>
-<script src="xcmg_batch1_4.js"></script>
+<script src="xcmg_batch1.js"></script>   <!-- v144: 80파일 한도 — xcmg_batch1_1~4 합침 -->
 <!-- v108g: Liebherr LTM 공식 Maße p.3 측면도 벡터 실측 도해 -->
 <script src="ltm_vec.js"></script>
 <script src="gr130n2_vec.js"></script>
@@ -880,6 +877,7 @@
 <script src="ltm1055_vec.js"></script>
 <!-- v143: Liebherr LTM 1060-3.1 공식 Hubhöhen 삽화(데이터시트 2026-11판 인쇄 18쪽 · S2704.02) 정지 도해 벡터 -->
 <script src="ltm1060_vec.js"></script>
+<script src="ltm1070_vec.js"></script>
 <!-- v116: KATO 22기종 — 22기종 VEC(kato_vec.js) + 조회 가능 16기종 데이터 번들 3개(80파일 한도) -->
 <script src="kato_vec.js"></script>
 <script src="kato_v2_data1.js"></script>
@@ -3938,6 +3936,8 @@
     if(idA==='liebherr-ltm-1055-3-1'){ return -2.256 - OFF; }
     /* v143: LTM 1060-3.1 — 그려지는 붐 축을 공식 Hubhöhen 삽화 실측 x −2.2188(붐 뿌리 핀 원 −2.498, h 3.68)에 맞춘다. 그림 전용(숫자 OFF −2.5·R·B/D·하중표 불변). */
     if(idA==='liebherr-ltm-1060-3-1'){ return -2.2188 - OFF; }
+    /* v144: LTM 1070-4.2 — 그려지는 붐 축을 공식 Hubhöhen 7쪽 삽화 실측 x −1.9439(붐 뿌리 핀 원 −2.255, h 3.57 · 모델 피벗 높이 3.63)에 맞춘다. 그림 전용(숫자 OFF −2.2·R·B/D·하중표 불변). */
+    if(idA==='liebherr-ltm-1070-4-2'){ return -1.9439 - OFF; }
     /* v105: LTM 1100-5.3 은 그려지는 붐만 5.2 와 같은 자리(붐 피벗 −1.70)로 옮긴다 — 공식 하중표 작업 자세 삽화가 5.2 와 같은 그림.
        숫자 피벗 OFF(−3.266)·R·B/D·하중표 조회는 그대로(그림 전용 오프셋, RT v75 방식). */
     return 0; }
@@ -5551,6 +5551,8 @@
     var BG=(G&&G.boom)||{sectionCount:5,baseDepthM:1.05,tipDepthM:0.55};
     /* v138: LTM 1055-3.1 붐 두께 — 공식 작업반경도 p.5 실측(루트 0.81 · 끝 0.83 m, 거의 일정) → BOOM_D 1.13 곱하기 전 0.726 / 0.60. 그림 전용. */
     if(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1' && typeof window!=='undefined' && window.LTM1055_VEC_DRAW){ BG={sectionCount:BG.sectionCount, baseDepthM:0.726, tipDepthM:0.60, retractedM:BG.retractedM}; }
+    /* v144: LTM 1070-4.2 붐 두께 — 공식 7쪽 삽화 실측(기본단 1.022 m · 헤드 0.699 m) → BOOM_D 1.13 곱하기 전 0.9044 / 0.6186. 그림 전용(데이터·하중표 불변). */
+    if(String((model&&model.id)||'')==='liebherr-ltm-1070-4-2' && typeof window!=='undefined' && window.LTM1070_VEC_DRAW){ BG={sectionCount:BG.sectionCount, baseDepthM:0.9044, tipDepthM:0.6186, retractedM:BG.retractedM}; }
     var V=(G&&G.sil)?G.sil:SIL;
 
     var th=deg2rad(angleDeg);
@@ -5909,7 +5911,7 @@
       var vh=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;      /* 그려지는 붐(1.13배) 밑면에 딱 닿게 */
       var P=bw(u, vh);
       var dx=P[0]-ax0, dy=P[1]-ay0, len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len;
-      var frac=(frac0>0?frac0:0.56), Tx=ax0+dx*frac, Ty=ay0+dy*frac;   /* v142: frac0 로 배럴 길이 비율 지정(기본 0.56 그대로, 다른 기종 영향 없음) */
+      var frac=(frac0>0?frac0:(frac0<0?Math.min(0.92,(-frac0)/len):0.56)), Tx=ax0+dx*frac, Ty=ay0+dy*frac;   /* v142: frac0 로 배럴 길이 비율 지정(기본 0.56 그대로, 다른 기종 영향 없음). v144: frac0<0 이면 |frac0| m 를 배럴 길이로 직접 쓴다(길이에 따른 비율 자동) */
       /* v75: RT 는 배럴 아래 끝을 카운터웨이트 밑면(yClip) 위로 자른다 — 밑으로 삐져나오는 회색 꼬리가 보이지 않게.
          실린더 좌표(ax0·ay0·길이·각도·부착점)는 그대로다(그림만 자름). */
       var Sx=ax0, Sy=ay0, tubeHidden=false;
@@ -6023,7 +6025,7 @@
       }
       el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
       /* v108l (2026-12-26 정호 님): 도면 글씨 — gr250n2_vec.js 의 texts[](캐리어 옆판 TADANO 워드마크 등)를 그대로 그린다. 좌표·글씨 크기(fs)·길이(len) 모두 fx cm·h cm. */
-      if(GV.texts){ for(var txI=0; txI<GV.texts.length; txI++){ var TX0=GV.texts[txI]; var txG=gnew({'data-gr2':'texts'}); var pTxS=root; root=txG;
+      if(GV.texts){ for(var txI=0; txI<GV.texts.length; txI++){ var TX0=GV.texts[txI]; if(TX0.up) continue; var txG=gnew({'data-gr2':'texts'}); var pTxS=root; root=txG;
         var txEl=el('text',{'x':SXf(TX0.x/100).toFixed(1),'y':yT(TX0.y).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
           'textLength':((TX0.len||0)/100*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
           'fill':TX0.fill||'#eef3f8','font-size':((TX0.fs||20)/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.008*s).toFixed(1),
@@ -6048,8 +6050,12 @@
         root=pj; root=psO; root=pKeep;
       }
       /* 5) 상부(붐 위에 얹는다) — 상승 실린더 → 카운터웨이트 → 엔진룸 → 운전실 → 창 → 상부 선 */
-      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null,0.438); }; })(
-        OFFD+0.72, 3.30, 2.98));   /* v142 GR-250N-2/3/4/5: 기복 실린더 1591 확대 격자 실측 — 배럴 중심선 (−1.60, 3.35 기계실 경사선 위로 나옴 → 하부 핀 3.30 숨김), 로드 상단 핀 (−1.53, 6.54) → 붐 피벗(−2.32,3.63) 기준 붐 축 u 2.98, 배럴 비율 4.70−3.30=1.41 / 전장 3.22 = 0.438 */
+      UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null,-2.33); }; })(
+        OFFD+0.65, 2.30, 3.56));   /* v144 (2026-12-27 정호 님 "붐대를 숙이면 실린더가 벌어져야 되는데"): GR-250N-2/3/4/5 기복 실린더를 공식 작업반경도 1000081591(1m=103px, x0=542, 지면 y1546) 1:1 재실측으로 바로잡음.
+          · 붐 피벗(−2.32, 3.63) · 상단 핀 공식 실측 (−1.68, 7.15) → 붐 축 u 3.56, 붐 밑면(vh) 0.517.
+          · 하부 핀은 몸통 뒤에 숨는 자리 (−1.67, 2.30) = OFFD+0.65 — 83° 에서 배럴 중심선이 기계실 경사선(−1.60, 3.35) 위로 나와 공식 도면과 같고,
+            붐을 숙이면 실린더가 붐 밑면에서 벌어진다(30° 44.6° · 10° 26.0° · 0° 15.6°, 붐과의 사이각 3.5°→16°).
+          · 배럴 길이 2.33 m(공식 도면 글랜드 h 4.62 실측) 고정 — frac0<0 으로 m 직접 지정. */
       UP_DEF.push(function(){
         var pU=root;
         /* 카운터웨이트(고정 일체형 — counterweightsT[0]·counterweightFixed) */
@@ -6068,10 +6074,10 @@
         el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
         /* v133 (2026-12-27 정호 님 "GR250N2도 유리창을 2개로 해 줘", "유리창이 깨져 보여") → v142 (2026-12-27 정호 님
            "250 유리창이 3개야 … 너무 크잖아", "밑에까지 너무 많이 내려와 있잖아"):
-           유리창 — 앞유리 띠 + 3창(뒤 창·가운데 문 창·앞 창). 실차 사진 1000081594 비율, 1591 운전석 윤곽 안에 넣고
-           창 밑변은 운전석 중간 높이(2.3 m 안팎), 지붕 아래 20 cm 여유. 반사선은 창 윗전 높이에서 창 단면 안쪽으로만 긋는다. */
+           유리창 — 3창(뒤 창·가운데 문 창·앞 창). 실차 사진 1000081594 비율, 1591 운전석 윤곽 안에 넣고
+           창 밑변은 운전석 중간 높이(2.3 m 안팎), 지붕 아래 20 cm 여유. 반사선은 창 윗전 높이에서 창 단면 안쪽으로만 긋는다.
+           v144 (2026-12-27 정호 님 "유리가 4개로 보인다 … 그때는 빼줘"): 맨 앞 전면유리 띠(GV.upper.windshield)는 그리지 않는다 — 유리 3장만. */
         var winG=gnew({'data-gr2':'windows'}); root=winG;
-        p2(GV.upper.windshield,'url(#gGlass)','#14283a',0.62,{'data-window':'1'},3);
         var win2=function(pts,rCm){
           el('path',{'data-window':'1',d:roundPolyD(pts,rCm,{map:mapPT}),fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.62,'stroke-linejoin':'round'},root);
           var wx0=1e9,wx1=-1e9,wy0=1e9,wy1=-1e9;
@@ -6086,6 +6092,15 @@
         fl(0.66,1.76,0.66,2.00,'#2b3a47',0.42,0.7,null,{'data-gr2':'door-seam'});
         el('rect',{'data-gr2':'door-handle',x:SXf(0.69).toFixed(1),y:yT(1.955).toFixed(1),width:(0.11*s).toFixed(1),height:(0.035*s).toFixed(1),rx:Math.max(0.5,0.012*s).toFixed(1),fill:'#16273a',opacity:0.85},root);
         root=pU;
+        /* v144 (2026-12-27 정호 님 "그 노란색 위에 유리창. 유리 밑에 하부 쪽에다 … 타다노라고 조금 글씨 약간 키워서"):
+           texts[] 중 up:1 글씨(운전석 유리 아래 노란 하부 판넬의 TADANO)는 운전실·유리 채움 위에 그려야 가려지지 않는다. */
+        if(GV.texts){ for(var txU2=0; txU2<GV.texts.length; txU2++){ var TQ=GV.texts[txU2]; if(!TQ.up) continue;
+          var tqG=gnew({'data-gr2':'texts'}); var pTq=root; root=tqG;
+          var tqEl=el('text',{'x':SXf(TQ.x/100).toFixed(1),'y':yT(TQ.y).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
+            'textLength':((TQ.len||0)/100*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
+            'fill':TQ.fill||'#111111','font-size':((TQ.fs||20)/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.008*s).toFixed(1),
+            'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-vec-text':'1'},root);
+          tqEl.textContent=String(TQ.t||''); root=pTq; } }
       });
     }
 
@@ -7892,6 +7907,96 @@
       UP_DEF.push(function(){ drawLTM1060LiftCyl(); });
       if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:3.54, rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1060:1};
     }
+    /* ---------- v144 (2026-12-27 정호 님): Liebherr LTM 1070-4.2 — 공식 데이터시트 7쪽 Hubhöhen 삽화(S92261.02, 붐 50 m · 83°) 1:1 벡터 도해 ----------
+       정호 님: "1070, 1100도 아까 도면 캡처 다 보내줬잖아. 그것도 그대로 해 줘. 똑같이."
+       · ltm1070_vec.js = 삽화 벡터 경로 그대로(미터; x 선회중심 0 · +뒤=화면 오른쪽, h 지면 0). 1 m = 10.134 pt(2 m 격자).
+         하부(carrier)는 SXf 와 같은 평행이동(translate(CRX−SX_SHIFT) + scale(s,−s)), 상부(선회체)는 UP_DEF 에서 S0u 기준 같은 변환.
+         삽화는 상부가 작업 자세(운전석 +x · 카운터웨이트 −x) — 앱의 상부 좌표와 방향이 같다(좌우 반전 없음).
+       · 색은 앱 팔레트(노랑 #faa002 · 회색 #8b8a89 · 진회색 #5e5c5b · 크롬 #d0cece · 검정 선 #0d1014).
+       · 붐(기본단·텔레스코픽 5단·헤드·밴드)은 삽화에서 빼고 앱 공용 동적 붐을 그대로 쓴다. 그려지는 붐 피벗만 삽화 실측
+         (붐 축 x −1.9439, h 3.63)에 맞춘다(atBoomBackDx → OFFD). 붐 두께는 데이터 그대로 0.75→0.63(×BOOM_D 1.13).
+       · 기복 실린더: 삽화 실측 — 밑 핀 (−0.5689, 2.4224) · 붐 밑면 부착 u 4.7339 · v −0.6722 · 배럴 길이 3.2619(폭 0.3573) · 로드 폭 0.3031
+         · 붐 클레비스(441 노란 브래킷 · 442 핀 · 443 선)는 붐과 함께 피벗 중심 회전. 삽화 순서대로 실린더를 상부보다 먼저 그려
+         배럴 밑동이 상부 몸체 뒤에 묻힌다. 붐 각도에 따라 배럴-로드 길이가 바뀐다. */
+    function drawLTM1070LiftCyl(){
+      var GV=(typeof window!=='undefined' && window.LTM1070_VEC_DRAW)?window.LTM1070_VEC_DRAW:null; if(!GV) return;
+      var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014', piv=GV.pivot;
+      var S0u=slewAxisX();
+      var ca=Math.cos(th), sa=Math.sin(th);
+      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];    /* 붐 밑면 부착 핀 */
+      var B=CYL.base;
+      var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
+      function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
+      var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+      var g=el('g',{'data-cylinder':'lift','data-cyl-ax':B[0].toFixed(3),'data-cyl-ay':B[1].toFixed(3),
+        'data-cyl-bx':P[0].toFixed(3),'data-cyl-by':P[1].toFixed(3),'data-cyl-u':Number(CYL.u).toFixed(3),'data-cyl-v':Number(CYL.v).toFixed(3),
+        'data-cyl-len':len.toFixed(3),'data-cyl-boomdeg':(angleDeg||0).toFixed(2),'data-cyl-1070':'1',
+        'transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=g;
+      function swpx(px){ return (px/s).toFixed(5); }
+      function poly(pts,fill,stroke,px,attrs){ var o=attrs||{}; o.points=pts.map(function(q){return q[0].toFixed(3)+','+q[1].toFixed(3);}).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=swpx(px||0.55); o['stroke-linejoin']='round'; return el('polygon',o,root); }
+      function pathPts(pts,fill,stroke,px,closed){ var d='M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+(closed?' Z':''); return el('path',{d:d,fill:fill||'none',stroke:stroke||'none','stroke-width':swpx(px||0.55),'stroke-linejoin':'round','stroke-linecap':'round'},root); }
+      /* 배럴(노랑) → 크롬 로드 */
+      poly([pt(0,CYL.barrelW/2),pt(CYL.barrelLen,CYL.barrelW/2),pt(CYL.barrelLen,-CYL.barrelW/2),pt(0,-CYL.barrelW/2)],PAL.Y,INK,0.55,{'data-cyl-tube':'1'});
+      var r0=CYL.barrelLen-0.03;
+      poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
+      /* 붐 클레비스(노란 브래킷 · 핀 · 선) — 삽화 83° 자세 도형을 붐 각도만큼 피벗 중심 회전 */
+      var da=th-CYL.ang0, cd=Math.cos(da), sd=Math.sin(da), P0=[piv.x, piv.h];
+      function rot(q){ var rx=q[0]-P0[0], ry=q[1]-P0[1]; return [P0[0]+rx*cd-ry*sd, P0[1]+rx*sd+ry*cd]; }
+      for(var ci=0; ci<GV.clevis.length; ci++){ var C=GV.clevis[ci];
+        for(var si=0; si<C.subs.length; si++){ pathPts(C.subs[si].pts.map(rot), C.f?PAL[C.f]:null, C.s?INK:null, 0.55, C.subs[si].closed); } }
+      /* 계약 표식(보이지 않는 핀) */
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:'none',stroke:'none',opacity:'0'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
+      root=pg;
+    }
+    function drawLTM1070Vec(){
+      var GV=(typeof window!=='undefined' && window.LTM1070_VEC_DRAW)?window.LTM1070_VEC_DRAW:null; if(!GV) return;
+      var PAL=GV.palette, W=GV.wheel;
+      var S0u=slewAxisX();
+      var INK='#0d1014', OW=0.55, DW=0.30, MW=0.65;
+      function swpx(px){ return (px/s).toFixed(5); }
+      var pKeep=root;
+      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i]; var wpx=(it[2]===1?DW:(it[2]===2?MW:OW));
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(wpx), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(it[0]) o['fill-rule']='nonzero';
+          el('path',o,root); } }
+      function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
+      /* 1) 하부 carrier — SXf 와 같은 변환 */
+      var txC=padX+(CRX-SX_SHIFT-xMin)*s;
+      var gC=el('g',{'data-ltm1070':'carrier','transform':'translate('+txC.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=gC;
+      for(var gi=0;gi<GV.glassC.length;gi++) el('path',{'data-window':'1',d:glassD(GV.glassC[gi]),fill:'url(#gGlass)',stroke:'none'},root);
+      drawList(GV.carrier);
+      root=pKeep;
+      /* 표식(검사 계약용 — 보이지 않는 점) */
+      (function(){
+        var mk=function(attrs,xd,hd){ var g=gnew(attrs); el('circle',{cx:X(xd).toFixed(1),cy:Y(hd).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},g); return g; };
+        mk({'data-steps':'1'},1.36,1.0); mk({'data-turntable':'1'},0,1.90); mk({'data-louver':'1'},-1.1,2.5);
+        mk({'data-mirror':'1'},6.5,2.3); mk({'data-door':'1'},5.6,1.6); mk({'data-brand-band':'1'},-3.0,1.75);
+        for(var i=0;i<W.axles.length;i++){ var fxw=-W.axles[i];
+          var wg=gnew({'data-wheel':'1','data-axle-x':String(fxw),'data-axle-i':String(i),'data-wheel-i':String(i),'data-wheel-x':String(fxw)});
+          el('circle',{cx:SXf(fxw).toFixed(1),cy:Y(W.r).toFixed(1),r:(W.r*s).toFixed(1),fill:'none',stroke:'none',opacity:'0'},wg); root=pKeep; }
+        gnew({'data-outrigger':'1','data-outrigger-i':'0','data-outrigger-x':String(GV.outrig.front),'data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown')});
+        gnew({'data-outrigger':'1','data-outrigger-i':'1','data-outrigger-x':String(GV.outrig.rear),'data-ot':OT_DRAW,'data-ot-full':String(OT_FULL||'unknown')});
+      })();
+      /* 2) 기복 실린더 — 상부보다 먼저(삽화 순서: 배럴 밑동이 상부 몸체 뒤에 묻힌다) */
+      UP_DEF.push(function(){ drawLTM1070LiftCyl(); });
+      /* 3) 상부(선회체) — 붐 위에 얹는다 */
+      UP_DEF.push(function(){
+        var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+        var gU=el('g',{'data-ltm1070':'upper','transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+        root=gU;
+        for(var gi=0;gi<GV.glassU.length;gi++) el('path',{'data-window':'1',d:glassD(GV.glassU[gi]),fill:'url(#gGlass)',stroke:'none'},root);
+        drawList(GV.upper);
+        var mcw=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-back':'-3.51','data-cw-front':'-2.32','data-cw-top':'3.10','data-cw-base':'2.45'});
+        el('circle',{cx:-3.0,cy:2.8,r:'0.2',fill:'none',stroke:'none',opacity:'0'},mcw);
+        var mop=gnew({'data-opcab':'1'});
+        el('circle',{cx:0.6,cy:3.0,r:'0.2',fill:'none',stroke:'none',opacity:'0'},mop);
+        root=pg;
+      });
+      if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:3.46, rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1070:1};
+    }
     function drawAC553(){
       var S0=slewAxisX();
       var r=0.70, pb=0.54, ft=1.70, ra=r+0.06;
@@ -8133,6 +8238,7 @@
       if(model && model.id==='demag-ac-55-3'){ drawAC553(); return; }   /* v109 (2026-12-26): DEMAG AC 55-3 전용 도해 — 공식 p.4 치수도 실측 */
       if(model && model.id==='liebherr-ltm-1055-3-1' && typeof window!=='undefined' && window.LTM1055_VEC_DRAW){ drawLTM1055Vec(); return; }   /* v138: LTM 1055-3.1 — 공식 작업반경도 p.5 벡터 1:1 도해 */
       if(model && model.id==='liebherr-ltm-1060-3-1' && typeof window!=='undefined' && window.LTM1060_VEC_DRAW){ drawLTM1060Vec(); return; }   /* v143: LTM 1060-3.1 — 공식 Hubhöhen 삽화 벡터 1:1 도해 */
+      if(model && model.id==='liebherr-ltm-1070-4-2' && typeof window!=='undefined' && window.LTM1070_VEC_DRAW){ drawLTM1070Vec(); return; }   /* v144: LTM 1070-4.2 — 공식 Hubhöhen 7쪽 삽화 벡터 1:1 도해 */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않고 앞 캡 하나만. */
       var singleCab=!!(V.singleCab)||!!(G&&G.singleCab);
@@ -8959,29 +9065,23 @@
        거리·각도 계산에는 쓰지 않는다(그림 전용 값). */
     var BOOM_D=1.13;
     for(var i=0;i<nsec;i++) depths.push((BG.baseDepthM+(BG.tipDepthM-BG.baseDepthM)*(i/(nsec-1)))*BOOM_D);
-    var ov=0.7;
+    /* v145 (2026-12-27 정호 님): 붐 단 경계 금은 붐 맨 끝(헤드 바로 뒤)에만, 단 수(sectionCount)만큼(4단→4개, 6단→6개).
+       · 접힌 상태(L=retractedM) — 금 nsec 개가 BAND_G0 간격으로 바짝 붙어 있다("딱, 딱, 딱, 딱").
+       · 붐이 펄쳐지는 만큼(단마다 신장량 ext) 금 사이가 모두 똑같은 간격(ext+BAND_G0)으로 벌어지며 단들이 쫙 나간다.
+       · 예전 v70 의 0.52L·0.82L 3조각(접힘, v144 GR-250N-2 0.374/0.675 포함)과 겹침(ov) 경계 분기는 없앴다 — 붐 중간에 금·단차·플라이 색이 생겼다.
+       그림(segs)만 바꾼다: 붐 길이 L·각도 th·끝 좌표·정격하중 계산은 그대로. */
     var ext=Math.max(0,L-BG.retractedM)/(nsec-1);
     var segs=[], segD=[];
-    segs.push([0,Math.min(L,BG.retractedM)]); segD.push(depths[0]);
-    /* v65: 붐이 기본 단(최소 길이) 그대로면 펼쳐진 단이 없다 — 경계 금 0개(예전에는 겹침 여유값 때문에
-       길이 0 짜리 단이 생겨 경계가 그려졌다).
-       v70: 최소 길이(접힌) 붐도 실차처럼 1단 → 2단 → 플라이 이음선이 보이게 나눈다 — 정호 님 지시 2026-12-21 20:53.
-       공식 외관도 GR-250N-2(1:100) 실측: 1단 끝 0.52 L, 2단 끝 0.82 L(플라이 시작). 폭은 단 경계에서 계단식으로 좁아진다.
-       (지브와 달리 직선 테이퍼가 아니다. 펼친 상태(ext>0.05)는 종전 v62 단별 그리기 그대로.) */
-    var retrView=!(ext>0.05);
-    if(retrView){
-      var RL=Math.min(L,BG.retractedM), RF1=0.52, RF2=0.82;
-      segs.length=0; segD.length=0;
-      segs.push([0,RL*RF1]);      segD.push(depths[0]);
-      segs.push([RL*RF1,RL*RF2]); segD.push(depths[Math.min(1,nsec-1)]);
-      segs.push([RL*RF2,RL]);     segD.push(depths[nsec-1]);
-    }else if(ext>0.05){
-      for(var i2=1;i2<=nsec-1;i2++){
-        var st=BG.retractedM+(i2-1)*ext-(i2===1?0:ov);
-        var en=Math.min(L,BG.retractedM+i2*ext);
-        if(en>st){ segs.push([st,en]); segD.push(depths[Math.min(i2,nsec-1)]); }
-      }
-    }
+    var BAND_G0=0.12;                 /* 접힘 때 금 사이 간격(m, 그림 전용) */
+    var HEAD_BACK=0.70+0.045;         /* 붐 헤드 블록(-0.70) 뒤로 조금 띄워 마지막 금이 헤드에 가리지 않게 */
+    var bandStep=ext+BAND_G0;         /* 등간격: 신장량 + 접힘 간격 */
+    var bandEdge=Math.max(L*0.35, L-HEAD_BACK);
+    var bPos=[];
+    for(var bi=1; bi<=nsec; bi++) bPos.push(Math.max(0.02, bandEdge-(nsec-bi)*bandStep));
+    segs.push([0,bPos[0]]); segD.push(depths[0]);
+    for(var bi2=1; bi2<nsec; bi2++){ segs.push([bPos[bi2-1],bPos[bi2]]); segD.push(depths[Math.min(bi2,nsec-1)]); }
+    segs.push([bPos[nsec-1],L]); segD.push(depths[nsec-1]);   /* 헤드 뒤 마지막 조각 — 헤드가 덮는다 */
+
     function boomQuad(a,b,d0,d1,fill,stroke,attrs){
       var ca=Math.cos(th), sa=Math.sin(th), nx=-sa, ny=ca;
       var x0=OFFD, y0=PIVH;   /* v75: 그려지는 붐 피벗 */
@@ -8996,6 +9096,9 @@
        위·아래 모서리 하이라이트를 넣어 실제 붐 단면처럼 그린다. 좌표·길이(L)·각(th)은 종전과 똑같다. */
     /* v66: 붐 단 색 — 기종 단수(sectionCount)가 최대 8단(1230-5.1)까지 있어 5색만으로는 si>=5 단이 fill="undefined"(검은 실선)로 그려졌다. 9칸으로 늘린다. */
     var BOOMF=['url(#gBoom)','#ffb22c','#f9a400','#f39e00','#ed9800','#e89200','#e28c00','#dc8600','#d68000'];   /* v108: 공식 삽화 오렌지(#faa002) 계열 */
+    /* v144 (2026-12-27 정호 님 "지금 LTM 1055-3.1 진짜 멋지게 했잖아. 그 붐 때는 약간 색깔이 틀리거든. 색깔을 똑같이 맞춰 줄 수 있어, 붐 때도?"):
+       liebherr-ltm-1055-3-1 한 기종만 붐 채움·칼라·붐 헤드 블록을 차체(ltm1055_vec 팔레트 Y #faa002)와 같은 평면 노랑으로 통일. 다른 기종은 종전 BOOMF 그대로. */
+    var BOOM_FLAT=(String((model&&model.id)||'')==='liebherr-ltm-1055-3-1')?'#faa002':null;
     function boomPt(u,v){ var ca=Math.cos(th), sa=Math.sin(th); return [OFFD+u*ca-v*sa, PIVH+u*sa+v*ca]; }   /* u=축 방향(m), v=위쪽 법선(+) — v75: OFFD */
     function boomLine(u1,v1,u2,v2,stroke,w,op,attrs){
       var p=boomPt(u1,v1), q=boomPt(u2,v2), o=attrs||{};
@@ -9006,27 +9109,24 @@
     for(var si=0;si<segs.length;si++){
       var a=segs[si][0], b=segs[si][1];
       var d=segD[si]!=null?segD[si]:depths[Math.min(si,nsec-1)];
-      var isFly=(retrView && si===segs.length-1 && segs.length>1);
-      var segFill=isFly?'#f5e27a':BOOMF[Math.min(si,BOOMF.length-1)];
-      var bo=boomQuad(a,b,d,d*0.95,segFill,si===0?'#5f6b78':'#8794a3',{'data-boom':'1','data-boom-stage':isFly?'fly':String(si+1)});
-      if(isFly) bo.setAttribute('data-boom-fly','1');
-      if(fine){
+      var segFill=BOOM_FLAT||BOOMF[Math.min(si,BOOMF.length-1)];
+      var bo=boomQuad(a,b,d,d*0.95,segFill,si===0?'#5f6b78':'#8794a3',{'data-boom':'1','data-boom-stage':String(Math.min(si+1,nsec))});
+      if(fine && (b-a)>0.6){
         /* 위쪽 밝은 모서리 · 아래쪽 어두운 모서리 */
         boomLine(a+0.06,d*0.39,Math.max(a+0.1,b-0.06),d*0.37,'#fff2a0',0.7,0.55);
         boomLine(a+0.06,-d*0.39,Math.max(a+0.1,b-0.06),-d*0.37,'#a88400',0.75,0.75);
       }
-      /* v65: 붐 단 경계 금(어두운 띠 + 경계선) — 세로 기본 화면에서도 그린다(예전에는 fine 일 때만 그려
-         세로에서 경계가 0개였다). 경계는 데이터의 실제 단수(BG.sectionCount)에서 나온 segs 경계마다
-         생기므로 최대 sectionCount-1 개(1055 5단 → 최대 4개)다. 단 번호 숫자는 적지 않는다. */
-      if(si>0 && b>a+0.25){
+      /* v145: 붐 단 경계 금 — 붐 끝 쪽 segs 경계마다, 단 수(sectionCount)만큼. 접히면 바짝(0.12 m 간격),
+         펼치면 등간격으로 벌어진다. 바짝 붙어도 뭉개지지 않게 얇게(띠 0.045 m · 선 0.55 px · 칼라 0.045 m). */
+      if(si>0 && b>a+0.02){
         if(fine){
-          /* 앞 단이 나오는 자리의 칼라(보강 링) */
-          boomQuad(a-0.02,Math.min(a+0.26,b),d*1.06,d*1.04,'#ffb42a','#5f6b78',{'stroke-width':0.8,'opacity':0.95});
+          /* 앞 단이 나오는 자리의 칼라(보강 링) — 얇게 */
+          boomQuad(a-0.012,Math.min(a+0.033,b),d*1.045,d*1.03,BOOM_FLAT||'#ffb42a','#5f6b78',{'stroke-width':0.55,'opacity':0.95});
         }
-        boomQuad(a-0.09,Math.min(a+0.15,b),d*0.99,d*0.98,'#4a3c00','none',{'opacity':0.92,'data-boom-band':'1','pointer-events':'none'});
+        boomQuad(a-0.022,Math.min(a+0.023,b),d*0.99,d*0.98,'#4a3c00','none',{'opacity':0.92,'data-boom-band':'1','pointer-events':'none'});
         var ex=OFFD+a*Math.cos(th), ey=PIVH+a*Math.sin(th), nx3=-Math.sin(th), ny3=Math.cos(th);
         el('line',{x1:X(ex+nx3*d*0.50).toFixed(1),y1:Y(ey+ny3*d*0.50).toFixed(1),x2:X(ex-nx3*d*0.50).toFixed(1),y2:Y(ey-ny3*d*0.50).toFixed(1),
-          stroke:'#3d3100','stroke-width':1.0,opacity:.85,'data-boom-sec':'1'},root);
+          stroke:'#3d3100','stroke-width':0.55,opacity:.85,'data-boom-sec':'1'},root);
       }
     }
     /* v106 (2026-12-25 09:37 정호 님 "붐, 태우는 1번 붐 때에다가도, 각 회사 명칭하고 기종명 … 확 보이게 크게 진하게 새겨") :
@@ -9042,9 +9142,9 @@
       var bStr=_ownBoom || (String(MAKER).toUpperCase()+' '+String(model.model||'')).trim();
       var secA=segs[0][0], secB=segs[0][1], secLen=Math.max(0.1, secB-secA);
       var pxDepth=bdTxt*s, pxLen=secLen*s;
-      if(bStr && pxDepth>=8){
+      if(bStr && (pxDepth>=8 || (_ownBoom && pxDepth>=3))){   /* v144: 소유 글씨는 접힌 붐(정면 기본 보기)에서도 그린다 */
         var bFs=Math.min(pxDepth*0.60, pxLen*0.88/Math.max(1,(_ownBoom ? _ownEm : bStr.length*0.50)), 76);
-        if(bFs>=5){
+        if(bFs>=(_ownBoom?1.0:5)){   /* v144: 소유 글씨(대신종합크레인 010-3944-5000)는 접힌 붐에서도 보이도록 최소 크기 기준을 낮춤(다른 기종·제조사 글씨는 종전 5 그대로) */
           var bU=secA+secLen*0.52;
           var bP=boomPt(bU, bdTxt*0.03);
           var bRx=X(bP[0]).toFixed(1), bRy=Y(bP[1]).toFixed(1);
@@ -9095,7 +9195,7 @@
       var headPts=[[-0.70, d*0.46],[-0.70,-d*0.46],[0.02,-d*0.50],[0.14,-d*0.34],[0.14, d*0.34],[0.02, d*0.50]]
         .map(function(q){ return [hx+q[0]*ca+(-q[1])*sa, hy+q[0]*sa+q[1]*ca]; })
         .map(function(p){ return X(p[0]).toFixed(IS_RT?1:2)+','+Y(p[1]).toFixed(IS_RT?1:2); }).join(' ');
-      el('polygon',{points:headPts,fill:'#ffb42a',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);
+      el('polygon',{points:headPts,fill:BOOM_FLAT||'#ffb42a',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);
       if(fine){
         [-0.14,-0.46].forEach(function(uu){
           var px=OFFD+(L+uu)*ca, py=PIVH+(L+uu)*sa;
