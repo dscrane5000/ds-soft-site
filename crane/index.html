@@ -3837,7 +3837,13 @@
        (피벗 −2.60, 3.63 · 52° 에서 로컬로 환산: A −0.268/+0.311 · B −0.40/−0.675(흰 펜 밑점 −0.247 에서 핀 원을 0~84° 내내 담기게 6 cm 뒤로) · C +0.452/−0.757 — 힐은 붐과 함께 돌고, D=(uC,−반두께)·E=(0,−반두께)·F=(0,+반두께)로 붐에 닿는다.)
      · 숫자(붐 길이·작업반경 R·하중표·피벗 오프셋 2.60)는 하나도 바꾸지 않는다 — 도해 모양만. */
   var GR250N2_TUNE={id:'tadano-gr-250n-2', boomThin:0.90, pinX:-2.28, pinY:3.30, pinRingR:0.10, pinRingW:0.010, pinDotR:0.05,
+    pinCutGap:0.06,   /* v150 (2026-12-27 정호 님 20:12 "핀 밑에 회색 선… 붐을 세우면 붐 따라 움직이는… 그거 없애 줘"): 힐 테두리 선을 핀 둘레에서 끊는 반지름 = 핀 링 바깥(0.10 m + 링 선 반두께) + 힐 선 반두께(1.0 viewBox 단위의 절반) + 이 여유(0.06 viewBox 단위).
+       viewBox 단위로 잡는 이유: 선 두께는 viewBox 단위 고정, 핀 좌표·반지름은 m 고정이라 화면·확대 배율(s)마다 m 환산이 달라진다 → 어느 배율에서도 선 끝이 링 바깥에 딱 맞게 끊긴다. */
     heelA:[-0.268,0.311], heelB:[-0.40,-0.675], heelC:[0.452,-0.757]};
+  /* v150 (2026-12-27 정호 님 20:19 "엔진 덮개 그 밑에… 위에 노란색 부분 엔진 커버 거기다가"): GR-250N-2 노란 엔진 덮개(GV.engCover) 아래쪽에 새기는 홈페이지 주소.
+     위 TADANO 워드마크와 같은 글씨(검정 #111111 · Barlow Condensed 800 · textLength). 좌표·크기는 fx cm·h cm — 한 곳에서 바꾼다.
+     자리: 엔진 덮개 아래 밑단(1.43 m) 위, 도면 가는 선(h 1.54)과 위쪽 선(h 1.95) 사이 빈 노란 판넬(x −3.93…−2.98 · h 1.62…1.78). */
+  var GR250_SITE={t:'ds-soft.co.kr', x:-345, y:170, fs:16, len:95};
   /* v148 (2026-12-27 정호 님): GR-250N-2 차체 밑변~지면 사이 빈 곳(회색 채움) 제거용 밴드 윗선(차체 fx m, 높이 m) — 캡처 1000081638 흰 펜 범위 실측.
      뒤 끝 블록(−4.02~−3.69)은 0.54~0.84 m(외관도 꼬리 밑단), 중간은 지상고 0.36 m, 앞 끝(3.44~3.61)은 0.43 m. */
   var GR250N2_BANDPROF=[[-4.10,0.545],[-3.97,0.60],[-3.93,0.84],[-3.72,0.84],[-3.72,0.39],[-3.69,0.36],[3.44,0.36],[3.44,0.43],[3.61,0.43],[3.70,0.44]];
@@ -6077,12 +6083,20 @@
         var bp7=GR250N2_BANDPROF, cpts=[[SXf(bp7[bp7.length-1][0]),-60],[SXf(bp7[0][0]),-60]];
         for(var bi7=0;bi7<bp7.length;bi7++) cpts.push([SXf(bp7[bi7][0]), Y(bp7[bi7][1])]);
         el('polygon',{points:cpts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')},cp7);
+        /* v150: 외곽선 전용 클립 — 밴드 프로파일(v148 실측값 그대로)과 같되 뒤 끝 점만 차체 뒤 밑 모서리(−4.02, 0.54)로 맞춘다.
+           그래야 뒤 끝 외곽선이 프로파일과 비스듬히 만나 생기는 뾰족한 자국 없이 그 모서리에서 깔끔히 잘려 끝난다. (채움·가는 선은 v148 밴드 클립 그대로) */
+        var cp7o=el('clipPath',{id:'gr250n2BandClipO'},root);
+        var co7=[[SXf(bp7[bp7.length-1][0]),-60],[SXf(-4.02),-60],[SXf(-4.02),Y(0.54)]];
+        for(var bo7=1;bo7<bp7.length;bo7++) co7.push([SXf(bp7[bo7][0]), Y(bp7[bo7][1])]);
+        el('polygon',{points:co7.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')},cp7o);
       }
       for(var ci=0;ci<GV.carrier.length;ci++){
         if(IS_N2 && ci===7){
           var pp7=mPoly(GV.carrier[ci],mL), d7=roundPolyD(pp7,4,{map:mapPT});
           el('path',{d:d7,fill:'#28313b',stroke:'none','clip-path':'url(#gr250n2BandClip)','data-gr2':'carrier-fill'},root);
-          el('path',{d:d7,fill:'none',stroke:C_OUT,'stroke-width':S_OUT*0.92,'stroke-linejoin':'round','data-gr2':'carrier-outline'},root);
+          /* v150 (2026-12-27 정호 님 20:14 캡처 1000081684, 뒤 끝 밑단 흰 펜 X "엑스표시 없애줘"): v148 은 채움만 밴드 클립으로 잘랐고 외곽선은 클립 없이 그려서
+             뒤 끝(x −4.02) 수직 변과 바닥(h 0.01) 밑변 선이 지면까지 내려와 보였다. 외곽선은 밴드 클립과 같은 프로파일의 외곽선 전용 클립(gr250n2BandClipO — 뒤 끝 점만 차체 모서리로)으로 잘라 차체 밑변 프로파일 아래는 긋지 않는다. */
+          el('path',{d:d7,fill:'none',stroke:C_OUT,'stroke-width':S_OUT*0.92,'stroke-linejoin':'round','clip-path':'url(#gr250n2BandClipO)','data-gr2':'carrier-outline'},root);
           continue;
         }
         p2(mPoly(GV.carrier[ci],mL),'#28313b',C_OUT,S_OUT*0.92,null,4);
@@ -6095,6 +6109,16 @@
         root=egG;
         if(typeof GV.engCover[0][0]==='number') p2(mPoly(GV.engCover,mL),'url(#gDeck)',C_OUT,S_OUT,null,5);
         else for(var ei=0;ei<GV.engCover.length;ei++) p2(mPoly(GV.engCover[ei],mL),'url(#gDeck)',C_OUT,S_OUT,null,5);
+        /* v150 (2026-12-27 정호 님 20:19 "엔진 덮개 그 밑에… 위에 노란색 부분 엔진 커버 거기다가"): GR-250N-2 만 — 노란 엔진 덮개 아래쪽에 새기는 홈페이지 주소.
+           위 TADANO 워드마크와 같은 글씨(검정 #111111 · Barlow Condensed 800 · textLength). 차체 고정(엔진 덮개 그룹 안)이라 붐을 올려도 그대로. 위치·크기는 GR250_SITE 한 곳. */
+        if(IS_N2 && typeof GR250_SITE!=='undefined'){
+          var siteG=gnew({'data-gr2':'texts','data-site-url':'1'}); var pSite=root; root=siteG;
+          var siteEl=el('text',{'x':SXf(GR250_SITE.x/100).toFixed(1),'y':yT(GR250_SITE.y).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
+            'textLength':((GR250_SITE.len||0)/100*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
+            'fill':'#111111','font-size':((GR250_SITE.fs||16)/100*s).toFixed(1),'font-weight':'800','letter-spacing':(0.008*s).toFixed(1),
+            'font-family':'Barlow Condensed, Pretendard, sans-serif','pointer-events':'none','data-vec-text':'1'},root);
+          siteEl.textContent=String(GR250_SITE.t||'ds-soft.co.kr'); root=pSite;
+        }
         root=pKeep;
       }
       root=pKeep;
@@ -6118,7 +6142,10 @@
         if(my>=1.55 && mx>=-3.15 && mx<=1.98) upSeg.push([mU(sg0[0]),sg0[1],mU(sg0[2]),sg0[3]]);
         else lowSeg.push([mL(sg0[0]),sg0[1],mL(sg0[2]),sg0[3]]);
       }
-      el('path',{'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
+      /* v150 (2026-12-27 정호 님 20:14): GR-250N-2 만 하부 가는 선도 같은 밴드 클립으로 — 차체 밑변 프로파일 아래로 내려가는 선(뒤 끝 x −4.03 수평 0.00·앞 끝 x 3.62 등)이 빈 띠에 남지 않게. 프로파일 위 선은 그대로. */
+      var lcaAttrs={'data-gr2':'lines-ca',d:pathOf(lowSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62};
+      if(IS_N2 && typeof GR250N2_BANDPROF!=='undefined') lcaAttrs['clip-path']='url(#gr250n2BandClip)';
+      el('path',lcaAttrs,root);
       /* v108l (2026-12-26 정호 님): 도면 글씨 — gr250n2_vec.js 의 texts[](캐리어 옆판 TADANO 워드마크 등)를 그대로 그린다. 좌표·글씨 크기(fs)·길이(len) 모두 fx cm·h cm. */
       if(GV.texts){ for(var txI=0; txI<GV.texts.length; txI++){ var TX0=GV.texts[txI]; if(TX0.up) continue; var txG=gnew({'data-gr2':'texts'}); var pTxS=root; root=txG;
         var txEl=el('text',{'x':SXf(mL(TX0.x)/100).toFixed(1),'y':yT(TX0.y).toFixed(1),'text-anchor':'middle','dominant-baseline':'central',
@@ -6219,9 +6246,37 @@
           var hxy=hloc.map(function(q){ return [hpiv+q[0]*hca-q[1]*hsa, PIVH+q[0]*hsa+q[1]*hca]; });
           var hg0=gnew({'data-gr2':'boom-root','data-boom-root':'heel','data-heel-hvd':hvd.toFixed(3)}); var ph0=root; root=hg0;
           el('polygon',{points:hxy.map(function(p){ return SXf(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '),fill:'#f9a400',stroke:'none','stroke-linejoin':'round'},root);
-          var hd='M '+SXf(hxy[0][0]).toFixed(1)+' '+Y(hxy[0][1]).toFixed(1)+' L '+SXf(hxy[1][0]).toFixed(1)+' '+Y(hxy[1][1]).toFixed(1)
-                 +' L '+SXf(hxy[2][0]).toFixed(1)+' '+Y(hxy[2][1]).toFixed(1)+' L '+SXf(hxy[3][0]).toFixed(1)+' '+Y(hxy[3][1]).toFixed(1);
-          el('path',{d:hd,fill:'none',stroke:'#5f6b78','stroke-width':1.0,'stroke-linejoin':'round','stroke-linecap':'round'},root);
+          /* v150 (2026-12-27 정호 님 20:12 "핀 밑에 회색 선 있지? 붐을 세우면 붐 따라 움직이는… 그거 없애 줘"):
+             힐 테두리 A→B→C→D 는 붐과 함께 돌기 때문에 붐을 올리면 A–B 변이 핀 링에 걸리고 더 올리면 핀 가운데를 가로지른다.
+             핀 중심에서 hcut(핀 링 바깥 + 힐 선 반두께 + pinCutGap — 모두 viewBox 단위로 계산) 안에 드는 구간은 긋지 않는다 — 선은 핀 링 가장자리에서 둥근 끝으로 끊겨 핀 뒤로 지나가는 모양. 힐 채움(V 자 얼굴)은 그대로. */
+          var hsw=1.0;   /* 힐 테두리 선 두께(viewBox 단위) */
+          var hcut=(N2H.pinRingR*s + Math.max(0.30,N2H.pinRingW*s)/2 + hsw/2 + (typeof N2H.pinCutGap==='number'?N2H.pinCutGap:0.06))/s;
+          var hqp=[], hqact=null;
+          for(var hseg=0; hseg<3; hseg++){
+            var hA=hxy[hseg], hB=hxy[hseg+1];
+            var hdx=hB[0]-hA[0], hdy=hB[1]-hA[1], hfx=hA[0]-N2H.pinX, hfy=hA[1]-N2H.pinY;
+            var hqa=hdx*hdx+hdy*hdy, hqb=2*(hfx*hdx+hfy*hdy), hqc=hfx*hfx+hfy*hfy-hcut*hcut;
+            var hqd=hqb*hqb-4*hqa*hqc, hkits=[];
+            if(hqd<=0 || hqa<=0) hkits.push([0,1]);
+            else {
+              var hsq=Math.sqrt(hqd), ht1=(-hqb-hsq)/(2*hqa), ht2=(-hqb+hsq)/(2*hqa);
+              if(ht1>0) hkits.push([0, Math.min(1,ht1)]);
+              if(ht2<1) hkits.push([Math.max(0,ht2), 1]);
+            }
+            for(var hki=0; hki<hkits.length; hki++){
+              var hk0=hkits[hki][0], hk1=hkits[hki][1]; if(hk1-hk0<1e-6) continue;
+              var hq0=[hA[0]+hdx*hk0, hA[1]+hdy*hk0], hq1=[hA[0]+hdx*hk1, hA[1]+hdy*hk1];
+              if(hqact && hk0<1e-9 && Math.abs(hqact[hqact.length-1][0]-hq0[0])<1e-9){ hqact.push(hq1); }
+              else { hqact=[hq0,hq1]; hqp.push(hqact); }
+              if(hk1<1-1e-9) hqact=null;
+            }
+          }
+          var hd='';
+          for(var hpi=0; hpi<hqp.length; hpi++){
+            for(var hpj=0; hpj<hqp[hpi].length; hpj++) hd+=(hpj===0?'M ':' L ')+SXf(hqp[hpi][hpj][0]).toFixed(1)+' '+Y(hqp[hpi][hpj][1]).toFixed(1);
+            hd+=' ';
+          }
+          el('path',{d:hd,fill:'none',stroke:'#5f6b78','stroke-width':1.0,'stroke-linejoin':'round','stroke-linecap':'round','data-heel-cut':String(+(hcut*s).toFixed(3))},root);
           root=ph0;
         }
         /* v147 (2026-12-27 정호 님): 붐 뿌리 핀 자리 — v148: GR-250N-2 는 흰 펜 동그라미 자리(−2.28 m, 3.30 m)에 두 겹 원: 바깥 가는 회색 선 원(r 0.10 m) + 안쪽 검정 원(r 0.05 m).
