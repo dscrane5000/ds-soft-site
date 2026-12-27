@@ -3913,7 +3913,7 @@
     /* v105: LTM 1100-5.3 은 그려지는 붐만 5.2 와 같은 자리(붐 피벗 −1.70)로 옮긴다 — 공식 하중표 작업 자세 삽화가 5.2 와 같은 그림.
        숫자 피벗 OFF(−3.266)·R·B/D·하중표 조회는 그대로(그림 전용 오프셋, RT v75 방식). */
     return 0; }
-  function rtBoomBackDx(V){ if(!V) return 0; if(V.style==='at') return atBoomBackDx(V); /* v135 GR-700N: 그려지는 붐 피벗을 p.6 정방향 1m 격자의 ◆ (−3.03, 3.75) 로 — 선회축 SLEWX(1.11) 기준 −3.03 → OFFD = 1.11 − 3.03 = −1.92 (숫자 피벗 OFF·R·하중표는 그대로). */ if(meta && meta.id==='tadano-gr-700n'){ return slewDx() - 3.03; } /* v136 GR-500N-2: 그려지는 붐 피벗 ◆ = 작업반경도 실측 (−3.01, 3.73) → OFFD = SLEWX(0.99) − 3.01. */ if(meta && meta.id==='tadano-gr-500n-2'){ return slewDx() - 3.01; } var k=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); return (makerFlips()?-1:1)*RT_BOOM_BACK_RTK*k; }
+  function rtBoomBackDx(V){ if(!V) return 0; if(V.style==='at') return atBoomBackDx(V); /* v135 GR-700N: 그려지는 붐 피벗을 p.6 정방향 1m 격자의 ◆ (−3.03, 3.75) 로 — 선회축 SLEWX(1.11) 기준 −3.03 → OFFD = 1.11 − 3.03 = −1.92 (숫자 피벗 OFF·R·하중표는 그대로). */ if(meta && meta.id==='tadano-gr-700n'){ return slewDx() - 3.03; } /* v136 GR-250N-2/5: 그려지는 붐 피벗 = 작업반경도 실측 (−2.32, 3.63) → OFFD = SLEWX(0.86) − 2.32. */ if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5')){ return slewDx() - 2.32; } /* v136 GR-500N-2: 그려지는 붐 피벗 ◆ = 작업반경도 실측 (−3.01, 3.73) → OFFD = SLEWX(0.99) − 3.01. */ if(meta && meta.id==='tadano-gr-500n-2'){ return slewDx() - 3.01; } var k=Math.max(0.70, Math.min(1.42, (Number(V.wheelR)||0.683)/0.683)); return (makerFlips()?-1:1)*RT_BOOM_BACK_RTK*k; }
   var OUT_BASES=[], CW_OPTS=[], JIB_LENS=[0], JIB_ANGS=JIB_ANGLES_DEG.slice(), JIB_CHART_ANGS=[], OUT_META={};
   /* 기종이 지브 계열을 여러 개 가지면(예: LTM 1250-6.1 — 접는 지브·고정 격자 지브·루핑 지브)
      chartJ.types 로 종류를 고르고, 종류마다 지브 길이·표 각도 목록이 다르다. */
@@ -5966,7 +5966,7 @@
          뒤쪽 노란 L자 엔진 덮개 — 하부 캐리어 데크 위(고정). 뒤가 높고 앞으로 꺾여 내려가(계단형 경사) 상부 카운터웨이트 밑까지 들어간다.
          상부(UP_DEF)보다 먼저, 즉 아래 레이어에 그려서 카운터웨이트가 덮개 위를 선회하는 모양이 되게 한다. */
       if(GV.engCover){
-        var egG=gnew({'data-gr2':'engcover','data-engine-cover':'1','data-engine-cover-fixed':'1','data-engcover-back':'-3.76','data-engcover-top':'2.36','data-engcover-base':'1.43'});
+        var egG=gnew({'data-gr2':'engcover','data-engine-cover':'1','data-engine-cover-fixed':'1','data-engcover-back':'-4.03','data-engcover-top':'2.46','data-engcover-base':'1.43'});
         root=egG;
         if(typeof GV.engCover[0][0]==='number') p2(GV.engCover,'url(#gDeck)',C_OUT,S_OUT,null,5);
         else for(var ei=0;ei<GV.engCover.length;ei++) p2(GV.engCover[ei],'url(#gDeck)',C_OUT,S_OUT,null,5);
@@ -5978,12 +5978,12 @@
       /* 3) 계단·턴테이블·루버·브랜드 표식(검사 계약용 — 도면 선이 이미 형상을 그린다) */
       (function(){
         hidMark({'data-steps':'1'},0.55,0.8);
-        hidMark({'data-turntable':'1'},0.0,1.49);
-        hidMark({'data-louver':'1','data-louver-grille':'1'},-1.75,2.33);
-        hidMark({'data-mirror':'1'},2.13,1.86);
-        hidMark({'data-door':'1'},0.81,1.95);
+        hidMark({'data-turntable':'1'},0.0,1.61);
+        hidMark({'data-louver':'1','data-louver-grille':'1'},-1.75,2.85);
+        hidMark({'data-mirror':'1'},2.02,2.05);
+        hidMark({'data-door':'1'},0.66,1.95);
         var bg=gnew({'data-brand-band':'1'}); var bt=el('title',{},bg); bt.textContent='TADANO';
-        el('circle',{cx:SXf(-1.90).toFixed(1),cy:Y(2.05).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
+        el('circle',{cx:SXf(-1.90).toFixed(1),cy:Y(2.25).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
       })();
       /* 4) 하부 내부 선(얇게) — 상부 영역(fx −3.15…+1.98, h ≥ 1.55)은 UP_DEF 에서 상부 채움 위에 그린다 */
       var lowSeg=[], upSeg=[];
@@ -6019,11 +6019,11 @@
       }
       /* 5) 상부(붐 위에 얹는다) — 상승 실린더 → 카운터웨이트 → 엔진룸 → 운전실 → 창 → 상부 선 */
       UP_DEF.push((function(ax0,ay0,u0){ return function(){ drawLiftCyl(ax0,ay0,u0,null); }; })(
-        OFFD+0.81, ftT+0.28, Math.max(1.0,Math.min(2.4,0.13*L))));
+        OFFD+0.57, 3.40, 1.95));   /* v136 GR-250N-2/5: 기복 실린더 하부 fx −1.75 · 붐 밑면 부착 u 1.95 (1591 확대 격자 실측) */
       UP_DEF.push(function(){
         var pU=root;
         /* 카운터웨이트(고정 일체형 — counterweightsT[0]·counterweightFixed) */
-        var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-3.10','data-cw-top':'2.87','data-cw-base':'1.95'}); root=cwG;
+        var cwG=gnew({'data-cw':'1','data-gr2':'cw','data-cw-fixed':'1','data-cw-back':'-3.09','data-cw-top':'3.60','data-cw-base':'2.18'}); root=cwG;
         p2(GV.upper.cw,'url(#gCW)',C_OUT,S_OUT,null,6);
         root=pU;
         /* 엔진룸·기계실 */
@@ -6050,8 +6050,8 @@
         };
         for(var wi2=0;wi2<GV.win.length;wi2++) win2(GV.win[wi2],4);
         /* 도어 이음선·손잡이 — 문 창 아래 */
-        fl(1.155,1.60,1.155,2.01,'#2b3a47',0.42,0.7,null,{'data-gr2':'door-seam'});
-        el('rect',{'data-gr2':'door-handle',x:SXf(1.19).toFixed(1),y:yT(1.955).toFixed(1),width:(0.11*s).toFixed(1),height:(0.035*s).toFixed(1),rx:Math.max(0.5,0.012*s).toFixed(1),fill:'#16273a',opacity:0.85},root);
+        fl(0.66,1.76,0.66,2.00,'#2b3a47',0.42,0.7,null,{'data-gr2':'door-seam'});
+        el('rect',{'data-gr2':'door-handle',x:SXf(0.69).toFixed(1),y:yT(1.955).toFixed(1),width:(0.11*s).toFixed(1),height:(0.035*s).toFixed(1),rx:Math.max(0.5,0.012*s).toFixed(1),fill:'#16273a',opacity:0.85},root);
         root=pU;
       });
     }
@@ -6107,7 +6107,7 @@
         hidMark({'data-mirror':'1'},2.16,2.05);
         hidMark({'data-door':'1'},0.93,2.00);
         var bg=gnew({'data-brand-band':'1'}); var bt=el('title',{},bg); bt.textContent='TADANO';
-        el('circle',{cx:SXf(-1.90).toFixed(1),cy:Y(2.05).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
+        el('circle',{cx:SXf(-1.90).toFixed(1),cy:Y(2.25).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},bg);
       })();
       /* 4) 하부 내부 선(얇게) — 상부 영역(fx −3.15…+1.98, h ≥ 1.55)은 UP_DEF 에서 상부 채움 위에 그린다 */
       var lowSeg=[], upSeg=[];
@@ -10877,6 +10877,8 @@
     if(meta && meta.id==='tadano-gr-700n') PIVH=3.75;
     /* v136 GR-500N-2: 붐 피벗(◆) 높이 = 작업반경도 1m 격자 실측 3.73 m (종전 근사 2.9). R·B/D·하중표 계산에는 쓰이지 않고 붐 도해·붐 끝 높이 표시에만 쓰인다. */
     if(meta && meta.id==='tadano-gr-500n-2') PIVH=3.73;
+    /* v136 GR-250N-2/5: 붐 피벗 높이 = 작업반경도 1m 격자 실측 3.63 m (종전 2.8). */
+    if(meta && (meta.id==='tadano-gr-250n-2' || meta.id==='tadano-gr-250n-5')) PIVH=3.63;
 
     /* 기종별 목록 */
     OUT_BASES=[]; OUT_META={};
