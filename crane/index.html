@@ -3837,13 +3837,12 @@
        (피벗 −2.60, 3.63 · 52° 에서 로컬로 환산: A −0.268/+0.311 · B −0.40/−0.675(흰 펜 밑점 −0.247 에서 핀 원을 0~84° 내내 담기게 6 cm 뒤로) · C +0.452/−0.757 — 힐은 붐과 함께 돌고, D=(uC,−반두께)·E=(0,−반두께)·F=(0,+반두께)로 붐에 닿는다.)
      · 숫자(붐 길이·작업반경 R·하중표·피벗 오프셋 2.60)는 하나도 바꾸지 않는다 — 도해 모양만. */
   var GR250N2_TUNE={id:'tadano-gr-250n-2', boomThin:0.90, pinX:-2.28, pinY:3.30, pinRingR:0.10, pinRingW:0.010, pinDotR:0.05,
-    pinCutGap:0.06,   /* v150 (2026-12-27 정호 님 20:12 "핀 밑에 회색 선… 붐을 세우면 붐 따라 움직이는… 그거 없애 줘"): 힐 테두리 선을 핀 둘레에서 끊는 반지름 = 핀 링 바깥(0.10 m + 링 선 반두께) + 힐 선 반두께(1.0 viewBox 단위의 절반) + 이 여유(0.06 viewBox 단위).
-       viewBox 단위로 잡는 이유: 선 두께는 viewBox 단위 고정, 핀 좌표·반지름은 m 고정이라 화면·확대 배율(s)마다 m 환산이 달라진다 → 어느 배율에서도 선 끝이 링 바깥에 딱 맞게 끊긴다. */
     heelA:[-0.268,0.311], heelB:[-0.40,-0.675], heelC:[0.452,-0.757]};
   /* v150 (2026-12-27 정호 님 20:19 "엔진 덮개 그 밑에… 위에 노란색 부분 엔진 커버 거기다가"): GR-250N-2 노란 엔진 덮개(GV.engCover) 아래쪽에 새기는 홈페이지 주소.
      위 TADANO 워드마크와 같은 글씨(검정 #111111 · Barlow Condensed 800 · textLength). 좌표·크기는 fx cm·h cm — 한 곳에서 바꾼다.
      자리: 엔진 덮개 아래 밑단(1.43 m) 위, 도면 가는 선(h 1.54)과 위쪽 선(h 1.95) 사이 빈 노란 판넬(x −3.93…−2.98 · h 1.62…1.78). */
-  var GR250_SITE={t:'ds-soft.co.kr', x:-345, y:170, fs:16, len:95};
+  /* v151 (2026-12-27 정호 님 20:52 "ds-soft 띄우지 않게 해야지… 약간 더 밑에다 내리고. 글씨 좀 키워 줘."): v150 GR250_SITE(t:'ds-soft.co.kr', x:-345, y:170, fs:16, len:95) → 더 아래·더 크게: fs 22 · y 166(글자 아래 155, 도면 가는 선 h 154 바로 위) · len 105 · x −343(좌 −395.5, 우 −290.5). */
+  var GR250_SITE={t:'ds-soft.co.kr', x:-343, y:166, fs:22, len:105};
   /* v148 (2026-12-27 정호 님): GR-250N-2 차체 밑변~지면 사이 빈 곳(회색 채움) 제거용 밴드 윗선(차체 fx m, 높이 m) — 캡처 1000081638 흰 펜 범위 실측.
      뒤 끝 블록(−4.02~−3.69)은 0.54~0.84 m(외관도 꼬리 밑단), 중간은 지상고 0.36 m, 앞 끝(3.44~3.61)은 0.43 m. */
   var GR250N2_BANDPROF=[[-4.10,0.545],[-3.97,0.60],[-3.93,0.84],[-3.72,0.84],[-3.72,0.39],[-3.69,0.36],[3.44,0.36],[3.44,0.43],[3.61,0.43],[3.70,0.44]];
@@ -6237,7 +6236,7 @@
           tqEl.textContent=String(TQ.t||''); root=pTq; } }
         /* v148 (2026-12-27 정호 님 19:13 "분핀… 그거 내가 흰색으로 동그라미 칠했는데 그 정도로 해서 붐을 약간 밑으로 더 내리고 거기다가 핀 자리를…"):
            GR-250N-2 붐 뿌리 힐 — 붐 축 로컬(u: 축 방향, v: 위 법선)에 붙어 붐과 함께 돌며, 흰 펜 V 자(뒤꼭지 → 밑점 → 오른쪽)대로 터렛 안으로 내려간다.
-           채움은 붐 1단 색(#f9a400), 테두리는 흰 펜 V 자(테두리→밑점→오른쪽→붐 밑면)만 긋는다. 뒤·위 쪽 변은 붐 사각형 안이라 긋지 않는다. */
+           채움은 붐 1단 색(#f9a400). v148 때는 테두리를 흰 펜 V 자만 그었고, v151 부터는 힐 테두리 선을 아예 긋지 않는다(정호 님 표시 캡처 1000081688 — 진한 회색 힐 선 위 흰 X 4개). */
         if(IS_N2 && typeof GR250N2_TUNE!=='undefined'){
           var N2H=GR250N2_TUNE, hca=Math.cos(th), hsa=Math.sin(th);
           var hvd=(BG&&BG.baseDepthM?BG.baseDepthM:0.855)*0.5*1.13;
@@ -6246,37 +6245,9 @@
           var hxy=hloc.map(function(q){ return [hpiv+q[0]*hca-q[1]*hsa, PIVH+q[0]*hsa+q[1]*hca]; });
           var hg0=gnew({'data-gr2':'boom-root','data-boom-root':'heel','data-heel-hvd':hvd.toFixed(3)}); var ph0=root; root=hg0;
           el('polygon',{points:hxy.map(function(p){ return SXf(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '),fill:'#f9a400',stroke:'none','stroke-linejoin':'round'},root);
-          /* v150 (2026-12-27 정호 님 20:12 "핀 밑에 회색 선 있지? 붐을 세우면 붐 따라 움직이는… 그거 없애 줘"):
-             힐 테두리 A→B→C→D 는 붐과 함께 돌기 때문에 붐을 올리면 A–B 변이 핀 링에 걸리고 더 올리면 핀 가운데를 가로지른다.
-             핀 중심에서 hcut(핀 링 바깥 + 힐 선 반두께 + pinCutGap — 모두 viewBox 단위로 계산) 안에 드는 구간은 긋지 않는다 — 선은 핀 링 가장자리에서 둥근 끝으로 끊겨 핀 뒤로 지나가는 모양. 힐 채움(V 자 얼굴)은 그대로. */
-          var hsw=1.0;   /* 힐 테두리 선 두께(viewBox 단위) */
-          var hcut=(N2H.pinRingR*s + Math.max(0.30,N2H.pinRingW*s)/2 + hsw/2 + (typeof N2H.pinCutGap==='number'?N2H.pinCutGap:0.06))/s;
-          var hqp=[], hqact=null;
-          for(var hseg=0; hseg<3; hseg++){
-            var hA=hxy[hseg], hB=hxy[hseg+1];
-            var hdx=hB[0]-hA[0], hdy=hB[1]-hA[1], hfx=hA[0]-N2H.pinX, hfy=hA[1]-N2H.pinY;
-            var hqa=hdx*hdx+hdy*hdy, hqb=2*(hfx*hdx+hfy*hdy), hqc=hfx*hfx+hfy*hfy-hcut*hcut;
-            var hqd=hqb*hqb-4*hqa*hqc, hkits=[];
-            if(hqd<=0 || hqa<=0) hkits.push([0,1]);
-            else {
-              var hsq=Math.sqrt(hqd), ht1=(-hqb-hsq)/(2*hqa), ht2=(-hqb+hsq)/(2*hqa);
-              if(ht1>0) hkits.push([0, Math.min(1,ht1)]);
-              if(ht2<1) hkits.push([Math.max(0,ht2), 1]);
-            }
-            for(var hki=0; hki<hkits.length; hki++){
-              var hk0=hkits[hki][0], hk1=hkits[hki][1]; if(hk1-hk0<1e-6) continue;
-              var hq0=[hA[0]+hdx*hk0, hA[1]+hdy*hk0], hq1=[hA[0]+hdx*hk1, hA[1]+hdy*hk1];
-              if(hqact && hk0<1e-9 && Math.abs(hqact[hqact.length-1][0]-hq0[0])<1e-9){ hqact.push(hq1); }
-              else { hqact=[hq0,hq1]; hqp.push(hqact); }
-              if(hk1<1-1e-9) hqact=null;
-            }
-          }
-          var hd='';
-          for(var hpi=0; hpi<hqp.length; hpi++){
-            for(var hpj=0; hpj<hqp[hpi].length; hpj++) hd+=(hpj===0?'M ':' L ')+SXf(hqp[hpi][hpj][0]).toFixed(1)+' '+Y(hqp[hpi][hpj][1]).toFixed(1);
-            hd+=' ';
-          }
-          el('path',{d:hd,fill:'none',stroke:'#5f6b78','stroke-width':1.0,'stroke-linejoin':'round','stroke-linecap':'round','data-heel-cut':String(+(hcut*s).toFixed(3))},root);
+          /* v151 (2026-12-27 정호 님 표시 캡처 1000081688 · 14° 확대): 붐 뿌리 힐의 진한 회색 테두리 선(#5f6b78, stroke-width 1.0, A→B→C→D)을 아예 긋지 않는다.
+             흰 X 가 왼쪽 세로 변(A→B) 1개·아래 가로 변(B→C) 2개·오른쪽 끝 모서리(C) 1개에 찍혀 있었다. 힐 채움(주황 #f9a400 V자 폴리곤)은 그대로 두고,
+             붐과 함께 돌던 테두리 선만 뺀다(핀 링·검정 핀 원은 뒤에서 그대로 그려져 핀 위에 남는다). v150 의 핀 둘레 자르기(hcut)도 함께 없앤다. */
           root=ph0;
         }
         /* v147 (2026-12-27 정호 님): 붐 뿌리 핀 자리 — v148: GR-250N-2 는 흰 펜 동그라미 자리(−2.28 m, 3.30 m)에 두 겹 원: 바깥 가는 회색 선 원(r 0.10 m) + 안쪽 검정 원(r 0.05 m).
@@ -9367,6 +9338,33 @@
       }
     }
     window.__v65SecBoom=nsec-1;
+    /* v151 (2026-12-27 정호 님 20:53~20:55): GR-250N-2 한 기종만 — 붐 2·3·4단(segs[1]·[2]·[3]) 옆면을 4등분한 맨 오른쪽 1/4(끝 25% 구간: b−0.25×(b−a) ~ b) 안 가운데에 홈페이지 주소 ds-soft.co.kr 를 조그맣게 새긴다.
+       · 글씨: 1단 사업체명·전화번호 글씨와 같은 결(검정 #111111 · 굵게 Barlow Condensed 800 · 붐 축 따라 rotate(−th) · pointer-events none), 글자 높이 = 그 단 깊이 d × 0.375.
+       · 자리: 중심 u = b − 0.125×(b−a). 글자 폭은 오른쪽 1/4 안(양끝 7% 여유)에 들어가게 textLength 로 맞추고, 그 때문에 높이가 픽셀 4 px 미만이 되거나 단 구간이 짧으면(접힌 상태 등) 건너뛴다.
+       · 다음 단 칼라 밴드·단 경계선·위/아래 모서리 하이라이트(v ±0.39d)와 겹치지 않는다. */
+    if(String((model&&model.id)||'')==='tadano-gr-250n-2' && segs.length>=4){
+      for(var sbi=1; sbi<=3 && sbi<segs.length; sbi++){
+        var sba=segs[sbi][0], sbb=segs[sbi][1], sspan=sbb-sba;
+        if(sspan<0.5) continue;
+        var sbd=(segD[sbi]!=null?segD[sbi]:depths[Math.min(sbi,nsec-1)])||0.9;
+        var sbH=sbd*0.375;                                  /* 글자 높이(m) = 단 깊이의 0.375배 */
+        var sbW=sbH*5.4;                                    /* 글자 폭(m) 어림(12자 × 약 0.45 em) */
+        var qMax=sspan*0.25*0.86;                           /* 오른쪽 1/4 안 여유(양끝 7%) */
+        if(sbW>qMax){ sbH=sbH*(qMax/sbW); sbW=qMax; }
+        var sbScr=(svgEl&&svgEl.viewBox&&svgEl.viewBox.baseVal&&svgEl.viewBox.baseVal.width>0)?(svgEl.clientWidth/svgEl.viewBox.baseVal.width):1; if(!(sbScr>0)) sbScr=1;
+        if(sbH*s*sbScr<4) continue;                         /* 화면 픽셀 기준 글자 높이 4 px 미만이면 건너뜀(기본 보기·접힘 등) */
+        var sbU=sbb-sspan*0.125;                            /* 오른쪽 1/4 구간의 가운데 */
+        var sbP=boomPt(sbU, sbd*0.02);
+        var sbRx=X(sbP[0]).toFixed(1), sbRy=Y(sbP[1]).toFixed(1);
+        var sbEl=el('text',{'x':sbRx,'y':sbRy,'text-anchor':'middle','dominant-baseline':'central',
+          'transform':'rotate('+(-(th*180/Math.PI)).toFixed(2)+' '+sbRx+' '+sbRy+')',
+          'textLength':(sbW*s).toFixed(1),'lengthAdjust':'spacingAndGlyphs',
+          'fill':'#111111','font-size':(sbH*s).toFixed(1),'font-weight':'800',
+          'letter-spacing':(sbH*s*0.03).toFixed(1),'font-family':'Barlow Condensed, Pretendard, sans-serif',
+          'opacity':'0.94','pointer-events':'none','data-boom-site':'1','data-boom-stage':String(sbi+1)},root);
+        sbEl.textContent='ds-soft.co.kr';
+      }
+    }
     /* v100: 붐 옆면 워드마크 (DEMAG AC 160-5) — 데이터 geometry.boom.wordmark 가 있을 때만(지금은 AC 160-5).
        v106: 공용 붐 글씨(_boomBrandDone)가 이미 그려졌으면 겹치지 않게 건너뛴다. */
     if(!_boomBrandDone && G && G.boom && G.boom.wordmark){
