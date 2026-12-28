@@ -10947,6 +10947,24 @@
         var _jtyIdL=String((_jtyL&&_jtyL.id)||state.jibType||'');
         if(_jtyIdL.indexOf('t3y')===0) jlens=[];
       }
+      /* v195: LTM 1750-9.1·1500-8.1 — N/F 격자 지브는 길이 전체가 격자 트러스(공식 p.31 F62 0°·p.44 N91 실측).
+         jibLengthsM 중간 길이들을 '단 경계'로 삼아 2단부터 통짜 테이퍼로 그리던 것을 끄고, 아래 전장 격자 그리기 하나로 그린다. */
+      var _TRUSS195=(model && (model.id==='liebherr-ltm-1750-9-1' || model.id==='liebherr-ltm-1500-8-1'));
+      if(_TRUSS195) jlens=[];
+      var _trWide195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?0.775:0.83;   /* 밑동 넓은 단 반폭 (1.55 / 1.66 m) */
+      var _trNar195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?0.61:0.59;     /* 위 좁은 단 반폭 (1.22 / 1.18 m) */
+      var _trTop195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?23.5:42.0;     /* 꼭대기부터 좁은 단 길이 */
+      var _trTran195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?1.5:3.5;      /* 좁은 단↔넓은 단 이행 길이 */
+      var _trSec195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?3.5:7.0;       /* 지브 단 길이 */
+      var _trBay195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?1.75:(7.0/3.0); /* 격자 대각재 한 칸 */
+      var trHalf195=function(u){
+        if(!_TRUSS195) return jibHalfAt(u);
+        var narrowFrom=Math.max(0, jl-_trTop195), wideTo=narrowFrom-_trTran195;
+        if(wideTo<=0) return _trNar195;
+        if(u>=narrowFrom) return _trNar195;
+        if(u>=wideTo) return _trWide195 + (_trNar195-_trWide195)*(u-wideTo)/_trTran195;
+        return _trWide195;
+      };
       var jStageEnds=jlens.concat([jl]);
       var jBaseEnd=jStageEnds[0];
       var jMulti=(jStageEnds.length>1);
@@ -10960,6 +10978,40 @@
       function jibHalfAt(u){ var t=Math.max(0,Math.min(1,u/Math.max(0.001,jl))); return jd*0.5*(1-(1-JIB_TIP_RATIO)*t); }
       var jV69={ratio:JIB_TIP_RATIO, baseHalf:jd*0.5, tipHalf:jd*0.5*JIB_TIP_RATIO, jl:jl, stages:[]};
       var jPrev=0;
+      /* v195 (1750·1500): 길이 전체 격자 트러스 — 위·아래 현 2줄(단마다 폭 고정/이행) + 대각재(칸마다 지그재그 하나) + 단 경계 금(3.5 / 7 m) + 면 채움 */
+      if(_TRUSS195){
+        if(jl>0.15){
+          var _tW=Math.max(0.95,0.085*s), _tB=Math.max(0.55,0.05*s), _tJ=Math.max(0.9,0.05*s);
+          var _nf=Math.max(0, jl-_trTop195), _wt=_nf-_trTran195;
+          var _ups=[[0,trHalf195(0)]];
+          if(_wt>0.05){ _ups.push([_wt,trHalf195(_wt)]); }
+          if(_nf>0.05 && _nf<jl-0.05){ _ups.push([_nf,trHalf195(_nf)]); }
+          _ups.push([jl,trHalf195(jl)]);
+          /* 면 채움(현 모양 그대로) */
+          var _fillPts=_ups.map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
+          var _fillPts2=_ups.slice().reverse().map(function(q){ var p=jibPt(q[0],-q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
+          el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:JP.main,'fill-opacity':0.12,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+          /* 위·아래 현 — 단 사이 이행 구간에서 폭이 바뀐다 */
+          for(var _ci=0; _ci<_ups.length-1; _ci++){
+            var _c0=_ups[_ci], _c1=_ups[_ci+1];
+            jibLine(_c0[0],_c0[1],_c1[0],_c1[1],JP.main,_tW,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
+            jibLine(_c0[0],-_c0[1],_c1[0],-_c1[1],JP.main,_tW,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
+          }
+          /* 대각재(공식처럼 칸마다 하나, 지그재그) */
+          var _nBays=Math.max(2,Math.round(jl/_trBay195));
+          for(var bi=0; bi<_nBays; bi++){
+            var u0=jl*bi/_nBays, u1=jl*(bi+1)/_nBays, t0=trHalf195(u0), t1=trHalf195(u1), up=(bi%2===0);
+            jibLine(u0,up?t0:-t0,u1,up?-t1:t1,JP.main,_tB,0.9,{'data-jib-brace':'1','data-jib-stage':'1'});
+          }
+          /* 단 경계 금(data-jib-sec) — 3.5 m(1750) / 7 m(1500) 마다 */
+          for(var su=_trSec195; su<jl-0.3; su+=_trSec195){
+            var th2=trHalf195(su);
+            jibLine(su,th2,su,-th2,JP.deep,_tJ,0.95,{'data-jib-sec':'1','data-jib-stage':'1'});
+            if(fine) jibLine(su-0.06,th2+0.03,su-0.06,-th2-0.03,JP.deep,_tJ,0.85,{'data-jib-sec':'1','data-jib-collar':'1','data-jib-stage':'1'});
+          }
+          jV69.stages.push({i:1, a:0, b:jl, h0:trHalf195(0), h1:trHalf195(jl), kind:'lattice'});
+        }
+      } else
       /* 1단(밑동~첫 단 끝): 격자(트러스) — 위·아래 현 2줄 + 대각재 + 면 채움 */
       (function(){
         var a=0, b=Math.min(jl,jStageEnds[0]);
@@ -11007,7 +11059,7 @@
       window.__v69Jib=jV69;
       window.__v65JibSecs=jlens.length; window.__v65JibStages=jStageEnds.length;
       /* 밑동 칼라(핀 연결부) */
-      if(jl>0.3){ jibLine(0.10, jd*0.56, 0.10, -jd*0.56, JP.deep, Math.max(0.9,0.06*s), 0.95, {'data-jib-collar':'1'}); }
+      if(jl>0.3){ var _cHalf195=_TRUSS195?trHalf195(0.10):jd*0.56; jibLine(0.10, _cHalf195, 0.10, -_cHalf195, JP.deep, Math.max(0.9,0.06*s), 0.95, {'data-jib-collar':'1'}); }
       /* v194: 1350-6.1 지브 펼침 — 권상 와이어가 지브 안쪽 대각재와 겹쳐 X자로 꼬여 보이던 것 → 붐 머리(지브 밑동)에서 지브 끝 셰이브까지
          지브 윗현 바깥을 따라 곧은 한 줄로 올라간다(공식 p.24 TF 지브: 얇은 권상 로프가 지브 위쪽 현 밖으로 나란히). */
       if(model && model.id==='liebherr-ltm-1350-6-1' && jl>0.3){
@@ -11016,7 +11068,7 @@
       }
       /* 지브 헤드(시브) */
       if(jl>0.25){
-        var jhd=jd*JIB_TIP_RATIO*1.55;
+        var jhd=_TRUSS195?(_trNar195*2.16):(jd*JIB_TIP_RATIO*1.55);   /* v195: 1750/1500 은 위 좁은 단 폭(1.22/1.18 m)에 맞춘 헤드 */
         var jh=[[-0.34,jhd*0.5],[0.06,jhd*0.5],[0.10,jhd*0.3],[0.10,-jhd*0.3],[0.06,-jhd*0.5],[-0.34,-jhd*0.5]]
           .map(function(q){ var p=jibPt(jl+q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
         el('polygon',{points:jh,fill:JP.main,stroke:JP.deep,'stroke-width':0.8,'stroke-linejoin':'round','data-jib':'head'},root);
@@ -11025,6 +11077,33 @@
           el('circle',{cx:X(jhv[0]).toFixed(1),cy:Y(jhv[1]).toFixed(1),r:Math.max(1.1,jhd*0.28*s),fill:'#0d3b44',stroke:JP.deep,'stroke-width':0.5},root);
         }
       }
+      /* v195: LTM 1750-9.1·1500-8.1 루핑 지브(angleKind 'luff' — 1750 TN·TYVEN·TYV2EN·TYV23EN / 1500 TN·TVN·TY3N·TVY3N·TY3SN) 노리줄.
+         공식 실측(1750 p.62 TN 91 m·붐 84° / 1500 p.44 TN 91 m·붐 83°):
+           · 루핑 암: 붐 머리(지브 밑동)에서 뒤(왼쪽)로 뻗은 굵은 막대, 끝에 노란 핀 —
+             1750 끝 핀 (붐 머리 기준 u +9.3 · v +10.35 m) · 1500 (u +7.7 · v +9.4 m)
+           · 붐 뒤 셰이브: 1750 (u L−0.30 · v +4.10 m) · 1500 (u L−3.90 · v +8.00 m), 여기서 붐 뒤를 따라 밑으로 한 줄.
+           · 노리줄: 1750 은 붐 뒤 셰이브→지브 끝 + 암 끝 핀→지브 끝 두 가닥 / 1500 은 붐 뒤 셰이브→암 끝 핀→지브 끝.
+         (NZF·F 고정 지브는 유압 조절이라 노리줄이 없다 — 공식 p.31 1750 TNZF 그림에도 없다.) */
+      var _LUFFW195=false;   /* v196: 이번 실행에서 추가한 1750/1500 루핑 암·노리줄 — 정호 님 "리브헤르 전체 와이어 철거" 범위 확인 때까지 보류(끄기) */
+      (function(){
+        if(!_TRUSS195 || !_LUFFW195) return;
+        var tyL=(typeof curJibType==='function')?curJibType():null;
+        if(!tyL || tyL.angleKind!=='luff') return;
+        var is1750=(model.id==='liebherr-ltm-1750-9-1');
+        var ARM=is1750?[9.3,10.35]:[7.7,9.4], SHK=is1750?[-0.30,4.10]:[-3.90,8.00];
+        var wLf=Math.max(0.55,0.020*s), wArm=Math.max(1.8,0.22*s);
+        var pArmRoot=boomPt(L+0.10, 0.30), pArmTip=boomPt(L+ARM[0], ARM[1]), pShk=boomPt(L+SHK[0], SHK[1]);
+        var pLow=boomPt(1.6, SHK[1]);
+        var tipPt0=jibPt(jl-0.28*jd, 0.54*jd+0.275*jd+0.05);
+        el('line',{'data-luff-arm':'1',x1:X(pArmRoot[0]).toFixed(1),y1:Y(pArmRoot[1]).toFixed(1),x2:X(pArmTip[0]).toFixed(1),y2:Y(pArmTip[1]).toFixed(1),
+          stroke:'#1b1f24','stroke-width':wArm.toFixed(2),'stroke-linecap':'round'},root);
+        el('circle',{'data-luff-pin':'1','data-luff-pin-k':'arm',cx:X(pArmTip[0]).toFixed(1),cy:Y(pArmTip[1]).toFixed(1),r:Math.max(1.6,0.42*s).toFixed(1),fill:'#faa002',stroke:'#0d1014','stroke-width':0.55},root);
+        el('circle',{'data-luff-pin':'1','data-luff-pin-k':'sheave',cx:X(pShk[0]).toFixed(1),cy:Y(pShk[1]).toFixed(1),r:Math.max(1.4,0.34*s).toFixed(1),fill:'#faa002',stroke:'#0d1014','stroke-width':0.55},root);
+        function lw(k,p,q){ el('line',{'data-luff-wire':'1','data-luff-wire-k':k,x1:X(p[0]).toFixed(1),y1:Y(p[1]).toFixed(1),x2:X(q[0]).toFixed(1),y2:Y(q[1]).toFixed(1),stroke:'#dfe6ec','stroke-width':wLf.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root); }
+        lw('lower', pShk, pLow);
+        if(is1750){ lw('toTip', pShk, tipPt0); lw('toTip2', pArmTip, tipPt0); }
+        else { lw('toPin', pShk, pArmTip); lw('toTip', pArmTip, tipPt0); }
+      })();
       /* v66: 지브 길이 화살표(치수선) 전 기종 제거(정호 님 지시 2026-12-21: "보조집 길이 1단 8메다, 2단 13메다, 그건 빼주는 게 낫겠어" → "전부 다").
          지브 격자 그림·단 경계 금·지금 지브 각도 값(data-jibloc="ang")은 그대로 남긴다. */
       /* v57: 지브 위 각도 점선·각도 호 삭제(정호 님 지시). 각도 값 글씨만 남긴다. */
@@ -11078,14 +11157,24 @@
        · v193b (정호 님 "리브헤르도 350톤 이하는 다 빼줘 원위치 해줘"): 리브헤르 350톤 초과(1400·1500·1750·11200)만 유지.
          타 제조사(타다노·카토·코벨코·데마그) + 리브헤르 350톤 이하(1350·1300·1250·1230·1160·…·1055·1030 등)는 v189(f28b1ed) 원래 도해(붐 끝 일자 와이어 1줄 · 밝은 회색 후크) 그대로. */
     var _cT190=Number((model&&model.capacityClassT)||(meta&&meta.capacityClassT)||0);
-    var _HEAD190=(meta && String(meta.id||'').indexOf('liebherr-')===0 && _cT190>350);   /* v193b: 리브헤르 350톤 초과(1400·1500·1750·11200)만 — 350톤 이하·타 제조사는 v189 원복 */
+    var _HEAD190=false;   /* v196 (정호 님 "리브헤르 전체 와이어는 철거하자"): v190 붐 머리 셰이브 2개·붐 등 권상 와이어·2가닥 감김을 리브헤르 전체(1400·1500·1750·11200 포함)에서 끈다 — v189(f28b1ed) 원래 도해(붐 끝에서 후크로 일자 수직선 1줄)로 원복.
+         Y 가이딩 프레임·와이어는 그대로(정호 님 확인). 진한 회색 후크 블록·검정 갈고리(v190 색)는 아래 _HOOKDARK190 로 리브헤르 350톤 초과(1400·1500·1750·11200)에 그대로 유지(정호 님 "후크로 그대로. 두고"). */
+    var _HOOKDARK190=(meta && String(meta.id||'').indexOf('liebherr-')===0 && _cT190>350);
     var _dHead=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)])*1.16;
     var _shR=Math.max(0.45,0.27*_dHead);
     /* v191: 지브를 펼쳤으면 이 머리 도해(셰이브 2개·와이어·후크)는 지브 끝(tipX,tipY)으로 옮겨 간다 — 지브 각도(th−jr) 축 기준 */
     var _thH=(jl>0)?(th-jr):th, _caH=Math.cos(_thH), _saH=Math.sin(_thH);
     function _hp(du,dv){ return [tipX+du*_caH-dv*_saH, tipY+du*_saH+dv*_caH]; }
-    var _sh1=_hp(-0.28*_dHead, 0.54*_dHead);   /* 위(뒤) 셰이브 */
-    var _sh2=_hp(-0.10*_dHead, -0.58*_dHead);  /* 아래(앞) 셰이브 */
+    function _jPt195(u,v){ return [headX+u*_caH-v*_saH, headY+u*_saH+v*_caH]; }   /* v195: 지브 밑동(붐 머리) 기준 지브 축 좌표 */
+    var _sh1u=-0.28*_dHead, _sh1v=0.54*_dHead, _sh2u=-0.10*_dHead, _sh2v=-0.58*_dHead;
+    /* v195: LTM 1750-9.1·1500-8.1 지브 끝 셰이브 — 공식 p.31(1750)·p.44(1500) 실측: 지브 좁은 단(반폭 0.61/0.59 m) 위 좌·우 모서리에 셰이브 2개,
+       반지름 ≈ 0.46×반폭(0.28/0.27 m). 붐 끝 단면(_dHead 0.64/1.33 m) 기준이던 종전 자리(지브 안쪽으로 들어감)를 지브 끝 폭에 맞춘다. */
+    if(jl>0 && _TRUSS195 && typeof trHalf195==='function'){
+      var _hj195=trHalf195(jl); _shR=Math.max(_shR, 0.46*_hj195);
+      _sh1u=-0.50*_shR; _sh1v=_hj195+0.42*_shR; _sh2u=0.30*_shR; _sh2v=-(_hj195+0.42*_shR);
+    }
+    var _sh1=_hp(_sh1u, _sh1v);   /* 위(뒤) 셰이브 */
+    var _sh2=_hp(_sh2u, _sh2v);   /* 아래(앞) 셰이브 */
     var _sh1x=0, _sh1y=0, _sh2x=0, _sh2y=0, _shRs=Math.max(1.5,_shR*s);
     var _YHead=BOOM_FLAT||'#faa002';
     if(_HEAD190){
@@ -11094,6 +11183,14 @@
         el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
         el('circle',{'data-head-sheave-hub':'1',cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
       });
+      /* v195: 지브를 펼치면 붐 머리에도 셰이브 2개 — 권상 로프가 붐 머리를 돌아 지브로 올라간다 */
+      if(jl>0){
+        [['boomUpper', boomPt(L-0.28*_dHead, 0.54*_dHead)], ['boomLower', boomPt(L-0.10*_dHead, -0.58*_dHead)]].forEach(function(q){
+          var bx=X(q[1][0]), by=Y(q[1][1]);
+          el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:bx.toFixed(1),cy:by.toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
+          el('circle',{'data-head-sheave-hub':'1',cx:bx.toFixed(1),cy:by.toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
+        });
+      }
     }
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     var hbx0=_HEAD190?_sh2x:X(tipX), hbBot=Y(loadH);
@@ -11106,11 +11203,33 @@
       /* ①~④ 권상 와이어: 윈치(W0) → 위 셰이브 둘레 → 아래 셰이브 왼쪽 접선 → 아래 셰이브 위 반원 → 오른쪽 접선 → 수직 2가닥 */
       (function(){
         var WCOL='#dfe6ec';
-        var pt1=function(a,rr){ var q=_hp(-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
+        var pt1=function(a,rr){ var q=_hp(_sh1u+rr*Math.cos(a), _sh1v+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
         var W0=[X(OFFD-2.10), Y(PIVH+0.90)];
         var d='M '+W0[0].toFixed(1)+' '+W0[1].toFixed(1);
-        var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
-        for(var a=140;a>=-30;a-=17){ p=pt1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+        if(jl>0){
+          /* v195: 지브를 펼치면 권상 와이어는 윈치 → 붐 머리 위 셰이브(꼭대기까지 감김) → 지브 밑동 → 지브 윗현 바깥 → 지브 끝 위 셰이브.
+             (공식 p.31 1750 F62·p.44 1500 N91: 얇은 권상 로프가 붐·지브 뒤쪽 현 바로 바깥을 따라 끝 셰이브로 올라간다.
+              종전엔 윈치에서 지브 끝까지 대각선 한 줄이 지브를 가로질렀다.) */
+          var _bp1=function(a,rr){ var q=boomPt(L-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
+          var p=_bp1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
+          for(var a=140;a>=90;a-=17){ p=_bp1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+          function _lnpt(q2){ d+=' L '+X(q2[0]).toFixed(1)+' '+Y(q2[1]).toFixed(1); }
+          if(_TRUSS195 && typeof trHalf195==='function'){
+            /* 지브 뒤쪽 현 바로 바깥(0.12 m)을 따라 — 넓은 단 → 이행 → 좁은 단 */
+            var _nf2=Math.max(0, jl-_trTop195), _wt2=_nf2-_trTran195;
+            _lnpt(_jPt195(0.18, trHalf195(0.18)+0.12));
+            if(_wt2>0.05) _lnpt(_jPt195(_wt2, trHalf195(_wt2)+0.12));
+            if(_nf2>0.05 && _nf2<jl-0.05) _lnpt(_jPt195(_nf2, trHalf195(_nf2)+0.12));
+            _lnpt(_hp(_sh1u, _sh1v+_shR));
+          } else {
+            var _jr0=_jPt195(0.22, 0.54*_dHead+_shR), _jt0=_hp(_sh1u, _sh1v+_shR);
+            _lnpt(_jr0); _lnpt(_jt0);
+          }
+          for(var a2=90;a2>=-30;a2-=17){ p=pt1(deg2rad(a2),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+        } else {
+          var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
+          for(var a=140;a>=-30;a-=17){ p=pt1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+        }
         /* 위 셰이브 오른쪽 → 아래 셰이브 왼쪽 접선 */
         d+=' L '+(_sh2x-_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
         /* 아래 셰이브 위 반원(왼쪽 접선 → 꼭대기 → 오른쪽 접선) */
@@ -11134,13 +11253,13 @@
     /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
     var KR10=(meta&&meta.id==='kato-mr-100lsp-v');
     /* v190 (정호 님 "후크를 흰색으로 만들지 말고 진한 회색으로"): 리브헤르 기본 후크 블록 = 진한 회색, 갈고리 = 검정. 타 제조사는 v189 밝은 회색 그대로(v193). */
-    var HKC=KR10?{eye:'#e0a092',plate:'#b93a2c',sheave:'#6d241c',ring:'#f2b3a8',hook:'#a02c22',hi:'#f2b3a8'}:(_HEAD190?{eye:'#5a6570',plate:'#454f5a',sheave:'#1e252d',ring:'#8d9aa8',hook:'#0d1014',hi:'#7d8a98'}:{eye:'#a9b5c2',plate:'#7d8b99',sheave:'#2f3945',ring:'#c8d2dc',hook:'#b9c5d2',hi:'#eef2f6'});
+    var HKC=KR10?{eye:'#e0a092',plate:'#b93a2c',sheave:'#6d241c',ring:'#f2b3a8',hook:'#a02c22',hi:'#f2b3a8'}:(_HOOKDARK190?{eye:'#5a6570',plate:'#454f5a',sheave:'#1e252d',ring:'#8d9aa8',hook:'#0d1014',hi:'#7d8a98'}:{eye:'#a9b5c2',plate:'#7d8b99',sheave:'#2f3945',ring:'#c8d2dc',hook:'#b9c5d2',hi:'#eef2f6'});
     /* 상단 아이(셰이브 연결 고리) */
     el('rect',{x:(hbx0-hbw*0.20).toFixed(1),y:(hbTop-hbh*0.10).toFixed(1),width:(hbw*0.40).toFixed(1),height:(hbh*0.16).toFixed(1),rx:0.8,
-      fill:HKC.eye,stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4},root);
+      fill:HKC.eye,stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4},root);
     /* 옆판 */
     el('rect',{x:(hbx0-hbw/2).toFixed(1),y:hbTop.toFixed(1),width:hbw.toFixed(1),height:hbh.toFixed(1),
-      fill:HKC.plate,stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
+      fill:HKC.plate,stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
     /* 셰이브 2개(도르래) — 초소형이라 실루엣 위주로 간략화, 중심선 대칭(-0.20·+0.20) */
     var shR=hbw*0.20, shY=hbTop+hbh*0.46;
     [-0.20,0.20].forEach(function(dx,si){
@@ -11148,7 +11267,7 @@
       el('circle',{'data-sheave':'1','data-sheave-dx':String(dx),cx:sx0.toFixed(1),cy:shY.toFixed(1),r:shR.toFixed(1),fill:HKC.sheave,stroke:HKC.ring,'stroke-width':0.45},root);
       el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:HKC.ring},root);
     });
-    el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4,opacity:.9},root);
+    el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4,opacity:.9},root);
     /* 훅 갈고리 — 중심선(hbx0) 바로 아래 둥근 새들(반원에 가까운 바닥 호)과 좌우 같은 높이의 어깨·팁(좌우 대칭 U자).
        팁 높이는 블록 밑에서 0.14hk(≤ 0.5hk)로 낮게 마무리, 열린 틈은 그 팁 사이의 짧은 틈.
        정호 님 지시 2026-12-21 20:09: "밑에 걸 수 있는 거리가 자연스럽게 돼야 되는데 한쪽으로 올라가 있어 — 좌우 대칭 둥근 새들로". */
