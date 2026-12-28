@@ -135,6 +135,18 @@
      지브 각도 칸이 없는 기종(.nojib/display:none)은 붐 각도 칸이 줄 전체를 쓴다. */
   #ovAngleCell{flex:5.5 1 0}
   #ovJibAngleCell{flex:4.5 1 0}
+  /* v164: 가로 확대(zoom) 모드에서만 — 지브 각도 밑에 아주 작은 지브 종류 선택 버튼(11200·1750·1500 등 종류 많은 기종).
+     누르면 #zoomPickMenu 세로 목록으로 종류를 고른다(정호 님 2026-12-28 지시: "지브 각도 밑에 지브 종류를 최대한 조그맣게"). */
+  .ov-jt-wrap{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px}
+  .ov-jt-wrap .ov-track{width:100%}
+  #ovJibTypePick{display:none; align-items:center; justify-content:center; gap:2px; height:18px; margin:0; padding:0 4px; max-width:100%;
+    font-size:9.5px; line-height:1; font-weight:700; letter-spacing:-.02em; color:#cfd8e2; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2); border-radius:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; overflow:hidden}
+  #ovJibTypePick span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+  #ovJibTypePick::after{content:"▾"; font-size:8px; opacity:.75; flex:0 0 auto}
+  #ovJibTypePick:active{background:rgba(255,255,255,.18)}
+  #ovJibTypePick.on{display:inline-flex}
+  html.zoom #ovJibTypePick.on{display:inline-flex}
   .ov-cell + .ov-cell{border-left:1px solid rgba(255,255,255,.14)}
   .ov-top.nojib .ov-cell{padding:0 3px}
   .ov-cell.off .ov-lab{opacity:.4}
@@ -596,7 +608,10 @@
         </div>
         <div class="ov-cell off" id="ovJibAngleCell">
           <span class="ov-lab"><span data-i18n="jibAngle">지브 각도</span><b id="ovJibAngleVal">–</b><i>°</i></span>
-          <div class="ov-track"><input id="jibAngleSlider" class="sl" type="range" min="0" max="2" step="1" value="0" data-i18n-aria="jibAngleAria"></div>
+          <div class="ov-jt-wrap">
+            <div class="ov-track"><input id="jibAngleSlider" class="sl" type="range" min="0" max="2" step="1" value="0" data-i18n-aria="jibAngleAria"></div>
+            <button type="button" id="ovJibTypePick" aria-haspopup="listbox" aria-expanded="false"><span id="ovJibTypePickLabel"></span></button>
+          </div>
         </div>
         <!-- v98: 가로 확대(⤢) 모드 전용 회사·기종 선택 — 톤수 오름차순, 바꾸면 확대를 닫지 않고 그 자리에서 갱신 -->
         <div class="ov-cell ov-pick" id="ovPickCell">
@@ -4983,6 +4998,7 @@
      · 지브 표가 없는 기종(1070·카토)은 지브 칸 두 개를 숨기고 위쪽 붐 각도 슬라이더만 전체 폭으로 쓴다.
      · 지브가 접힌 동안(state.jib=0)은 지브 각도 칸을 비활성(흐리게)으로 둔다. */
   function updateJibSliders(){
+    syncZoomJibTypeBtn();
     var has=!!(jibTables&&jibTables.length);
     var ovTop=$('ovTop'), ovLeft=$('ovLeft');
     if(ovTop) ovTop.classList.toggle('nojib',!has);
@@ -8447,6 +8463,11 @@
           'transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'});
         root=gCW175;
         var xw=cw.front-cw.back, yb=cw.base;
+        /* v164: 웨이트 받침대(공식 p.25 판 — 운전석 지붕 4.05 m 위로 올린 높이) + 지지 틀 */
+        if(cw.tray){ var tr=cw.tray;
+          el('rect',{'x':tr.x0.toFixed(3),'y':tr.h0.toFixed(3),'width':(tr.x1-tr.x0).toFixed(3),'height':(tr.h1-tr.h0).toFixed(3),'fill':PAL.Y,'stroke':INK,'stroke-width':swpx(OW),'data-cw-tray':'1'},root);
+          el('rect',{'x':(tr.x0+0.18).toFixed(3),'y':(tr.h0-0.14).toFixed(3),'width':(tr.x1-tr.x0-0.36).toFixed(3),'height':'0.14','fill':PAL.G,'stroke':INK,'stroke-width':swpx(DW),'data-cw-tray-frame':'1'},root);
+        }
         for(var k=0;k<tops.length;k++){ var yt=tops[k];
           el('rect',{'x':cw.back.toFixed(3),'y':yb.toFixed(3),'width':xw.toFixed(3),'height':(yt-yb).toFixed(3),'fill':PAL.G,'stroke':INK,'stroke-width':swpx(OW),'data-cw-slab':String(k+1)},root);
           if(k>0) el('line',{'x1':(cw.back+0.10).toFixed(3),'y1':yb.toFixed(3),'x2':(cw.front-0.10).toFixed(3),'y2':yb.toFixed(3),'stroke':'#e8c15a','stroke-width':swpx(1.1),'opacity':'0.95'},root);
@@ -10461,6 +10482,31 @@
       b.title=full; b.setAttribute('aria-label',full);
       seg.appendChild(b);
     });
+    syncZoomJibTypeBtn();
+  }
+  /* v164: 가로 확대 모드 지브 종류 버튼(지브 각도 밑) — 종류가 둘 이상인 기종(showJibTypeRow)만 보인다 */
+  function syncZoomJibTypeBtn(){
+    var b=$('ovJibTypePick'), lb=$('ovJibTypePickLabel');
+    if(!b||!lb) return;
+    var on=false;
+    try{ on=!!(showJibTypeRow() && JIB_TYPES.length>1); }catch(e){ on=false; }
+    b.classList.toggle('on', on);
+    if(on){ var ty=curJibType(); lb.textContent=(ty&&(L(ty.short)||ty.id))||state.jibType||''; }
+    else lb.textContent='';
+  }
+  /* 확대 모드 지브 종류 목록에서 고른 것 — #jibTypeSeg 칩 클릭과 같은 경로 */
+  function selectZoomJibType(v){
+    if(!v || v===state.jibType) return;
+    var wasJib=state.jib;
+    state.jibType=v;
+    refreshTypeTables();
+    applyJibType(false);
+    if(showJibTypeRow() && wasJib>0 && state.jib===0 && JIB_LENS.length>1){ state.jib=Number(JIB_LENS[1]); save('jib',state.jib); }
+    if(state.jib>0) ensureJibBoom();
+    buildJibChips();
+    if(state.jib>0) syncJibChoice();
+    syncZoomJibTypeBtn();
+    render();
   }
   /* 지브 각도 줄 이름: 루핑 지브 표는 '지브 각도'가 아니라 표의 최대 권상각이다 */
   function jibAngleLabelKey(){
@@ -11409,11 +11455,13 @@
     var bm=$('zoomMakerPick'), bd=$('zoomModelPick');
     if(bm && !bm._wired){ bm._wired=1; bm.addEventListener('click',function(e){ e.stopPropagation(); openZoomPick('maker', bm); }); }
     if(bd && !bd._wired){ bd._wired=1; bd.addEventListener('click',function(e){ e.stopPropagation(); openZoomPick('model', bd); }); }
+    var bjt=$('ovJibTypePick');
+    if(bjt && !bjt._wired){ bjt._wired=1; bjt.addEventListener('click',function(e){ e.stopPropagation(); openZoomPick('jibtype', bjt); }); }
     if(!document._zpmWired){
       document._zpmWired=1;
       document.addEventListener('pointerdown', function(e){
         var mn=$('zoomPickMenu'); if(!mn || !mn.classList.contains('on')) return;
-        if(mn.contains(e.target) || (e.target.closest && e.target.closest('#zoomMakerPick, #zoomModelPick'))) return;
+        if(mn.contains(e.target) || (e.target.closest && e.target.closest('#zoomMakerPick, #zoomModelPick, #ovJibTypePick'))) return;
         closeZoomPick();
       }, true);
       window.addEventListener('resize', function(){ if(zoomPickKind) closeZoomPick(); });
@@ -11423,7 +11471,7 @@
   function closeZoomPick(){
     var mn=$('zoomPickMenu'); zoomPickKind=null;
     if(mn) mn.classList.remove('on');
-    ['zoomMakerPick','zoomModelPick'].forEach(function(id){ var b=$(id); if(b) b.setAttribute('aria-expanded','false'); });
+    ['zoomMakerPick','zoomModelPick','ovJibTypePick'].forEach(function(id){ var b=$(id); if(b) b.setAttribute('aria-expanded','false'); });
   }
   /* 화면 좌표(회전 반영) → #panel 안쪽 좌표 */
   function panelLocalRect(el){
@@ -11438,6 +11486,22 @@
     if(!mn){ mn=document.createElement('div'); mn.id='zoomPickMenu'; mn.setAttribute('role','listbox'); }
     if(zoomPickKind===kind){ closeZoomPick(); return; }
     closeZoomPick();
+    if(kind==='jibtype'){
+      mn.innerHTML='';
+      var hd=document.createElement('button'); hd.type='button'; hd.className='zpm-head';
+      hd.textContent=(typeof T==='function' && T().jibType)?T().jibType:'지브 종류'; mn.appendChild(hd);
+      JIB_TYPES.forEach(function(ty){
+        var b=document.createElement('button'); b.type='button';
+        b.className='zpm-row'+(ty.id===state.jibType?' cur':'');
+        b.textContent=L(ty.short)||ty.id; b.title=L(ty.name)||ty.id;
+        b.addEventListener('click', function(){ closeZoomPick(); selectZoomJibType(ty.id); });
+        mn.appendChild(b);
+      });
+      pnl.appendChild(mn); placeZoomPick(mn, btn);
+      zoomPickKind=kind; btn.setAttribute('aria-expanded','true');
+      var cur0=mn.querySelector('.zpm-row.cur'); if(cur0 && cur0.scrollIntoView) cur0.scrollIntoView({block:'nearest'});
+      return;
+    }
     var sel=$(kind==='maker'?'zoomMakerSelect':'zoomModelSelect');
     if(!sel) return;
     mn.innerHTML='';
@@ -11458,19 +11522,22 @@
       if(node.tagName==='OPTGROUP'){ row(node.label, true); Array.prototype.forEach.call(node.children, function(o){ row(o,false); }); }
       else if(node.tagName==='OPTION') row(node,false);
     });
-    pnl.appendChild(mn);
+    pnl.appendChild(mn); placeZoomPick(mn, btn);
+    zoomPickKind=kind; btn.setAttribute('aria-expanded','true');
+    var cur=mn.querySelector('.zpm-row.cur'); if(cur && cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
+  }
+  function placeZoomPick(mn, btn){
+    var pnl=$('panel'); if(!pnl) return;
     var r=panelLocalRect(btn);
     mn.classList.add('on');
     var maxH=Math.max(120, (pnl.offsetHeight - r.top - 10));
     mn.style.maxHeight=maxH+'px';
-    mn.style.minWidth=Math.max(140, r.w)+'px';
+    mn.style.minWidth=Math.max(120, r.w)+'px';
     mn.style.maxWidth=Math.min(pnl.offsetWidth-16, 320)+'px';
     mn.style.top=(r.top+4)+'px';
     mn.style.left='0px';
     var mw=mn.offsetWidth||150;
     mn.style.left=Math.max(6, Math.min((pnl.offsetWidth||844)-mw-6, r.left))+'px';
-    zoomPickKind=kind; btn.setAttribute('aria-expanded','true');
-    var cur=mn.querySelector('.zpm-row.cur'); if(cur && cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
   }
   function buildModelSelect(mk, keepVal){
     var sel=$('modelSelect'); if(!sel) return '';
