@@ -522,8 +522,12 @@
   /* v172 (정호 님 2026-12-28 13:02): 확대 모드에서 '지브 종류' 줄을 지브 각도 밑에서 정격하중 상자 바로 위(오른쪽 끝)로 옮기고,
      정격하중 상자는 그 줄만큼 아래로 내린다. 지브 종류 버튼이 없는 기종은 라벨·버튼 모두 숨김(종전대로). */
   html.zoom .ov-jt-wrap{position:static}
-  html.zoom .ov-jt-row{left:auto; right:8px; top:calc(100% + 4px); justify-content:flex-end}
-  html.zoom .cap-ov{max-width:210px; padding:5px 11px 7px; border-radius:11px; top:29px; right:8px}
+  /* v174 (정호 님 13:35~13:43): 지브 종류 — 왼쪽 위 코너(지브 길이 레일 바로 오른쪽) · LIEBHERR 버튼 만한 크기 · 라벨은 왼쪽 가로 */
+  html.zoom .ov-jt-row{left:58px; right:auto; top:calc(100% + 4px); justify-content:flex-start; height:30px; gap:6px}
+  html.zoom .ov-jt-lab{font-size:12px; color:#cfd8e2}
+  html.zoom #ovJibTypePick.on{height:30px; font-size:12px; padding:0 9px; border-radius:8px; background:#1b222b; border:1px solid rgba(255,255,255,.18); color:#e9eef4; min-width:104px; flex:0 0 auto}
+  html.zoom #ovJibTypePick::after{font-size:10px}
+  html.zoom .cap-ov{max-width:210px; padding:5px 11px 7px; border-radius:11px; top:8px; right:8px}
   html.zoom .cap-ov .cap-k{font-size:11.5px}
   html.zoom .cap-ov .cap-v b{font-size:42px}
   html.zoom .cap-ov .cap-v .unit{font-size:19px}
@@ -5407,7 +5411,8 @@
       sZ=sTry;
       var boomHalf=0.5*1.13*((BG2.baseDepthM||1.05))*Math.sin(Math.max(0,thZ));
       var dimOff=16.5*Math.sin(Math.max(0,Math.min(1.4,thZ)));
-      var needPad=railX-Math.min((0-xMin0Z)*sTry, (OFF+bdxZ-boomHalf-xMin0Z)*sTry, (OFF+bdxZ-xMin0Z)*sTry-dimOff);
+      var yArmZ=1e9; if(model && model.id==='liebherr-ltm-1750-9-1'){ var _ytz=(typeof curJibType==='function')?curJibType():null; if(_ytz && String(_ytz.id||'').indexOf('ty')===0) yArmZ=OFF+17.1*Math.cos(thZ)-11.2*Math.sin(thZ)-0.5; }   /* v174: 1750 Y 가이딩 틀 왼쪽 끝 — 슬라이더 레일 침범 방지 */
+      var needPad=railX-Math.min((0-xMin0Z)*sTry, (OFF+bdxZ-boomHalf-xMin0Z)*sTry, (OFF+bdxZ-xMin0Z)*sTry-dimOff, (yArmZ-xMin0Z)*sTry);
       if(needPad<=padX+0.05) break;
       padX=needPad;
     }
@@ -5550,7 +5555,8 @@
       s=sTry; Hfit=Hf;
       if(!(railPad>0)) break;
       /* 왼쪽에서 레일에게 빼앗겨도 되는 것: 선회 중심(x=0) · 붐 몸통 왼쪽 모서리 · 붐 길이 치수선(+눈금)의 왼쪽 끝 */
-      var needPad=railX-Math.min((0-xMin0)*sTry, (OFF+rtBoomBackDx(V)-boomHalf-xMin0)*sTry, (OFF+rtBoomBackDx(V)-xMin0)*sTry-dimOff);
+      var yArmN=1e9; if(model && model.id==='liebherr-ltm-1750-9-1'){ var _ytn=(typeof curJibType==='function')?curJibType():null; if(_ytn && String(_ytn.id||'').indexOf('ty')===0) yArmN=OFF+17.1*Math.cos(th)-11.2*Math.sin(th)-0.5; }   /* v174: 1750 Y 가이딩 틀 왼쪽 끝 */
+      var needPad=railX-Math.min((0-xMin0)*sTry, (OFF+rtBoomBackDx(V)-boomHalf-xMin0)*sTry, (OFF+rtBoomBackDx(V)-xMin0)*sTry-dimOff, (yArmN-xMin0)*sTry);
       if(needPad<=padX+0.05) break;
       padX=needPad;
     }
@@ -8523,7 +8529,12 @@
         var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
         var gU=el('g',{'data-ltm1750':'upper','transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
         root=gU;
-        /* v173 (정호 님 2026-12-28 13:14): 상부 운전석 창은 기복 실린더 위 레이어(UP_DEF 4번째)에서 그린다 — 여기서는 뺀다. */
+        /* v174 (정호 님 2026-12-28 13:28 흰 펜): 운전석 창 — 계단 꼭대기 오른쪽 경사면(0.42~1.21 m · 2.84~3.93 m)에 작은 파란 유리 + 얇은 검정 창틀(0.55 px). 상부 구조선은 그 위에 그려진다. */
+        if(GV.glassU && GV.glassU.length){
+          for(var gi=0; gi<GV.glassU.length; gi++){
+            el('path',{'data-window':'1','data-window-1750':'1',d:glassD(GV.glassU[gi]),fill:'url(#gGlass)',stroke:'#0d1014','stroke-width':(0.55/s).toFixed(4),'stroke-linejoin':'round'},root);
+          }
+        }
         drawList(GV.upper);
         root=pg;
       });
@@ -8550,24 +8561,25 @@
       });
       /* 4) v171 (정호 님 2026-12-28 11:46 "실린더 집어넣어 줘."): 붐 기복 실린더 — 공식 p.25 작업 자세(85°) 벡터 실측을 노란 배럴→회색 로드→붐 밑면
          클레비스(1055·1060·1070 식)로 그린다. 붐 각도·길이에 따라 붐 밑면 부착점이 따라 움직인다. */
-      UP_DEF.push(function(){
-        drawLTM1750LiftCyl();
-        /* v173 (정호 님 2026-12-28 13:14 흰 펜 표시): 운전석 창 — 계단 오른쪽 면 바로 앞·각도 호와 붐 기복 실린더 사이 경사면에 살짝만.
-           실린더 함수가 root 를 돌려놓으므로 같은 변환의 그룹을 하나 더 만들어 실린더 위 레이어에 그린다. */
-        try{
-          var GV2=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null;
-          if(GV2 && GV2.glassU && GV2.glassU.length){
-            var S0u2=slewAxisX(); var txU2=padX+(CRX+S0u2-xMin)*s; var pg2=root;
-            var g2=el('g',{'data-window-1750':'1','transform':'translate('+txU2.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
-            root=g2;
-            for(var gi2=0; gi2<GV2.glassU.length; gi2++){
-              var pts2=GV2.glassU[gi2].map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L');
-              el('path',{'data-window':'1','data-window-1750':'1',d:'M'+pts2+' Z',fill:'url(#gGlass)','stroke':'none'},root);
+      UP_DEF.push(function(){ drawLTM1750LiftCyl(); });
+      /* 2b) v174: Y 가이딩 아래 와이어 — 상부 위 레이어에서 붐 옆 동그란 피벗 원(상부 원 −2.6 m · 3.52 m)까지 내려온다 */
+      try{
+        var _yt1750b=(typeof curJibType==='function')?curJibType():null;
+        var _ytId1750b=String((_yt1750b&&_yt1750b.id)||state.jibType||'');
+        if(_ytId1750b.indexOf('ty')===0 && GV.yguide){
+          UP_DEF.push(function(){
+            /* v174 (정호 님 13:58~14:0x): 같은 노란 가이드 셰이브에서 붐 등 쪽으로 내려오는 2줄 → 붐 옆 동그란 피벗 원 근처까지 */
+            var yg2=GV.yguide, whd2=yg2.wireHead||[];
+            if(whd2.length>=3){
+              var Lb2=state.boom||0, an=yg2.anchorWorld||[-2.6,3.52];
+              var w2=Math.max(0.55,0.020*s).toFixed(2), col2=(GV.palette&&GV.palette.LG)||'#d0cece';
+              var sA=boomPt(Lb2+whd2[0][0], whd2[0][1]), sB=boomPt(Lb2+whd2[0][0], whd2[0][1]-0.16);
+              el('line',{'data-y-wire':'1','data-y-wire-k':'downA',x1:X(sA[0]).toFixed(1),y1:Y(sA[1]).toFixed(1),x2:X(an[0]).toFixed(1),y2:Y(an[1]).toFixed(1),stroke:col2,'stroke-width':w2,opacity:0.95,'stroke-linecap':'round'},root);
+              el('line',{'data-y-wire':'1','data-y-wire-k':'downB',x1:X(sB[0]).toFixed(1),y1:Y(sB[1]).toFixed(1),x2:X(an[0]+0.18).toFixed(1),y2:Y(an[1]+0.05).toFixed(1),stroke:col2,'stroke-width':w2,opacity:0.95,'stroke-linecap':'round'},root);
             }
-            root=pg2;
-          }
-        }catch(e){}
-      });
+          });
+        }
+      }catch(e){}
       if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:Math.abs(GV.cw.back), rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1750:1};
     }
     /* v171: LTM 1750-9.1 기복 실린더 — 공식 p.25(85° 작업 자세) 실측.
@@ -8609,6 +8621,96 @@
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
+      root=pg;
+    }
+    /* ---------- v174 (2026-12-28): Liebherr LTM 1500-8.1 — 공식 Technical Data p.19 Hubhöhen T 50 m 작업 자세(83°) 벡터 도해 ----------
+       · ltm_vec.js LTM1500_VEC_DRAW — p.19 작업 자세 측면도 그대로(주행 운전석 왼쪽 · CW 왼쪽 · 상부·붐 뿌리 오른쪽). 선회 중심 0 · 지면 0 · 1 m = 8.07 pt. 8축.
+       · 붐 동적: 피벗 −0.61 m · 높이 3.05 m(붐 축 기울기 실측 83.1°), 최대 84 m · 최대 각도 83°.
+       · 카운터웨이트 p.19 실측 6판(−6.53…−4.05 m · 2.68…4.02 m) + 받침 트레이. 기복 실린더 p.19 실측 — 공식 그림처럼 붐 뒤 레이어에 그린다.
+       · 아웃트리거 펼침은 p.19 그림 그대로 carrier 벡터에 포함. */
+    function drawLTM1500Vec(){
+      var GV=(typeof window!=='undefined' && window.LTM1500_VEC_DRAW)?window.LTM1500_VEC_DRAW:null; if(!GV) return;
+      var PAL=GV.palette, W=GV.wheel;
+      var S0u=slewAxisX();
+      var INK='#0d1014', OW=0.55, DW=0.30;
+      function swpx(px){ return (px/s).toFixed(5); }
+      var pKeep=root;
+      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(it[0]) o['fill-rule']='evenodd';
+          el('path',o,root); } }
+      function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
+      /* 1) 하부 carrier (주행 운전석 왼쪽 끝 −12.9 m · 8축 · 아웃트리거 펼침 포함) */
+      var txC=padX+(CRX-SX_SHIFT-xMin)*s;
+      var gC=el('g',{'data-ltm1500':'carrier','transform':'translate('+txC.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=gC;
+      for(var gi=0;gi<GV.glassC.length;gi++) el('path',{'data-window':'1',d:glassD(GV.glassC[gi]),fill:'url(#gGlass)','stroke':'none'},root);
+      drawList(GV.carrier);
+      root=pKeep;
+      (function(){
+        var mk=function(attrs,xd,hd){ var g=gnew(attrs); el('circle',{cx:X(xd).toFixed(1),cy:Y(hd).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},g); return g; };
+        mk({'data-turntable':'1'},0,2.10); mk({'data-brand-band':'1'},-4.9,2.0);
+        for(var i=0;i<W.axles.length;i++){ var fxw=W.axles[i];
+          var wg=gnew({'data-wheel':'1','data-axle-x':String(fxw),'data-axle-i':String(i),'data-wheel-i':String(i)});
+          el('circle',{cx:X(fxw).toFixed(1),cy:Y(W.r).toFixed(1),r:(W.r*s).toFixed(1),fill:'none',stroke:'none',opacity:'0'},wg); }
+        mk({'data-pivot-pin':'1','data-pin-x':String(GV.pivot.x),'data-pin-y':String(GV.pivot.h)},GV.pivot.x,GV.pivot.h);
+      })();
+      /* 2) 상부(작업 자세) + 상부 운전석 창 */
+      UP_DEF.push(function(){
+        var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+        var gU=el('g',{'data-ltm1500':'upper','transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+        root=gU;
+        for(var gi=0;gi<GV.glassU.length;gi++) el('path',{'data-window':'1',d:glassD(GV.glassU[gi]),fill:'url(#gGlass)','stroke':'none'},root);
+        drawList(GV.upper);
+        root=pg;
+      });
+      /* 3) 카운터웨이트 6판 + 받침 트레이 (p.19 실측) */
+      UP_DEF.push(function(){
+        var cw=GV.cw, pg=root; var txU=padX+(CRX+S0u-xMin)*s;
+        var tops=cw.tops||[]; var topH=tops.length?tops[tops.length-1]:cw.base;
+        var gCW=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-back':String(cw.back),'data-cw-front':String(cw.front),'data-cw-top':String(topH),'data-cw-base':String(cw.base),'data-cw-slabs':String(tops.length),
+          'transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'});
+        root=gCW;
+        var xw=cw.front-cw.back, yb=cw.base;
+        if(cw.tray){ var tr=cw.tray;
+          el('rect',{'x':tr.x0.toFixed(3),'y':tr.h0.toFixed(3),'width':(tr.x1-tr.x0).toFixed(3),'height':(tr.h1-tr.h0).toFixed(3),'fill':PAL.Y,'stroke':INK,'stroke-width':swpx(OW),'data-cw-tray':'1'},root);
+        }
+        for(var k=0;k<tops.length;k++){ var yt=tops[k];
+          el('rect',{'x':cw.back.toFixed(3),'y':yb.toFixed(3),'width':xw.toFixed(3),'height':(yt-yb).toFixed(3),'fill':PAL.G,'stroke':INK,'stroke-width':swpx(OW),'data-cw-slab':String(k+1)},root);
+          if(k>0) el('line',{'x1':(cw.back+0.10).toFixed(3),'y1':yb.toFixed(3),'x2':(cw.front-0.10).toFixed(3),'y2':yb.toFixed(3),'stroke':'#e8c15a','stroke-width':swpx(1.1),'opacity':'0.95'},root);
+          cwEmboss(cw.back+0.05, cw.front-0.05, yb, yt);
+          yb=yt; }
+        root=pg;
+      });
+      /* 4) 기복 실린더 — 붐보다 먼저(공식 p.19 처럼 실린더 윗동이 붐 뒤로 가린다) */
+      drawLTM1500LiftCyl();
+      if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:Math.abs(GV.cw.back), rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1500:1};
+    }
+    function drawLTM1500LiftCyl(){
+      var GV=(typeof window!=='undefined' && window.LTM1500_VEC_DRAW)?window.LTM1500_VEC_DRAW:null; if(!GV) return;
+      var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
+      var S0u=slewAxisX();
+      var ca=Math.cos(th), sa=Math.sin(th);
+      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];   /* 붐 축 좌표 u·v(+) → 붐에 붙은 핀 */
+      var B=CYL.base;
+      var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
+      function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
+      var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+      var g=el('g',{'data-cylinder':'lift','data-cyl-ax':B[0].toFixed(3),'data-cyl-ay':B[1].toFixed(3),
+        'data-cyl-bx':P[0].toFixed(3),'data-cyl-by':P[1].toFixed(3),'data-cyl-u':Number(CYL.u).toFixed(3),'data-cyl-1500':'1',
+        'data-cyl-len':len.toFixed(3),'data-cyl-boomdeg':(angleDeg||0).toFixed(2),
+        'transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=g;
+      function swpx(px){ return (px/s).toFixed(5); }
+      function poly(pts,fill,stroke,px,attrs){ var o=attrs||{}; o.points=pts.map(function(q){return q[0].toFixed(3)+','+q[1].toFixed(3);}).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=swpx(px||0.55); o['stroke-linejoin']='round'; return el('polygon',o,root); }
+      poly([pt(CYL.basePlateT[0],CYL.basePlateW/2),pt(CYL.basePlateT[1],CYL.basePlateW/2),pt(CYL.basePlateT[1],-CYL.basePlateW/2),pt(CYL.basePlateT[0],-CYL.basePlateW/2)],PAL.Y,INK,0.55,{'data-cyl-base':'1'});
+      var blen=Math.min(CYL.barrelLen, len*0.92);
+      poly([pt(0,CYL.barrelW/2),pt(blen,CYL.barrelW/2),pt(blen,-CYL.barrelW/2),pt(0,-CYL.barrelW/2)],PAL.Y,INK,0.55,{'data-cyl-tube':'1'});
+      var r0=blen+0.10;
+      poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
+      poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
     function drawAC553(){
@@ -8855,6 +8957,7 @@
       if(model && model.id==='liebherr-ltm-1070-4-2' && typeof window!=='undefined' && window.LTM1070_VEC_DRAW){ drawLTM1070Vec(); return; }   /* v144: LTM 1070-4.2 — 공식 Hubhöhen 7쪽 삽화 벡터 1:1 도해 */
       if(model && model.id==='liebherr-ltm-11200-9-1' && typeof window!=='undefined' && window.LTM11200_VEC_DRAW){ drawLTM11200Vec(); return; }   /* v162: LTM 11200-9.1 — 공식 p.4 Maße 벡터 도해(9축·1200 t) */
       if(model && model.id==='liebherr-ltm-1750-9-1' && typeof window!=='undefined' && window.LTM1750_VEC_DRAW){ drawLTM1750Vec(); return; }   /* v164: LTM 1750-9.1 — 공식 p.4 Maße 벡터 도해(9축·750 t) */
+      if(model && model.id==='liebherr-ltm-1500-8-1' && typeof window!=='undefined' && window.LTM1500_VEC_DRAW){ drawLTM1500Vec(); return; }   /* v174: LTM 1500-8.1 — 공식 p.19 Hubhöhen 작업 자세 벡터 도해(8축·500 t) */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않고 앞 캡 하나만. */
       var singleCab=!!(V.singleCab)||!!(G&&G.singleCab);
@@ -9717,7 +9820,7 @@
     var BOOMF=['url(#gBoom)','#ffb22c','#f9a400','#f39e00','#ed9800','#e89200','#e28c00','#dc8600','#d68000'];   /* v108: 공식 삽화 오렌지(#faa002) 계열 */
     /* v144 (2026-12-27 정호 님 "지금 LTM 1055-3.1 진짜 멋지게 했잖아. 그 붐 때는 약간 색깔이 틀리거든. 색깔을 똑같이 맞춰 줄 수 있어, 붐 때도?"):
        liebherr-ltm-1055-3-1 한 기종만 붐 채움·칼라·붐 헤드 블록을 차체(ltm1055_vec 팔레트 Y #faa002)와 같은 평면 노랑으로 통일. 다른 기종은 종전 BOOMF 그대로. */
-    var BOOM_FLAT={ 'liebherr-ltm-1055-3-1':1, 'liebherr-ltm-11200-9-1':1, 'liebherr-ltm-1750-9-1':1 }[(String((model&&model.id)||''))]?((typeof window!=='undefined' && ((model.id==='liebherr-ltm-11200-9-1' && window.LTM11200_VEC_DRAW)||(model.id==='liebherr-ltm-1750-9-1' && window.LTM1750_VEC_DRAW)))?((model.id==='liebherr-ltm-11200-9-1')?window.LTM11200_VEC_DRAW.palette.Y:window.LTM1750_VEC_DRAW.palette.Y):'#faa002'):null;   /* v165: 11200·1750 도해 몸체와 같은 평면 노랑(진한 노랑 하나) — 1055 와 동일 */
+    var BOOM_FLAT={ 'liebherr-ltm-1055-3-1':1, 'liebherr-ltm-11200-9-1':1, 'liebherr-ltm-1750-9-1':1, 'liebherr-ltm-1500-8-1':1 }[(String((model&&model.id)||''))]?((typeof window!=='undefined' && ((model.id==='liebherr-ltm-11200-9-1' && window.LTM11200_VEC_DRAW)||(model.id==='liebherr-ltm-1750-9-1' && window.LTM1750_VEC_DRAW)||(model.id==='liebherr-ltm-1500-8-1' && window.LTM1500_VEC_DRAW)))?((model.id==='liebherr-ltm-11200-9-1')?window.LTM11200_VEC_DRAW.palette.Y:((model.id==='liebherr-ltm-1500-8-1')?window.LTM1500_VEC_DRAW.palette.Y:window.LTM1750_VEC_DRAW.palette.Y)):'#faa002'):null;   /* v165: 11200·1750 도해 몸체와 같은 평면 노랑(진한 노랑 하나) — 1055 와 동일 */
     function boomPt(u,v){ var ca=Math.cos(th), sa=Math.sin(th); return [OFFD+u*ca-v*sa, PIVH+u*sa+v*ca]; }   /* u=축 방향(m), v=위쪽 법선(+) — v75: OFFD */
     function boomLine(u1,v1,u2,v2,stroke,w,op,attrs){
       var p=boomPt(u1,v1), q=boomPt(u2,v2), o=attrs||{};
@@ -9924,27 +10027,28 @@
             o['data-y-arm']='1';
             el('path',o,root);
           }
-          /* 와이어 — 밝은 회색 #d0cece */
+          /* 와이어 — 밝은 회색 #d0cece · 가는 선(stroke)만 · v174: 두께 50% · 셰이브↔Y 끝 루프 2가닥 · 아래 1가닥은 상부 뒤 UP_DEF 로 */
           var Lb=state.boom||0;
-          var wh=Math.max(1.15,0.040*s);
+          var wh=Math.max(0.55,0.020*s);
           function yln(p,q,col,w,op,attrs){
             var o=attrs||{};
             o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1);
             o.stroke=col; o['stroke-width']=w; o.opacity=(op==null?1:op); o['stroke-linecap']='round';
             return el('line',o,root);
           }
-          var whd=YG.wireHead||[], wbr=YG.wireRear||[];
+          var whd=YG.wireHead||[];
           if(whd.length>=3){
-            var h0=boomPt(Lb+whd[0][0], whd[0][1]), h1=boomPt(whd[1][0], whd[1][1]), h2=boomPt(whd[2][0], whd[2][1]);
-            yln(h0,h1,WCOL,wh,0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
-            yln(h1,h2,WCOL,wh,0.95,{'data-y-wire':'1','data-y-wire-k':'headEye'});
-          }
-          if(wbr.length>=2){
-            var r0=boomPt(wbr[0][0], wbr[0][1]);
-            var anc=YG.anchorWorld||[wbr[1][0], wbr[1][1]];
-            yln(r0,[anc[0],anc[1]],WCOL,(wh*1.3).toFixed(2),0.98,{'data-y-wire':'1','data-y-wire-k':'rear'});
-            el('line',{'data-y-anchor':'1',x1:X(anc[0]).toFixed(1),y1:Y(anc[1]).toFixed(1),x2:X(anc[0]).toFixed(1),y2:Y(4.983).toFixed(1),stroke:WCOL,'stroke-width':(wh*1.2).toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
-            el('circle',{'data-y-anchor':'1',cx:X(anc[0]).toFixed(1),cy:Y(anc[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
+            var h0=boomPt(Lb+whd[0][0], whd[0][1]);                      /* 붐 머리 노란 가이드 셰이브 */
+            var h1=boomPt(whd[1][0], whd[1][1]), h2=boomPt(whd[2][0], whd[2][1]);
+            var h0b=boomPt(Lb+whd[0][0], whd[0][1]-0.16);               /* 돌아오는 가닥 — 셰이브 아래쪽 */
+            yln(h0,h1,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
+            yln(h0b,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headB'});
+            yln(h1,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headEye'});
+            /* v174: 붐 머리 노란 가이드 셰이브 블록 + 초록 풀리(공식 캡처) — 와이어가 이 셰이브에서 돌아간다 */
+            el('circle',{'data-y-sheave':'1',cx:X(h0[0]).toFixed(1),cy:Y(h0[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+            var h0m=boomPt(Lb+whd[0][0], whd[0][1]-0.08);
+            el('circle',{cx:X(h0m[0]).toFixed(1),cy:Y(h0m[1]).toFixed(1),r:Math.max(0.7,0.07*s).toFixed(1),fill:INK},root);
+
           }
           root=pgY;
         })();
@@ -10183,13 +10287,16 @@
     root.insertBefore(rrect,rtxt);
     }   /* v154: 접힘 자세(뒤쪽 눕힘)에서는 작업반경 R 치수선을 그리지 않는다 */
     var arcR=Math.min(26, Math.max(14,0.9*s*2));
+    /* v174 (정호 님 13:29·13:40·13:41): LTM 1750-9.1 각도 호·숫자가 크레인·실린더·계단·유리와 겹치지 않게 — 붐 기복 실린더 부착점(붐 축 u 8.73 = 반지름 8.76 m)보다 바깥 반지름 8.9 m 로 키운다(모든 각도에서 실린더·상부 바깥) */
+    if(model && model.id==='liebherr-ltm-1750-9-1') arcR=8.9*s;
     if(!FOLD_DRAW){
     var ax=X(OFFD)+arcR, ay=Y(PIVH);
     var bx2=X(OFFD)+arcR*Math.cos(th), by2=Y(PIVH)-arcR*Math.sin(th);
     el('path',{d:'M '+ax.toFixed(1)+' '+ay.toFixed(1)+' A '+arcR.toFixed(1)+' '+arcR.toFixed(1)+' 0 0 0 '+bx2.toFixed(1)+' '+by2.toFixed(1),
       fill:'none',stroke:'#5bc0ff','stroke-width':1.1,opacity:.85},root);
     /* v55: 붐 각도·지브 각도·건물높이 라벨은 모두 10px 한 가지로 통일. */
-    var _baEl0=el('text',{x:(X(OFFD)+(arcR+11)*Math.cos(th/2)+3).toFixed(1),y:(Y(PIVH)-(arcR+11)*Math.sin(th/2)+3.6).toFixed(1),fill:'#8ad3ff','font-size':10,'font-weight':'700','font-family':'Barlow Condensed, Pretendard, sans-serif'},root);
+    var _angLbl=(model && model.id==='liebherr-ltm-1750-9-1')?Math.max(0.25, th-0.16):th/2;   /* v174: 1750 은 호 끝(붐 쪽) 바깥 */
+    var _baEl0=el('text',{x:(X(OFFD)+(arcR+12)*Math.cos(_angLbl)+3).toFixed(1),y:(Y(PIVH)-(arcR+12)*Math.sin(_angLbl)+3.6).toFixed(1),fill:'#8ad3ff','font-size':10,'font-weight':'700','font-family':'Barlow Condensed, Pretendard, sans-serif'},root);
     _baEl0.textContent=Math.round(angleDeg)+'°';
     _v55BaInf={el:_baEl0, x0:Number(_baEl0.getAttribute('x')), y0:Number(_baEl0.getAttribute('y'))};
     }else{ _v55BaInf=null; }   /* v154: 접힘 자세에서는 붐 각도 호를 그리지 않는다 */
