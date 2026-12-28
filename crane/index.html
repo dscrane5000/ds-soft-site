@@ -11062,6 +11062,17 @@
          와이어: ① 윈치(붐 뿌리 뒤 상부)에서 붐 등 쪽 위로 올라와 ② 위 셰이브를 돌아(둘레 감김) ③ 아래 셰이브로 넘어가 감기고
          ④ 아래 셰이브 양쪽에서 수직으로 2가닥 내려와 후크 블록에 닿는다. 두 셰이브 사이(가운데)로 와이어가 지나가지 않는다.
        · 지브 종류(접힘/펼침)와 무관하게 같은 도해다. 지브를 펼치면 이 머리 위/옆에 지브가 얹힌다. */
+    /* ---------- v190 (정호 님 공통 지시): 붐 머리 셰이브 2개(위=뒤 · 아래=앞) + 권상 와이어 + 2가닥 후크 ----------
+       · 공식 LTM 1500-8.1 p.19(T 50 m·83°) 실측을 붐 끝 단면 두께 비율로 환산(붐 축 좌표 u·v):
+         위(뒤) 셰이브 (L−0.28·d, +0.54·d) · 아래(앞) 셰이브 (L−0.10·d, −0.58·d) · 반지름 0.27·d   (d = 붐 끝 단면 두께×1.16)
+         와이어: ① 윈치(붐 뿌리 뒤 상부)에서 붐 등 쪽 위로 올라와 ② 위 셰이브를 돌아(둘레 감김) ③ 아래 셰이브로 넘어가 감기고
+         ④ 아래 셰이브 양쪽에서 수직으로 2가닥 내려와 후크 블록에 닿는다. 두 셰이브 사이(가운데)로 와이어가 지나가지 않는다.
+       · 지브 종류(접힘/펼침)와 무관하게 같은 도해다. 지브를 펼치면 이 머리 위/옆에 지브가 얹힌다.
+       · v193 (2026-12-28 정호 님 "리브헤르만 와이어 표시하고 다른 차종은 다 빼줘 원 위치 해줘"): 이 도해는 리브헤르(liebherr-) 기종에만.
+       · v193b (정호 님 "리브헤르도 350톤 이하는 다 빼줘 원위치 해줘"): 리브헤르 350톤 초과(1400·1500·1750·11200)만 유지.
+         타 제조사(타다노·카토·코벨코·데마그) + 리브헤르 350톤 이하(1350·1300·1250·1230·1160·…·1055·1030 등)는 v189(f28b1ed) 원래 도해(붐 끝 일자 와이어 1줄 · 밝은 회색 후크) 그대로. */
+    var _cT190=Number((model&&model.capacityClassT)||(meta&&meta.capacityClassT)||0);
+    var _HEAD190=(meta && String(meta.id||'').indexOf('liebherr-')===0 && _cT190>350);   /* v193b: 리브헤르 350톤 초과(1400·1500·1750·11200)만 — 350톤 이하·타 제조사는 v189 원복 */
     var _dHead=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)])*1.16;
     var _shR=Math.max(0.45,0.27*_dHead);
     /* v191: 지브를 펼쳤으면 이 머리 도해(셰이브 2개·와이어·후크)는 지브 끝(tipX,tipY)으로 옮겨 간다 — 지브 각도(th−jr) 축 기준 */
@@ -11069,52 +11080,61 @@
     function _hp(du,dv){ return [tipX+du*_caH-dv*_saH, tipY+du*_saH+dv*_caH]; }
     var _sh1=_hp(-0.28*_dHead, 0.54*_dHead);   /* 위(뒤) 셰이브 */
     var _sh2=_hp(-0.10*_dHead, -0.58*_dHead);  /* 아래(앞) 셰이브 */
-    var _sh1x=X(_sh1[0]), _sh1y=Y(_sh1[1]), _sh2x=X(_sh2[0]), _sh2y=Y(_sh2[1]), _shRs=Math.max(1.5,_shR*s);
+    var _sh1x=0, _sh1y=0, _sh2x=0, _sh2y=0, _shRs=Math.max(1.5,_shR*s);
     var _YHead=BOOM_FLAT||'#faa002';
-    [['upper',_sh1x,_sh1y],['lower',_sh2x,_sh2y]].forEach(function(q){
-      el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
-      el('circle',{'data-head-sheave-hub':'1',cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
-    });
-    /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 */
-    var hbx0=_sh2x, hbBot=Y(loadH);
+    if(_HEAD190){
+      _sh1x=X(_sh1[0]); _sh1y=Y(_sh1[1]); _sh2x=X(_sh2[0]); _sh2y=Y(_sh2[1]);
+      [['upper',_sh1x,_sh1y],['lower',_sh2x,_sh2y]].forEach(function(q){
+        el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
+        el('circle',{'data-head-sheave-hub':'1',cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
+      });
+    }
+    /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
+    var hbx0=_HEAD190?_sh2x:X(tipX), hbBot=Y(loadH);
     /* 로프 길이(팁→훅 최저점) 안에 훅 블록+갈고리가 다 들어가게: 그래도 짧은 자세에서는 훅을 같은 비율로 줄인다 */
-    var ropeLen=Math.max(0,hbBot-_sh2y), hkScale=1;
+    var ropeLen=Math.max(0,hbBot-(_HEAD190?_sh2y:Y(tipY))), hkScale=1;
     if(hk+hbh>ropeLen-0.30){ hkScale=Math.max(0.55,(ropeLen-0.30)/(hk+hbh)); hbw*=hkScale; hbh*=hkScale; hk*=hkScale; }
     var yBlkBot=hbBot-hk, hbTop=yBlkBot-hbh;
     var rw=Math.max(0.9,0.065*s);
-    /* ①~④ 권상 와이어: 윈치(W0) → 위 셰이브 둘레 → 아래 셰이브 왼쪽 접선 → 아래 셰이브 위 반원 → 오른쪽 접선 → 수직 2가닥 */
-    (function(){
-      var WCOL='#dfe6ec';
-      var pt1=function(a,rr){ var q=_hp(-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
-      var W0=[X(OFFD-2.10), Y(PIVH+0.90)];
-      var d='M '+W0[0].toFixed(1)+' '+W0[1].toFixed(1);
-      var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
-      for(var a=140;a>=-30;a-=17){ p=pt1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
-      /* 위 셰이브 오른쪽 → 아래 셰이브 왼쪽 접선 */
-      d+=' L '+(_sh2x-_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
-      /* 아래 셰이브 위 반원(왼쪽 접선 → 꼭대기 → 오른쪽 접선) */
-      d+=' A '+_shRs.toFixed(2)+' '+_shRs.toFixed(2)+' 0 0 1 '+(_sh2x+_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
-      /* 오른쪽 가닥: 아래 셰이브 오른쪽 접선 → 후크 블록 위 */
-      var yEnd=hbTop+hbh*0.24;
-      d+=' L '+(_sh2x+_shRs).toFixed(1)+' '+yEnd.toFixed(1);
-      el('path',{'data-tip':'1','data-rope':'1','data-rope-k':'main',d:d,fill:'none',stroke:WCOL,'stroke-width':rw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-      /* 왼쪽 가닥: 아래 셰이브 왼쪽 접선 → 후크 블록 위 */
-      el('line',{'data-tip':'1','data-rope':'1','data-rope-k':'left',x1:(_sh2x-_shRs).toFixed(1),y1:_sh2y.toFixed(1),x2:(_sh2x-_shRs).toFixed(1),y2:yEnd.toFixed(1),stroke:WCOL,'stroke-width':rw},root);
-    })();
-    window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw,
-      sheaveUpper:[_sh1x,_sh1y], sheaveLower:[_sh2x,_sh2y], sheaveR:_shRs, ropeStrands:2};
+    if(_HEAD190){
+      /* ①~④ 권상 와이어: 윈치(W0) → 위 셰이브 둘레 → 아래 셰이브 왼쪽 접선 → 아래 셰이브 위 반원 → 오른쪽 접선 → 수직 2가닥 */
+      (function(){
+        var WCOL='#dfe6ec';
+        var pt1=function(a,rr){ var q=_hp(-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
+        var W0=[X(OFFD-2.10), Y(PIVH+0.90)];
+        var d='M '+W0[0].toFixed(1)+' '+W0[1].toFixed(1);
+        var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
+        for(var a=140;a>=-30;a-=17){ p=pt1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
+        /* 위 셰이브 오른쪽 → 아래 셰이브 왼쪽 접선 */
+        d+=' L '+(_sh2x-_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
+        /* 아래 셰이브 위 반원(왼쪽 접선 → 꼭대기 → 오른쪽 접선) */
+        d+=' A '+_shRs.toFixed(2)+' '+_shRs.toFixed(2)+' 0 0 1 '+(_sh2x+_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
+        /* 오른쪽 가닥: 아래 셰이브 오른쪽 접선 → 후크 블록 위 */
+        var yEnd=hbTop+hbh*0.24;
+        d+=' L '+(_sh2x+_shRs).toFixed(1)+' '+yEnd.toFixed(1);
+        el('path',{'data-tip':'1','data-rope':'1','data-rope-k':'main',d:d,fill:'none',stroke:WCOL,'stroke-width':rw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+        /* 왼쪽 가닥: 아래 셰이브 왼쪽 접선 → 후크 블록 위 */
+        el('line',{'data-tip':'1','data-rope':'1','data-rope-k':'left',x1:(_sh2x-_shRs).toFixed(1),y1:_sh2y.toFixed(1),x2:(_sh2x-_shRs).toFixed(1),y2:yEnd.toFixed(1),stroke:WCOL,'stroke-width':rw},root);
+      })();
+      window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw,
+        sheaveUpper:[_sh1x,_sh1y], sheaveLower:[_sh2x,_sh2y], sheaveR:_shRs, ropeStrands:2};
+    } else {
+      /* v189 그대로: 와이어 한 줄 — 팁 중앙(X(tipX))에서 훅 블록 위까지 수직 일자 실선 */
+      el('line',{'data-tip':'1','data-rope':'1',x1:hbx0.toFixed(1),y1:Y(tipY).toFixed(1),x2:hbx0.toFixed(1),y2:(hbTop+hbh*0.24).toFixed(1),stroke:'#dfe6ec','stroke-width':rw},root);
+      window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw};
+    }
     /* 훅 블록 — 모두 중심선 대칭 */
     var hkg=el('g',{'data-hook':'1'},root); var pvh=root; root=hkg;
     /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
     var KR10=(meta&&meta.id==='kato-mr-100lsp-v');
-    /* v190 (정호 님 "후크를 흰색으로 만들지 말고 진한 회색으로"): 기본 후크 블록 = 진한 회색, 갈고리 = 검정 */
-    var HKC=KR10?{eye:'#e0a092',plate:'#b93a2c',sheave:'#6d241c',ring:'#f2b3a8',hook:'#a02c22',hi:'#f2b3a8'}:{eye:'#5a6570',plate:'#454f5a',sheave:'#1e252d',ring:'#8d9aa8',hook:'#0d1014',hi:'#7d8a98'};
+    /* v190 (정호 님 "후크를 흰색으로 만들지 말고 진한 회색으로"): 리브헤르 기본 후크 블록 = 진한 회색, 갈고리 = 검정. 타 제조사는 v189 밝은 회색 그대로(v193). */
+    var HKC=KR10?{eye:'#e0a092',plate:'#b93a2c',sheave:'#6d241c',ring:'#f2b3a8',hook:'#a02c22',hi:'#f2b3a8'}:(_HEAD190?{eye:'#5a6570',plate:'#454f5a',sheave:'#1e252d',ring:'#8d9aa8',hook:'#0d1014',hi:'#7d8a98'}:{eye:'#a9b5c2',plate:'#7d8b99',sheave:'#2f3945',ring:'#c8d2dc',hook:'#b9c5d2',hi:'#eef2f6'});
     /* 상단 아이(셰이브 연결 고리) */
     el('rect',{x:(hbx0-hbw*0.20).toFixed(1),y:(hbTop-hbh*0.10).toFixed(1),width:(hbw*0.40).toFixed(1),height:(hbh*0.16).toFixed(1),rx:0.8,
-      fill:HKC.eye,stroke:'#9aa7b4','stroke-width':0.4},root);
+      fill:HKC.eye,stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4},root);
     /* 옆판 */
     el('rect',{x:(hbx0-hbw/2).toFixed(1),y:hbTop.toFixed(1),width:hbw.toFixed(1),height:hbh.toFixed(1),
-      fill:HKC.plate,stroke:'#9aa7b4','stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
+      fill:HKC.plate,stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
     /* 셰이브 2개(도르래) — 초소형이라 실루엣 위주로 간략화, 중심선 대칭(-0.20·+0.20) */
     var shR=hbw*0.20, shY=hbTop+hbh*0.46;
     [-0.20,0.20].forEach(function(dx,si){
@@ -11122,7 +11142,7 @@
       el('circle',{'data-sheave':'1','data-sheave-dx':String(dx),cx:sx0.toFixed(1),cy:shY.toFixed(1),r:shR.toFixed(1),fill:HKC.sheave,stroke:HKC.ring,'stroke-width':0.45},root);
       el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:HKC.ring},root);
     });
-    el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:'#9aa7b4','stroke-width':0.4,opacity:.9},root);
+    el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:(_HEAD190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4,opacity:.9},root);
     /* 훅 갈고리 — 중심선(hbx0) 바로 아래 둥근 새들(반원에 가까운 바닥 호)과 좌우 같은 높이의 어깨·팁(좌우 대칭 U자).
        팁 높이는 블록 밑에서 0.14hk(≤ 0.5hk)로 낮게 마무리, 열린 틈은 그 팁 사이의 짧은 틈.
        정호 님 지시 2026-12-21 20:09: "밑에 걸 수 있는 거리가 자연스럽게 돼야 되는데 한쪽으로 올라가 있어 — 좌우 대칭 둥근 새들로". */
