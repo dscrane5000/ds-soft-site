@@ -10571,7 +10571,7 @@
       if(_GV13 && _GV13.yguide && _ytId13.indexOf('ty')===0){
         (function(){
           var YG=_GV13.yguide, PALY=_GV13.palette||{};
-          var YCOL=PALY.Y||'#faa002', WCOL=PALY.LG||'#d0cece', INK='#0d1014';
+          var YCOL=PALY.Y||'#faa002', WCOL='#dfe6ec', INK='#0d1014';   /* v194: 1350 와이어 색을 다른 기종 흰 와이어(#dfe6ec)와 통일 */
           var yg=el('g',{'data-yguiding':'1','data-yguide-1350':'1'},root); var pgY=root; root=yg;
           function uvpath(dstr){
             var toks=String(dstr).match(/[MLZ]|-?\d+\.?\d*/g)||[], out='', cmd='', k=0;
@@ -10970,7 +10970,7 @@
         var wCh=Math.max(0.95,0.085*s);
         jibLine(a,h0,b,h1,JP.main,wCh,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
         jibLine(a,-h0,b,-h1,JP.main,wCh,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
-        var bays=Math.max(3,Math.round((b-a)/Math.max(0.8,jd*2.4)));
+        var bays=Math.max(3,Math.round((b-a)/Math.max(0.8,jd*((model&&model.id==='liebherr-ltm-1350-6-1')?1.2:2.4))));   /* v194: 1350-6.1 지브 격자 대각재 촘촘히(공식 p.24 TF 지브 — 긴 지그재그가 와이어처럼 보이지 않게) */
         for(var bi=0; bi<bays; bi++){
           var u0=a+(b-a)*bi/bays, u1=a+(b-a)*(bi+1)/bays;
           var t0=h0+(h1-h0)*bi/bays, t1=h0+(h1-h0)*(bi+1)/bays;
@@ -11008,6 +11008,12 @@
       window.__v65JibSecs=jlens.length; window.__v65JibStages=jStageEnds.length;
       /* 밑동 칼라(핀 연결부) */
       if(jl>0.3){ jibLine(0.10, jd*0.56, 0.10, -jd*0.56, JP.deep, Math.max(0.9,0.06*s), 0.95, {'data-jib-collar':'1'}); }
+      /* v194: 1350-6.1 지브 펼침 — 권상 와이어가 지브 안쪽 대각재와 겹쳐 X자로 꼬여 보이던 것 → 붐 머리(지브 밑동)에서 지브 끝 셰이브까지
+         지브 윗현 바깥을 따라 곧은 한 줄로 올라간다(공식 p.24 TF 지브: 얇은 권상 로프가 지브 위쪽 현 밖으로 나란히). */
+      if(model && model.id==='liebherr-ltm-1350-6-1' && jl>0.3){
+        var _jw0=jibHalfAt(0.04)+0.07, _jw1=jibHalfAt(jl)+0.07;
+        jibLine(0.04, _jw0, jl-0.02, _jw1, '#dfe6ec', Math.max(0.95,0.06*s), 0.98, {'data-jib-wire':'1','data-jib-wire-k':'hoist'});
+      }
       /* 지브 헤드(시브) */
       if(jl>0.25){
         var jhd=jd*JIB_TIP_RATIO*1.55;
