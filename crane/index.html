@@ -6944,8 +6944,7 @@
       for(var li=0;li<GV.lines.length;li++){
         var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
         if(my>=1.30 && mx>=-2.45 && mx<=2.00){
-          /* v167: 흰 펜 X 영역(뒤쪽 카운터웨이트·몸통 아래 빈 삼각형)의 잔선 제거 */
-          if(GV.id==='tadano-gr-160n-1' && (mx < -2.26 || (my>1.42 && mx <= -0.38 && !gr160InPoly(mx*100,my*100,GR160N1_OFF)))) continue;
+          /* v168: v167 필터 해제 — 노란 엔진 박스 안쪽 잔선은 은은하게 그대로 둔다 */
           upSeg.push(sg);
         } else lowSeg.push(sg);
       }
@@ -6977,8 +6976,8 @@
            상부 폴리곤에서는 운전석 뒤 엔진·카운터웨이트 윗면 높이(2.66 m)로 낮춘다. 뒤쪽 꼭대기가 운전석 지붕(3.12 m)보다 0.46 m 아래로 내려온다. */
         for(var ci4=0;ci4<GV.upper.cab.length;ci4++){
           var cabP=GV.upper.cab[ci4];
-          /* v167: GR-160N-1 상부 몸통 = 공식 폴리곤 그대로(꼭대기 뒤 블록 3.05~3.13 m 포함 — v159 의 2.66 낮춤 취소), 외곽만 검정 실선 */
-          if(GV.id==='tadano-gr-160n-1' && cabP && cabP.length>6 && cabP[0][0]===-210){
+          /* v168: GR-160N-1 — 공식 도면 p.16 실측 실루엣(블록 꼭대기 3.03 m · 31° 사선 · 골짜기 2.65 · 운전석 뒤 50° 상승 · 지붕) + 흰 펜 노란 엔진 박스(뒤·아래) 모두 노랑 채움·검정 외곽 */
+          if(GV.id==='tadano-gr-160n-1'){
             p2(cabP,'url(#gDeck)','#0b0e12',S_OUT+0.15,null,11);
             continue;
           }
@@ -7020,9 +7019,9 @@
         /* v167: v166 에서 검정 실선으로 바꿨다가 잔선까지 진해져 지저분해진 것 되돌림 — 내부 잔선은 v165 처럼 은은한 회색 */
         el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
         if(GV.id==='tadano-gr-160n-1'){
-          /* v167 (정호 님 10:22 "흰 동그라미는 몸통 뒤쪽 판 위에 검정 점으로"): 붐 피벗 핀 — 공식 외관도 실측 (−1.94 m, 2.44 m) 검정 점 */
-          var pinG=gnew({'data-pivot-pin':'1','data-pin-x':'-1.94','data-pin-y':'2.44'});
-          el('circle',{'data-pin-dot':'1',cx:SXf(-1.94).toFixed(1),cy:Y(2.44).toFixed(1),r:Math.max(0.9,0.055*s),fill:'#0b0e12'},pinG);
+          /* v168: 흰 펜 동그라미 자리 — 공식 p.16 벡터 실측 핀 (fx −2.03 m · 높이 2.92 m) 검정 점 */
+          var pinG=gnew({'data-pivot-pin':'1','data-pin-x':'-2.03','data-pin-y':'2.92'});
+          el('circle',{'data-pin-dot':'1',cx:SXf(-2.03).toFixed(1),cy:Y(2.92).toFixed(1),r:Math.max(0.9,0.055*s),fill:'#0b0e12'},pinG);
         }
       });
     }
@@ -9760,6 +9759,47 @@
         });
       }
     })();
+    /* ---------- v168 (2026-12-28 정호 님 지시): Liebherr LTM 11200-9.1 — Y 가이딩 (공식 Technical Data p.16 T7Y 실측, 붐 축 좌표 u·v) ----------
+       · Y 계열 종류(t7y · t3y · T7YVE… · T3YVEN…)에서만 그린다 — t7·t3(Y 없음)에는 없다(p.17 T3 · T7 확인).
+       · 부착 칼라·힌지 (u 16.3~17.0, v −0.8~1.3) — 기본단 끝 ≈16.8 m 고정. 노란 Y자 틀 팔 (16.9,1.33)→(17.17,11.96), 핀 눈 머리 (15.7~17.4, 12.0~15.0), 핀 (16.54, 14.10).
+       · 가이딩 와이어(밝은 회색 #d0cece — 어두운 배경에서 보이게): 핀 눈 (17.33,14.68)·(17.26,13.04) → 붐 머리 (L+0.05, 0.40)·(L+0.05, −0.26);
+         아래 와이어: 핀 눈 (15.98,13.16) → 상부 몸통 뒤 고정 앵커 (모델 x −2.64 m · 높이 4.59 m).
+       · 모든 점이 boomPt(u,v) · 붐 머리(L) 로 계산되므로 붐 각도·길이·지브 종류에 따라 함께 움직인다. */
+    if(model && model.id==='liebherr-ltm-11200-9-1'){
+      var _yty=(typeof curJibType==='function')?curJibType():null;
+      var _ytId=String((_yty&&_yty.id)||state.jibType||'');
+      if(_ytId.charAt(2)==='y'){
+        (function(){
+          var _P=(window.LTM11200_VEC_DRAW&&window.LTM11200_VEC_DRAW.palette)||{};
+          var YCOL=_P.Y||'#faa002', WCOL=_P.LG||'#d0cece', INK='#0d1014';
+          var yg=el('g',{'data-yguiding':'1'},root); var pgY=root; root=yg;
+          function ypoly(pts,fill,stroke,w,attrs){ var o=attrs||{}; o.points=pts.map(function(q){ var p=boomPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=w; o['stroke-linejoin']='round'; return el('polygon',o,root); }
+          function yline(u1,v1,u2,v2,stroke,w,op,attrs){ var p=boomPt(u1,v1), q=boomPt(u2,v2); var o=attrs||{}; o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1); o.stroke=stroke; o['stroke-width']=w; o.opacity=(op==null?1:op); o['stroke-linecap']='round'; return el('line',o,root); }
+          var dA=(BG&&BG.baseDepthM)||1.2;
+          /* 1) 붐 부착 칼라 띠 + 힌지 블록 */
+          ypoly([[16.34,-dA*0.54],[16.94,-dA*0.54],[16.94,dA*0.54],[16.34,dA*0.54]],'#4a3c00',INK,0.45,{'opacity':0.9,'data-y-collar':'1'});
+          ypoly([[16.38,-dA*0.50],[16.90,-dA*0.50],[16.90,dA*0.50],[16.38,dA*0.50]],YCOL,INK,0.55,{'data-y-collar':'1'});
+          ypoly([[16.62,-0.82],[16.62,dA*0.50],[16.35,1.03],[16.33,1.28],[16.44,1.34],[16.96,1.33],[17.0,1.25],[16.97,1.18],[16.84,0.87],[16.82,-0.82]],YCOL,INK,0.55,{'data-y-hinge':'1'});
+          /* 2) 노란 Y자 틀 팔 (공식 실측) + 아래 보조 스트럿 */
+          ypoly([[16.92,1.33],[16.8,3.56],[16.82,3.91],[16.87,4.64],[16.78,5.26],[17.17,11.96],[16.38,11.99],[16.32,8.89],[16.26,8.17],[16.1,5.49],[16.12,5.27],[16.33,1.22]],YCOL,INK,0.55,{'data-y-arm':'1'});
+          ypoly([[15.61,2.29],[15.89,4.56],[16.11,4.54],[15.82,2.27]],YCOL,INK,0.45,{'data-y-strut':'1'});
+          /* 3) 핀 눈 머리 + 핀 */
+          ypoly([[17.2,12.02],[17.36,14.93],[16.72,14.96],[16.52,14.96],[16.33,14.92],[16.15,14.83],[15.91,14.64],[15.77,14.4],[15.72,14.11],[15.73,13.88],[15.81,13.68],[15.95,13.49],[15.98,13.14],[16.18,12.91],[16.38,11.99],[17.2,11.96]],YCOL,INK,0.55,{'data-y-eye':'1'});
+          var ev=boomPt(16.54,14.10);
+          el('circle',{'data-y-pin':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:(0.34*s).toFixed(2),fill:'#2a2a2a',stroke:INK,'stroke-width':0.45},root);
+          /* 4) 가이딩 와이어 — 밝은 회색 #d0cece */
+          var wh=Math.max(1.15,0.040*s);
+          yline(17.33,14.68, L+0.05, 0.40, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headA'});
+          yline(17.26,13.04, L+0.05,-0.26, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headB'});
+          var lp=boomPt(16.0,13.16);
+          el('line',{'data-y-wire':'1','data-y-wire-k':'rear',x1:X(lp[0]).toFixed(1),y1:Y(lp[1]).toFixed(1),x2:X(-2.64).toFixed(1),y2:Y(4.59).toFixed(1),stroke:WCOL,'stroke-width':(wh*1.3).toFixed(2),opacity:0.98,'stroke-linecap':'round'},root);
+          /* 앵커 받침(상부 몸통 지붕 4.19 → 4.59) */
+          el('line',{'data-y-anchor':'1',x1:X(-2.64).toFixed(1),y1:Y(4.59).toFixed(1),x2:X(-2.64).toFixed(1),y2:Y(4.19).toFixed(1),stroke:WCOL,'stroke-width':(wh*1.2).toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
+          el('circle',{'data-y-anchor':'1',cx:X(-2.64).toFixed(1),cy:Y(4.59).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
+          root=pgY;
+        })();
+      }
+    }
     el('circle',{'data-pivot':'1','data-hidden':'1','data-pivot-mx':String(Math.round(OFF*1000)/1000),'data-boom-dx':String(Math.round(BOOM_DRAW_DX*1000)/1000),cx:X(OFFD),cy:Y(PIVH),r:Math.max(2,0.22*s),fill:'none',stroke:'none','stroke-width':0,opacity:0},root);
     /* v70: RT 운전석 캡을 붐·헤드·피벗 위에 그린다 — 붐이 낮은 각도로 캡 위를 지날 때도 캡 윤곽·창·문이 온전히 보인다 */
     for(var cdi=0; cdi<CAB_DEF.length; cdi++){ try{ CAB_DEF[cdi](); }catch(e){} }
