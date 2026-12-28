@@ -6136,11 +6136,24 @@
        정호 님 지시 2026-12-21 20:14: "실린더는 수직으로 돼야 돼. 얘를 받치고 있으니까. 붐대랑 같이 돼 있으면 안 돼."
        · 좌표는 세계 좌표(피벗 기준 x: +화면 오른쪽, 높이 y). 붐·지브는 반전하지 않으므로 반전 기종도 같은 식이다.
        · 배럴(굵은 회색)은 아래 몸체 브래킷에서, 로드(얇은 크롬)는 배럴 끝에서 붐 밑면 부착점까지 — 끝점이 정확히 붙는다. */
+    /* v205 (2026-12-28 정호 님): 기복(데릭) 실린더 로드가 붐에 닿는 자리 — 붐 밑면에 용접된 노란 삼각 브라켓 + 검정 핀 구멍.
+       붐 축 좌표(u·v, v = 축 아래쪽 +)로 돌려준다: pts(브라켓 삼각형) · pin(핀 구멍 중심) · drop(붐 밑면에서 핀까지).
+       정호 님: "붐에서 브라켓이 원래 용접이 돼 갖고. 그 브라켓에 실린더가 딱. 핀으로 박힌다고." */
+    function cylTriUV(u, vd, pinR){
+      var bW=Math.max(0.30, Math.min(0.62, pinR*3.4));
+      var bH=Math.max(0.24, Math.min(0.52, pinR*2.6));
+      var drop=bH*0.58;
+      return {bW:bW, bH:bH, drop:drop, pin:[u, vd+drop],
+        pts:[[u-bW, vd-0.06],[u+bW, vd-0.06],[u+bW*0.12, vd+bH],[u-bW*0.36, vd+bH*0.62]]};
+    }
     function drawLiftCyl(ax0, ay0, u, yClip, frac0){
       var ca=Math.cos(th), sa=Math.sin(th);
       function bw(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }   /* 붐 축 아래쪽 법선(+v) — v75: 그려지는 피벗 OFFD */
       var vh=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;      /* 그려지는 붐(1.13배) 밑면에 딱 닿게 */
-      var P=bw(u, vh);
+      var _ref250=false;   /* v207 (정호 님 21:50 "모든 크레인 적용"): 기준 도해 포함 전 기종 삼각 브라켓 */
+      var _wT0=Math.max(2.3,0.34*s), _wR0=Math.max(1.15,0.12*s);
+      var _TR=cylTriUV(u, vh, _ref250?0:Math.max(0.07,(_wR0/s)*0.55));
+      var P=_ref250?bw(u, vh):bw(_TR.pin[0], _TR.pin[1]);
       var dx=P[0]-ax0, dy=P[1]-ay0, len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len;
       var frac=(frac0>0?frac0:(frac0<0?Math.min(0.92,(-frac0)/len):0.56)), Tx=ax0+dx*frac, Ty=ay0+dy*frac;   /* v142: frac0 로 배럴 길이 비율 지정(기본 0.56 그대로, 다른 기종 영향 없음). v144: frac0<0 이면 |frac0| m 를 배럴 길이로 직접 쓴다(길이에 따른 비율 자동) */
       /* v75: RT 는 배럴 아래 끝을 카운터웨이트 밑면(yClip) 위로 자른다 — 밑으로 삐져나오는 회색 꼬리가 보이지 않게.
@@ -6178,9 +6191,15 @@
       /* 로드(얇고 밝은 크롬) — 배럴 끝에서 붐 밑면 부착점까지 */
       wl(Tx,Ty,P[0],P[1],C_STEEL,wR,1,{'data-cyl-rod':'1'});
       wl(Tx,Ty,P[0],P[1],'#f4f8fb',wR*0.42,.95);
-      /* 붐 밑면 부착 브래킷(붐 밑면에 딱 붙는 판) + 핀 */
-      wp([bw(u-0.24,vh+0.09), bw(u+0.24,vh+0.09), bw(u+0.24,vh-0.05), bw(u-0.24,vh-0.05)], '#39434e', C_LINE, SW1, {'data-cyl-brk':'1'});
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.0,0.075*s),fill:'#12181e',stroke:'#8794a3','stroke-width':0.8},root);
+      if(_ref250){
+        /* 기준 도해 GR-250N-2 — 종전 브래킷 그대로(바꾸지 않는다) */
+        wp([bw(u-0.24,vh+0.09), bw(u+0.24,vh+0.09), bw(u+0.24,vh-0.05), bw(u-0.24,vh-0.05)], '#39434e', C_LINE, SW1, {'data-cyl-brk':'1'});
+        el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.0,0.075*s),fill:'#12181e',stroke:'#8794a3','stroke-width':0.8},root);
+      } else {
+        /* v205: 붐 밑면에 용접된 노란 삼각 브라켓 + 검정 핀 구멍 — 로드 끝이 구멍에 핀으로 끼워진다 */
+        wp(_TR.pts.map(function(q){ return bw(q[0], q[1]); }), '#faa002', '#0d1014', Math.max(0.6, 0.045*s), {'data-cyl-brk':'1'});
+        el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.1,_wR0*0.55).toFixed(1),fill:'#0d1014',stroke:'none'},root);
+      }
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base','data-hidden':'1',cx:X(ax0).toFixed(1),cy:Y(ay0).toFixed(1),r:Math.max(1.1,0.085*s),fill:'none',stroke:'none','stroke-width':0,opacity:0},root);
       root=pv;
       return g;
@@ -8208,14 +8227,15 @@
       var t0=Math.max(0.05, (3.19-B[1])/(P[1]-B[1]));
       poly([pt(t0,CYL.barrelW/2),pt(CYL.barrelEnd,CYL.barrelW/2),pt(CYL.barrelEnd,-CYL.barrelW/2),pt(t0,-CYL.barrelW/2)],PAL.Y,INK,1.0);
       /* 로드(밝은 회색) */
-      poly([pt(CYL.barrelEnd,CYL.rodW/2),pt(CYL.rodEnd,CYL.rodW/2),pt(CYL.rodEnd,-CYL.rodW/2),pt(CYL.barrelEnd,-CYL.rodW/2)],PAL.LG,INK,1.0);
-      /* 클레비스(노랑, 붐 밑면 부착) — p5 자세(붐 83°) 기준 도형을 지금 붐 각도로 회전 */
-      var att=CYL.clevis[CYL.clevis.length-2]||[-1.111,9.525];
-      var dA=th-CYL.ang0*Math.PI/180, c2=Math.cos(dA), s2=Math.sin(dA);
-      function rp(q){ var rx=q[0]-att[0], ry=q[1]-att[1]; return [P[0]+rx*c2-ry*s2, P[1]+rx*s2+ry*c2]; }
-      poly(CYL.clevis.map(rp),PAL.Y,INK,1.0);
-      var pin=rp(CYL.pin);
-      el('circle',{cx:X(pin[0]).toFixed(1),cy:Y(pin[1]).toFixed(1),r:Math.max(0.8,CYL.pinR*s).toFixed(1),fill:INK},root);
+      poly([pt(CYL.barrelEnd,CYL.rodW/2),pt(1,CYL.rodW/2),pt(1,-CYL.rodW/2),pt(CYL.barrelEnd,-CYL.rodW/2)],PAL.LG,INK,1.0);   /* v207: 로드 끝이 삼각 브라켓 핀 구멍까지 닿게 */
+      /* v207 (정호 님 21:50 직접 그린 그림): 붐 밑면에 용접된 노란 삼각형 브라켓 + 아래 꼭짓점 검정 핀 구멍 — 로드 끝이 핀에 연결.
+         기준 도해 1055 는 이 삼각 브라켓 부분만 교체하고 나머지(차체·붐·로드)는 그대로. */
+      var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
+      var _vpR=(P[0]-OFFD)*sa-(P[1]-PIVH)*ca;
+      var _dR=Math.max(0.03, _vpR-_vhR), _bHR=Math.max(0.24, _dR/0.58), _bWR=Math.max(0.30, Number(CYL.pinR||0.06)*3.4);
+      function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
+      poly([_bpR(Number(CYL.u)-_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR*0.12,_vhR+_bHR),_bpR(Number(CYL.u)-_bWR*0.36,_vhR+_bHR*0.62)], PAL.Y, INK, 0.8);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(0.8,CYL.pinR*s).toFixed(1),fill:INK},root);
       root=pv;
     }
     function drawLTM1055Vec(){
@@ -8305,8 +8325,13 @@
       /* 붐 클레비스(붐 밑면 브래킷·핀 보스·밑면 선) — 삽화 83° 자세 도형을 붐 각도만큼 피벗 중심 회전 */
       var da=th-CYL.ang0, cd=Math.cos(da), sd=Math.sin(da), P0=[piv.x, piv.h];
       function rot(q){ var rx=q[0]-P0[0], ry=q[1]-P0[1]; return [P0[0]+rx*cd-ry*sd, P0[1]+rx*sd+ry*cd]; }
-      for(var ci=0; ci<GV.clevis.length; ci++){ var C=GV.clevis[ci];
-        for(var si=0; si<C.subs.length; si++){ pathPts(C.subs[si].pts.map(rot), C.f?PAL[C.f]:null, C.s?INK:null, 0.55, C.subs[si].closed); } }
+      /* v207 (정호 님 21:50): 공식 클레비스 대신 붐 밑면 용접 노란 삼각 브라켓 + 검정 핀 구멍 (기준 도해의 이 부분만 교체) */
+      var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
+      var _vpR=(P[0]-OFFD)*sa-(P[1]-PIVH)*ca;
+      var _dR=Math.max(0.03, _vpR-_vhR), _bHR=Math.max(0.24, _dR/0.58), _bWR=Math.max(0.30, Number(CYL.pinR||0.06)*3.4);
+      function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
+      poly([_bpR(Number(CYL.u)-_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR*0.12,_vhR+_bHR),_bpR(Number(CYL.u)-_bWR*0.36,_vhR+_bHR*0.62)], PAL.Y, INK, 0.8);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:Math.max(0.05,Number(CYL.pinR||0.06)).toFixed(3),fill:INK,stroke:'none'},root);
       /* 계약 표식(보이지 않는 핀) */
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:'none',stroke:'none',opacity:'0'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
@@ -8395,8 +8420,13 @@
       /* 붐 클레비스(노란 브래킷 · 핀 · 선) — 삽화 83° 자세 도형을 붐 각도만큼 피벗 중심 회전 */
       var da=th-CYL.ang0, cd=Math.cos(da), sd=Math.sin(da), P0=[piv.x, piv.h];
       function rot(q){ var rx=q[0]-P0[0], ry=q[1]-P0[1]; return [P0[0]+rx*cd-ry*sd, P0[1]+rx*sd+ry*cd]; }
-      for(var ci=0; ci<GV.clevis.length; ci++){ var C=GV.clevis[ci];
-        for(var si=0; si<C.subs.length; si++){ pathPts(C.subs[si].pts.map(rot), C.f?PAL[C.f]:null, C.s?INK:null, 0.55, C.subs[si].closed); } }
+      /* v207 (정호 님 21:50): 공식 클레비스 대신 붐 밑면 용접 노란 삼각 브라켓 + 검정 핀 구멍 (기준 도해의 이 부분만 교체) */
+      var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
+      var _vpR=(P[0]-OFFD)*sa-(P[1]-PIVH)*ca;
+      var _dR=Math.max(0.03, _vpR-_vhR), _bHR=Math.max(0.24, _dR/0.58), _bWR=Math.max(0.30, Number(CYL.pinR||0.06)*3.4);
+      function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
+      poly([_bpR(Number(CYL.u)-_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR,_vhR-0.05),_bpR(Number(CYL.u)+_bWR*0.12,_vhR+_bHR),_bpR(Number(CYL.u)-_bWR*0.36,_vhR+_bHR*0.62)], PAL.Y, INK, 0.8);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:Math.max(0.05,Number(CYL.pinR||0.06)).toFixed(3),fill:INK,stroke:'none'},root);
       /* 계약 표식(보이지 않는 핀) */
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:'none',stroke:'none',opacity:'0'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
@@ -8660,7 +8690,8 @@
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
       var vh=(BG&&BG.baseDepthM?BG.baseDepthM:1.55)*0.5*1.13-0.02;   /* 그려지는 붐(1.13배) 밑면 */
-      var P=[OFFD+CYL.u*ca+vh*sa, PIVH+CYL.u*sa-vh*ca];             /* 붐 밑면 부착 핀 */
+      var _TR=cylTriUV(Number(CYL.u), vh, Number(CYL.pinR||0.095));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8683,7 +8714,7 @@
       poly([pt(CYL.collarT[0],CYL.collarW/2),pt(CYL.collarT[1],CYL.collarW/2),pt(CYL.collarT[1],-CYL.collarW/2),pt(CYL.collarT[0],-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       /* 붐 밑면 클레비스(노란 브래킷 + 핀) — 붐 축 좌표(u, v: 아래쪽 +) */
       function bp(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
-      var cb=[[CYL.u-0.28,vh-0.05],[CYL.u+0.28,vh-0.05],[CYL.u+0.20,vh+0.26],[CYL.u-0.20,vh+0.26]].map(function(q){return bp(q[0],q[1]);});
+      var cb=_TR.pts.map(function(q){return bp(q[0],q[1]);});   /* v205: 네모 판 → 삼각 브라켓 */
       poly(cb,PAL.Y,INK,0.55,{'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
@@ -8759,7 +8790,9 @@
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
       var cV=(CYL.v!=null)?Number(CYL.v):((CYL.vdown!=null)?-Number(CYL.vdown):0);   /* v187: 1500 cyl 에 v 키가 없어(vdown 만) P 가 NaN → 실린더가 안 그려졌다 */
-      var P=[OFFD+CYL.u*ca-cV*sa, PIVH+CYL.u*sa+cV*ca];   /* 붐 축 좌표 u·v(+) → 붐에 붙은 핀 */
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8777,6 +8810,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
@@ -8851,7 +8885,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8869,6 +8905,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
@@ -8939,7 +8976,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8957,6 +8996,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
@@ -9017,7 +9057,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9035,6 +9077,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       root=pg;
@@ -9097,7 +9140,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9115,6 +9160,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       root=pg;
@@ -9175,7 +9221,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9193,6 +9241,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
@@ -9253,7 +9302,9 @@
       var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
       var S0u=slewAxisX();
       var ca=Math.cos(th), sa=Math.sin(th);
-      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
+      var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
+      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9271,6 +9322,7 @@
       var r0=blen+0.10;
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, INK, 0.55, {'data-cyl-brk':'1'});
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
@@ -11311,7 +11363,7 @@
     var _JIBON199=(jl>0);
     var _HEAD190=!_JIBON199;
     var _HOOKDARK190=(meta && String(meta.id||'').indexOf('liebherr-')===0 && _cT190>350 && !_JIBON199);
-    var _HKSMALL199=(_JIBON199 || _cT190<=50);
+    var _HKSMALL199=(_JIBON199 || _cT190<60);   /* v207 (정호 님): 50t 이하 한쪽 J · 60t부터 양쪽(double-J) · 지브 펼침은 톤급 무관 작은 한쪽 J */
     var _LH199=(meta && String(meta.id||'').indexOf('liebherr-')===0);   /* v199b (정호 님 19:41·19:43): 리브헤르는 지브 유무와 무관하게 권상(호이스트) 와이어 선 전부 철거 — 도르래·후크 블록만. Y 가이딩(와이어 가이드)은 그대로. */
     var _dHead=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)])*1.16;
     /* v199 (19:36 정호 님): 도르래는 붐 끝 머리 폭(_dHead — 헤드 블록 ±0.50·_dHead) 안 — 반지름 0.24·_dHead, 바깥 끝은 정확히 ±0.50·_dHead.
@@ -11356,13 +11408,15 @@
     }
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     /* v199: 지브 상태 후크는 지브 머리 도르래 바깥쪽(오른쪽) 접선에서 한 가닥 내려온 자리 — 살짝 떠서 매달린 모양 */
-    var hbx0=_HEAD190?_sh2x:(_JIBON199?(_jibShX+_jibShRs):X(tipX)), hbBot=Y(loadH);
-    /* 로프 길이(팁→훅 최저점) 안에 훅 블록+갈고리가 다 들어가게: 그래도 짧은 자세에서는 훅을 같은 비율로 줄인다 */
+    /* v206 (2026-12-28 정호 님 "지브 머리 도르래에 붙어 당기며, 떠 있지 않게" + 와이어 제거): 후크 블록을 머리 셰이브에 바짝 매단다.
+       권상 와이어를 지웠으니 로프 길이만큼 떠 있지 않고, 블록 윗면이 셰이브 아래에 닿은 자리에서 갈고리가 아래로 내려온다. */
+    var hbx0=_HEAD190?_sh2x:(_JIBON199?(_jibShX+_jibShRs):X(tipX));
+    var _hookAnchorY=_HEAD190?(_sh2y+_shRs*0.86):(_jibShY+_jibShRs*0.86);
+    var hbBot=_hookAnchorY+hbh+hk;
     var ropeLen=Math.max(0,hbBot-(_HEAD190?_sh2y:Y(tipY))), hkScale=1;
-    if(hk+hbh>ropeLen-0.30){ hkScale=Math.max(0.55,(ropeLen-0.30)/(hk+hbh)); hbw*=hkScale; hbh*=hkScale; hk*=hkScale; }
     var yBlkBot=hbBot-hk, hbTop=yBlkBot-hbh;
     /* v199: 작은 블록(50t 이하·지브 보조 후크) 치수 — 아래 끝 hbBot 유지 */
-    var _bw199=hbw*(_JIBON199?0.62:0.86), _bh199=hbh*(_JIBON199?0.78:0.86), _kk199=hk*(_JIBON199?0.55:0.66);
+    var _bw199=hbw*(_JIBON199?0.62:0.86), _bh199=hbh*(_JIBON199?0.78:0.86), _kk199=hk*(_JIBON199?0.80:0.95);   /* v206: 한쪽 J 갈고리를 알아보게 키움 */
     var _blkBot199=hbBot-_kk199, _blkTop199=_blkBot199-_bh199;
     var _wireEndY=_HKSMALL199?(_blkTop199+_bh199*0.20):(hbTop+hbh*0.24);
     var rw=Math.max(0.9,0.065*s);
@@ -11405,12 +11459,16 @@
         el('polygon',{points:_sp,fill:HSK.blk,stroke:HSK.edge,'stroke-width':0.45,'stroke-opacity':0.6,'stroke-linejoin':'round','data-hook-block':'1'},root);
         el('circle',{cx:_sx.toFixed(1),cy:(_sTop+_bh199*0.42).toFixed(1),r:Math.max(0.7,_bw199*0.13).toFixed(1),fill:HSK.dot,'data-hook-dot':'1'},root);
       }
-      /* 짧은 검정 갈고리 — 한쪽으로 열린 J자 호 */
-      var _hr=Math.max(1.0,_kk199*0.44), _hcy=_sBot+_kk199-_hr, _hcx=_sx;
-      var _hkP='M '+(_hcx-_hr*0.95).toFixed(1)+' '+_hcy.toFixed(1)
-        +' A '+_hr.toFixed(1)+' '+_hr.toFixed(1)+' 0 0 1 '+(_hcx+_hr*0.72).toFixed(1)+' '+(_hcy-_hr*0.80).toFixed(1);
-      el('path',{'data-hook-curve':'1',d:_hkP,fill:'none',stroke:HSK.hook,'stroke-width':Math.max(1.3,_bw199*0.34),'stroke-linecap':'round','stroke-linejoin':'round'},root);
-      window.__v69Hook.sadd={cx:_sx, cyb:_sBot, bottom:_hcy+_hr, R:_hr, sy:_hcy, tipY:_hcy-_hr*0.80, tipL:[_hcx-_hr*0.95,_hcy], tipR:[_hcx+_hr*0.72,_hcy-_hr*0.80], left:+(_hcx-_hr).toFixed(3), right:+(_hcx+_hr).toFixed(3), small:1, jib:_smJ?1:0};
+      /* v206 (정호 님, 공식 클로즈업 refhook_small·GR-250N-2): 한쪽 낚싯바늘(J) 후크 — 블록 아래 오른쪽에서 내려와
+         오른쪽→바닥→왼쪽으로 감기며 올라가 끝(바늘 끝)이 위-안쪽을 향한다. 한쪽 방향 하나. */
+      var _hr=Math.max(1.35,_kk199*0.56), _hcy=_sBot+_kk199-_hr, _hcx=_sx, _hsw=Math.max(0.85,_hr*0.38);
+      var _kx0=_hcx+_hr*0.34, _ky0=_sBot, _kxa=_hcx+_hr*0.34, _kya=_hcy-_hr*0.94;
+      var _kxb=_hcx-_hr*0.996, _kyb=_hcy-_hr*0.087;
+      var _hkP='M '+_kx0.toFixed(1)+' '+_ky0.toFixed(1)+' L '+_kxa.toFixed(1)+' '+_kya.toFixed(1)
+        +' A '+_hr.toFixed(1)+' '+_hr.toFixed(1)+' 0 1 1 '+_kxb.toFixed(1)+' '+_kyb.toFixed(1)
+        +' L '+(_hcx-_hr*0.52).toFixed(1)+' '+(_hcy-_hr*0.66).toFixed(1);
+      el('path',{'data-hook-curve':'1',d:_hkP,fill:'none',stroke:HSK.hook,'stroke-width':_hsw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+      window.__v69Hook.sadd={cx:_sx, cyb:_sBot, bottom:_hcy+_hr, R:_hr, sy:_hcy, tipY:_kyb, tipL:[_kxb,_kyb], tipR:[_kxa,_kya], left:+(_hcx-_hr).toFixed(3), right:+(_hcx+_hr).toFixed(3), small:1, jib:_smJ?1:0};
       root=pvh;
     } else {
     /* 상단 아이(셰이브 연결 고리) */
@@ -11427,21 +11485,28 @@
       el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:HKC.ring},root);
     });
     el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4,opacity:.9},root);
-    /* 훅 갈고리 — 중심선(hbx0) 바로 아래 둥근 새들(반원에 가까운 바닥 호)과 좌우 같은 높이의 어깨·팁(좌우 대칭 U자).
-       팁 높이는 블록 밑에서 0.14hk(≤ 0.5hk)로 낮게 마무리, 열린 틈은 그 팁 사이의 짧은 틈.
-       정호 님 지시 2026-12-21 20:09: "밑에 걸 수 있는 거리가 자연스럽게 돼야 되는데 한쪽으로 올라가 있어 — 좌우 대칭 둥근 새들로". */
-    var cyb=yBlkBot, Rk=hk*0.50, sy=cyb+hk-Rk;   /* 바닥 호 반지름 Rk=0.5hk, 중심 sy=cyb+0.5hk, 새들 바닥=cyb+hk(=hbBot) */
-    var tipDy=hk*0.14, tipY0=cyb+tipDy, tipXoff=Rk*0.74;
-    var xL=hbx0-tipXoff, xR=hbx0+tipXoff;
-    var hkPath='M '+xL.toFixed(1)+' '+tipY0.toFixed(1)
-      +' C '+(hbx0-Rk*0.98).toFixed(1)+' '+(cyb+hk*0.20).toFixed(1)+' '+(hbx0-Rk).toFixed(1)+' '+(cyb+hk*0.32).toFixed(1)+' '+(hbx0-Rk).toFixed(1)+' '+sy.toFixed(1)
-      +' A '+Rk.toFixed(1)+' '+Rk.toFixed(1)+' 0 0 0 '+(hbx0+Rk).toFixed(1)+' '+sy.toFixed(1)
-      +' C '+(hbx0+Rk).toFixed(1)+' '+(cyb+hk*0.32).toFixed(1)+' '+(hbx0+Rk*0.98).toFixed(1)+' '+(cyb+hk*0.20).toFixed(1)+' '+xR.toFixed(1)+' '+tipY0.toFixed(1);
-    el('path',{'data-hook-curve':'1',d:hkPath,fill:'none',stroke:HKC.hook,'stroke-width':Math.max(1.2,hbw*0.26),'stroke-linecap':'round','stroke-linejoin':'round'},root);
-    el('path',{d:hkPath,fill:'none',stroke:HKC.hi,'stroke-width':Math.max(0.5,hbw*0.11),'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},root);
-    /* 안전 걸쇠 — 열린 틈(좌우 팁 사이)을 가로지르는 짧은 중심 대칭 노란 막대 */
-    el('line',{'data-latch':'1',x1:xL.toFixed(1),y1:tipY0.toFixed(1),x2:xR.toFixed(1),y2:tipY0.toFixed(1),stroke:'#8794a3','stroke-width':Math.max(0.6,0.04*s),opacity:.9,'stroke-linecap':'round'},root);
-    window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:cyb+hk, R:Rk, sy:sy, tipY:tipY0, tipDy:tipDy, tipL:[xL,tipY0], tipR:[xR,tipY0], left:+(hbx0-Rk).toFixed(3), right:+(hbx0+Rk).toFixed(3)};
+    /* v206 (정호 님 "지브 접었을 때는 낚싯바늘이 양쪽으로" · 60t 이상): 좌우 쌍 낚싯바늘(double-J) — 가운데 기둥(스템)이 블록 밑에서
+       내려와 바닥에서 좌우 갈고리로 갈라져, 양쪽이 바닥을 감고 올라가 끝이 위-안쪽(안쪽 방향)을 향한다 (공식 클로즈업 refhook_big2).
+       50t 이하는 위 작은 블록 한쪽 J — 톤급 기준 유지. */
+    var cyb=yBlkBot, hcx=hbx0, hkW=hbw, hkH=hk*1.12, y1=cyb+hkH;
+    var _hjw=Math.max(1.1,hbw*0.19);
+    /* 가운데 기둥(스템) — 블록 밑에서 갈고리 바닥 쪽으로 */
+    el('line',{'data-hook-stem':'1',x1:hcx.toFixed(1),y1:(cyb-0.5).toFixed(1),x2:hcx.toFixed(1),y2:(cyb+hkH*0.80).toFixed(1),
+      stroke:HKC.hook,'stroke-width':Math.max(1.2,hbw*0.20),'stroke-linecap':'butt'},root);
+    /* 좌우 한 쌍 낚싯바늘(J) — 기둥 밑에서 바깥으로 감아 올라가 끝이 위-안쪽을 향한다 */
+    function _jArm(sg){
+      return 'M '+(hcx+sg*hbw*0.03).toFixed(1)+' '+(cyb+hkH*0.92).toFixed(1)
+        +' C '+(hcx+sg*hbw*0.28).toFixed(1)+' '+(cyb+hkH*1.00).toFixed(1)+' '+(hcx+sg*hbw*0.44).toFixed(1)+' '+(cyb+hkH*0.70).toFixed(1)+' '+(hcx+sg*hbw*0.42).toFixed(1)+' '+(cyb+hkH*0.30).toFixed(1);
+    }
+    el('path',{'data-hook-curve':'1','data-hook-side':'L',d:_jArm(-1),fill:'none',stroke:HKC.hook,'stroke-width':_hjw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+    el('path',{'data-hook-curve':'1','data-hook-side':'R',d:_jArm(1),fill:'none',stroke:HKC.hook,'stroke-width':_hjw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+    /* 갈고리 끝(바브)에서 블록 밑으로 가는 얇은 선 */
+    [-1,1].forEach(function(sg){
+      el('line',{'data-hook-barb':'1',x1:(hcx+sg*hbw*0.42).toFixed(1),y1:(cyb+hkH*0.30).toFixed(1),x2:(hcx+sg*hbw*0.16).toFixed(1),y2:(cyb+hkH*0.04).toFixed(1),
+        stroke:HKC.hook,'stroke-width':Math.max(0.55,hbw*0.085),'stroke-linecap':'round'},root);
+    });
+    window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:y1, R:hbw*0.42, sy:cyb+hkH*0.60, tipY:cyb+hkH*0.30, tipDy:hkH*0.30,
+      tipL:[hcx-hbw*0.42, cyb+hkH*0.30], tipR:[hcx+hbw*0.42, cyb+hkH*0.30], left:+(hcx-hbw*0.50).toFixed(3), right:+(hcx+hbw*0.50).toFixed(3), doubleJ:1};
     }
     root=pvh;
 
@@ -12027,6 +12092,12 @@
        루핑 와이어·앵커 점을 DOM 에서 마지막에 한 번에 걷어낸다(후크·도르래·노란 Y 틀은 그대로). */
     try{ var _wires=[].slice.call(svgEl.querySelectorAll('[data-rope],[data-y-wire],[data-jib-wire],[data-luff-wire],[data-y-anchor]'));
       for(var _wi=0; _wi<_wires.length; _wi++){ var _we=_wires[_wi]; if(_we&&_we.parentNode) _we.parentNode.removeChild(_we); }
+      /* v207 (2026-12-28 정호 님 21:45~21:46 "리브헤르 모두 지워줘"): 와이어를 지워 허공에 떠 있게 된 Y 가이딩 부속
+         (팔·막대·노란 핀 원·헤드 셰이브·스트럿·칼라/힌지·앵커)을 통째로 제거 — LTM 전 기종 [data-yguiding] 그룹 전체. */
+      var _ygs=[].slice.call(svgEl.querySelectorAll('[data-yguiding]'));
+      for(var _yi=0; _yi<_ygs.length; _yi++){ var _ye=_ygs[_yi]; if(_ye&&_ye.parentNode) _ye.parentNode.removeChild(_ye); }
+      var _yres=[].slice.call(svgEl.querySelectorAll('[data-y-arm],[data-y-pin],[data-y-sheave],[data-y-eye],[data-y-hinge],[data-y-strut],[data-y-collar],[data-y-head-arm],[data-y-adapter]'));
+      for(var _ri=0; _ri<_yres.length; _ri++){ var _re2=_yres[_ri]; if(_re2&&_re2.parentNode) _re2.parentNode.removeChild(_re2); }
       if(typeof window!=='undefined') window.__v204WiresRemoved=(_wires.length||0);
     }catch(e){}
 
