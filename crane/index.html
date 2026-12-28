@@ -8292,13 +8292,13 @@
       root=gC;
       for(var gi=0;gi<GV.carrier.glass.length;gi++) el('path',{'data-window':'1',d:GV.carrier.glass[gi],fill:'url(#gGlass)',stroke:'none'},root);
       for(var fi=0;fi<GV.carrier.fills.length;fi++){ var F=GV.carrier.fills[fi];
-        el('path',{d:F[1],fill:PAL[F[0]],stroke:INK,'stroke-width':swpx(OW),'stroke-linejoin':'round','fill-rule':'evenodd'},root); }
+        el('path',{d:F[1],fill:PAL[F[0]],stroke:'none','fill-rule':'evenodd'},root); }   /* v201: 노란 면 위 검정 선 제거(창 구멍은 evenodd 유지) */
       for(var wi=0;wi<W.axles.length;wi++){ var ax=W.axles[wi];
         el('circle',{cx:ax,cy:W.cy,r:W.r,fill:PAL.DG,stroke:INK,'stroke-width':swpx(OW),'data-wheel-v':'1'},root);
         el('circle',{cx:ax,cy:W.cy,r:W.ring,fill:'none',stroke:INK,'stroke-width':swpx(DW)},root);
         el('circle',{cx:ax,cy:W.cy,r:W.hub,fill:PAL.G,stroke:INK,'stroke-width':swpx(OW)},root);
       }
-      for(var li=0;li<GV.carrier.lines.length;li++) el('path',{d:GV.carrier.lines[li],fill:'none',stroke:INK,'stroke-width':swpx(DW),'stroke-linejoin':'round','stroke-linecap':'round'},root);
+      /* v201: carrier.lines(검정 선) 생략 */
       root=pKeep;
       /* 표식(검사 계약용 — 보이지 않는 점) */
       (function(){
@@ -8316,8 +8316,8 @@
         root=gU;
         for(var gi=0;gi<GV.upper.glass.length;gi++) el('path',{'data-window':'1',d:GV.upper.glass[gi],fill:'url(#gGlass)',stroke:'none'},root);
         for(var fi=0;fi<GV.upper.fills.length;fi++){ var F=GV.upper.fills[fi];
-          el('path',{d:F[1],fill:PAL[F[0]],stroke:INK,'stroke-width':swpx(OW),'stroke-linejoin':'round','fill-rule':'evenodd'},root); }
-        for(var li=0;li<GV.upper.lines.length;li++) el('path',{d:GV.upper.lines[li],fill:'none',stroke:INK,'stroke-width':swpx(DW),'stroke-linejoin':'round','stroke-linecap':'round'},root);
+          el('path',{d:F[1],fill:PAL[F[0]],stroke:'none','fill-rule':'evenodd'},root); }   /* v201: 노란 면 위 검정 선 제거(창 구멍은 evenodd 유지) */
+        /* v201: upper.lines(검정 선) 생략 */
         var mcw=gnew({'data-cw':'1','data-cw-back':'-3.527','data-cw-top':'3.83','data-cw-base':'2.67'});
         el('circle',{cx:-3.05,cy:3.0,r:'0.4',fill:'none',stroke:'none',opacity:'0'},mcw);
         var mop=gnew({'data-opcab':'1'});
@@ -8355,8 +8355,9 @@
       var INK='#0d1014', OW=0.55, DW=0.30, MW=0.75;
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
-      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i]; var wpx=(it[2]===1?DW:(it[2]===2?MW:OW));
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(wpx), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */ var wpx=(it[2]===1?DW:(it[2]===2?MW:OW));
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(wpx), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='nonzero';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8423,8 +8424,9 @@
       var INK='#0d1014', OW=0.55, DW=0.30, MW=0.65;
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
-      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i]; var wpx=(it[2]===1?DW:(it[2]===2?MW:OW));
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(wpx), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */ var wpx=(it[2]===1?DW:(it[2]===2?MW:OW));
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(wpx), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='nonzero';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8487,7 +8489,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8567,7 +8570,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8687,7 +8691,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8759,8 +8764,9 @@
       /* v188 (정호 님): 1400-6.1 은 공식 p.22 벡터에 운전석 창이 검정(K) 다각형으로 들어 있어 유리가 검게 칠해져 있었다 —
          carrier[791]·upper[81] 두 창 다각형만 url(#gGlass) 로 바꾼다(다른 기종과 같은 파란 유리 + 얇은 검정 창틀). */
       function drawList(list, glassMap){ for(var i=0;i<list.length;i++){ var it=list[i];
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
           var isG=!!(glassMap && glassMap[i]);
-          var o={d:it[3], fill:(isG?'url(#gGlass)':(it[0]?PAL[it[0]]:'none')), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          var o={d:it[3], fill:(isG?'url(#gGlass)':(it[0]?PAL[it[0]]:'none')), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]||isG) o['fill-rule']='evenodd';
           if(isG) o['data-window']='1';
           el('path',o,root); } }
@@ -8828,7 +8834,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -8895,7 +8902,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           if(it[0]==='GL'){ o['data-window']='1'; o['data-window-1300']='1'; }
           el('path',o,root); } }
@@ -8952,7 +8960,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
       function glassD(pts){ return 'M'+pts.map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L')+' Z'; }
@@ -9011,7 +9020,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           if(it[0]==='GL'){ o['data-window']='1'; o['data-window-1230']='1'; }
           el('path',o,root); } }
@@ -9068,7 +9078,8 @@
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
       function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
-          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(!it[0]) continue;   /* v201: 선만 있는 항목(격자·패널 경계선)은 그리지 않는다 */
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           if(it[0]==='GL'){ o['data-window']='1'; o['data-window-1160']='1'; }
           el('path',o,root); } }
@@ -10528,7 +10539,7 @@
           }
           var arm=YG.arm||[];
           for(var ai=0; ai<arm.length; ai++){
-            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(it[0]) o['fill-rule']='evenodd';
             o['data-y-arm']='1';
             el('path',o,root);
@@ -10618,7 +10629,7 @@
           }
           var arm=YG.arm||[];
           for(var ai=0; ai<arm.length; ai++){
-            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(it[0]) o['fill-rule']='evenodd';
             o['data-y-arm']='1';
             el('path',o,root);
@@ -10701,7 +10712,7 @@
           }
           var arm=YG.arm||[];
           for(var ai=0; ai<arm.length; ai++){
-            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(it[0]) o['fill-rule']='evenodd';
             o['data-y-arm']='1';
             el('path',o,root);
@@ -10786,7 +10797,7 @@
           }
           var arm=YG.arm||[];
           for(var ai=0; ai<arm.length; ai++){
-            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:'none'   /* v201: 노란 면 위 검정 선 제거(정호 님 19:46) */, 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(it[0]) o['fill-rule']='evenodd';
             o['data-y-arm']='1';
             el('path',o,root);
