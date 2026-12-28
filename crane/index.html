@@ -8523,7 +8523,7 @@
         var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
         var gU=el('g',{'data-ltm1750':'upper','transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
         root=gU;
-        for(var gi=0;gi<GV.glassU.length;gi++) el('path',{'data-window':'1',d:glassD(GV.glassU[gi]),fill:'url(#gGlass)','stroke':'none'},root);
+        /* v173 (정호 님 2026-12-28 13:14): 상부 운전석 창은 기복 실린더 위 레이어(UP_DEF 4번째)에서 그린다 — 여기서는 뺀다. */
         drawList(GV.upper);
         root=pg;
       });
@@ -8550,7 +8550,24 @@
       });
       /* 4) v171 (정호 님 2026-12-28 11:46 "실린더 집어넣어 줘."): 붐 기복 실린더 — 공식 p.25 작업 자세(85°) 벡터 실측을 노란 배럴→회색 로드→붐 밑면
          클레비스(1055·1060·1070 식)로 그린다. 붐 각도·길이에 따라 붐 밑면 부착점이 따라 움직인다. */
-      UP_DEF.push(function(){ drawLTM1750LiftCyl(); });
+      UP_DEF.push(function(){
+        drawLTM1750LiftCyl();
+        /* v173 (정호 님 2026-12-28 13:14 흰 펜 표시): 운전석 창 — 계단 오른쪽 면 바로 앞·각도 호와 붐 기복 실린더 사이 경사면에 살짝만.
+           실린더 함수가 root 를 돌려놓으므로 같은 변환의 그룹을 하나 더 만들어 실린더 위 레이어에 그린다. */
+        try{
+          var GV2=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null;
+          if(GV2 && GV2.glassU && GV2.glassU.length){
+            var S0u2=slewAxisX(); var txU2=padX+(CRX+S0u2-xMin)*s; var pg2=root;
+            var g2=el('g',{'data-window-1750':'1','transform':'translate('+txU2.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+            root=g2;
+            for(var gi2=0; gi2<GV2.glassU.length; gi2++){
+              var pts2=GV2.glassU[gi2].map(function(q){return q[0].toFixed(3)+' '+q[1].toFixed(3);}).join(' L');
+              el('path',{'data-window':'1','data-window-1750':'1',d:'M'+pts2+' Z',fill:'url(#gGlass)','stroke':'none'},root);
+            }
+            root=pg2;
+          }
+        }catch(e){}
+      });
       if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:Math.abs(GV.cw.back), rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1750:1};
     }
     /* v171: LTM 1750-9.1 기복 실린더 — 공식 p.25(85° 작업 자세) 실측.
