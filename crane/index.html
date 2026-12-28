@@ -4148,6 +4148,43 @@
     for(var i=0;i<JIB_TYPES.length;i++) if(JIB_TYPES[i].id===state.jibType) return JIB_TYPES[i];
     return JIB_TYPES[0];
   }
+  /* v189 (정호 님): 같은 지브 이름이 붐 길이별 종류(예: LTM 1500-8.1 의 TF 50 m 붐 / TF 84 m 붐)로 두 벌 들어 있는 것을
+     선택 목록에서는 이름 하나로 합친다. 고를 때는 지금 붐 길이에 맞는 종류 id(tf50/tf84 …)로 매핑하고, 붐 길이를 바꾸면 같은 이름 안에서 자동 전환한다. */
+  function jibTypeLabel(ty){ if(!ty) return ''; var s=(typeof L==='function')?L(ty.short):null; return s||ty.id||''; }
+  function jibTypeById(id){ for(var i=0;i<JIB_TYPES.length;i++) if(JIB_TYPES[i].id===id) return JIB_TYPES[i]; return null; }
+  function jibTypeFamily(ty){ var lab=jibTypeLabel(ty), out=[]; if(!lab) return out;
+    for(var i=0;i<JIB_TYPES.length;i++){ if(jibTypeLabel(JIB_TYPES[i])===lab && out.indexOf(JIB_TYPES[i].id)<0) out.push(JIB_TYPES[i].id); } return out; }
+  function jibTypeBoomScore(ty, bb){
+    var bl=(ty&&ty.boomLengthsM)||[]; if(!bl.length) return 1;
+    for(var i=0;i<bl.length;i++) if(Math.abs(Number(bl[i])-bb)<1e-6) return 0;
+    var lo=Math.min.apply(null,bl), hi=Math.max.apply(null,bl);
+    if(bb>=lo-1e-6 && bb<=hi+1e-6) return 1;
+    return 2+Math.min(Math.abs(bb-lo), Math.abs(bb-hi));
+  }
+  function jibTypeBestForBoom(ids){
+    if(!ids||!ids.length) return null;
+    var bb=Number(state.boom)||0, best=null, bs=1e9;
+    for(var i=0;i<ids.length;i++){ var ty=jibTypeById(ids[i]); if(!ty) continue; var sc=jibTypeBoomScore(ty,bb); if(sc<bs-1e-9){ bs=sc; best=ids[i]; } }
+    return best||ids[0];
+  }
+  function dedupeJibType(id){
+    var ty=jibTypeById(id); if(!ty) return id;
+    var fam=jibTypeFamily(ty); if(fam.length<2) return id;
+    /* 지금 쓰고 있는 주 붐 시스템(mainTypeId: t50·t84·ty3_50·ty3_84)이 같은 쪽을 먼저 고른다 — 붐 길이 47.3 m 처럼
+       두 시스템에 다 있는 붐 길이에서도 84 m 시스템(T 84 m)을 고른 사람이 TF 를 골랐을 때 50 m 쪽(tf50)으로 되돌아가지 않게. */
+    var cur=curJibType(), cm=(cur&&cur.mainTypeId)||'';
+    if(cm){ for(var i=0;i<fam.length;i++){ var t2=jibTypeById(fam[i]); if(t2 && t2.mainTypeId===cm) return fam[i]; } }
+    return jibTypeBestForBoom(fam)||id;
+  }
+  function syncJibTypeForBoom(){
+    if(!JIB_TYPES.length || !state.jibType) return false;
+    var ty=curJibType(); if(!ty) return false;
+    var fam=jibTypeFamily(ty); if(fam.length<2) return false;
+    var best=jibTypeBestForBoom(fam); if(!best || best===state.jibType) return false;
+    var bb=Number(state.boom)||0;
+    if(!(jibTypeBoomScore(jibTypeById(best),bb) < jibTypeBoomScore(ty,bb))) return false;
+    state.jibType=best; refreshTypeTables(); applyJibType(true); return true;
+  }
   /* 지금 고른 지브 종류의 표만 쓴다(종류 구분이 없는 기종은 전체) */
   function typeTables(){
     if(!JIB_TYPES.length) return jibTables;
@@ -4574,6 +4611,8 @@
       if(state.boom<list0[0]-1e-9) state.boom=list0[0];
       if(state.boom>list0[list0.length-1]+1e-9) state.boom=list0[list0.length-1];
     }
+    /* v189: 같은 이름의 지브 종류가 붐 길이별로 나뉜 기종(1500-8.1) — 붐 길이가 바뀌면 그 붐에 맞는 종류 id 로 자동 전환 */
+    try{ if(syncJibTypeForBoom()) list0=boomList(); }catch(e){}
     /* v62: 건물높이 상한을 지금 붐+지브 총 길이의 80%로 다시 잡는다 — 현재 값이 넘으면 상한으로 자른다. */
     var bldCapNow=bldHMax();
     if($('bldH')) $('bldH').max=String(bldCapNow);
@@ -4998,7 +5037,7 @@
       b.disabled=(!on)||off;
     });
     Array.prototype.forEach.call(document.querySelectorAll('#jibTypeSeg .chip'),function(b){
-      b.classList.toggle('on', b.dataset.jibtype===state.jibType);
+      b.classList.toggle('on', jibTypeLabel(jibTypeById(b.dataset.jibtype))===jibTypeLabel(curJibType()));
     });
     var tyRow=$('jibTypeRow');
     if(tyRow) tyRow.style.display=(showJibTypeRow() && (on || (chartJ&&chartJ.typeAlways)))?'':'none';
@@ -11567,11 +11606,15 @@
   function buildJibTypeChips(){
     var seg=$('jibTypeSeg'); if(!seg) return;
     seg.innerHTML='';
-    seg.className='chips outchips '+(JIB_TYPES.length>3?'c4':'c3');
-    JIB_TYPES.forEach(function(ty){
+    /* v189: 같은 이름(붐 길이별 중복)은 한 칩만 */
+    var uniq=[], seenL={};
+    JIB_TYPES.forEach(function(ty){ var lab=jibTypeLabel(ty); if(seenL[lab]) return; seenL[lab]=1; uniq.push({lab:lab, ty:ty}); });
+    seg.className='chips outchips '+(uniq.length>3?'c4':'c3');
+    uniq.forEach(function(u){
+      var ty=u.ty;
       var b=document.createElement('button');
       b.type='button'; b.className='chip txt'; b.dataset.jibtype=ty.id;
-      b.textContent=L(ty.short)||ty.id;
+      b.textContent=u.lab;
       var full=L(ty.name)||ty.id;
       b.title=full; b.setAttribute('aria-label',full);
       seg.appendChild(b);
@@ -11593,6 +11636,7 @@
   }
   /* 확대 모드 지브 종류 목록에서 고른 것 — #jibTypeSeg 칩 클릭과 같은 경로 */
   function selectZoomJibType(v){
+    v=dedupeJibType(v);
     if(!v || v===state.jibType) return;
     var wasJib=state.jib;
     state.jibType=v;
@@ -12174,7 +12218,7 @@
     });
     $('jibTypeSeg').addEventListener('click',function(e){
       var b=e.target.closest('button[data-jibtype]'); if(!b||b.disabled) return;
-      var v=b.dataset.jibtype;
+      var v=dedupeJibType(b.dataset.jibtype);
       if(v===state.jibType) return;
       var wasJib=state.jib;
       state.jibType=v;   /* v69: 종류 칩은 숨김 — 저장하지 않는다(기종마다 기본 종류로 리셋) */
@@ -12587,13 +12631,15 @@
       mn.innerHTML='';
       var hd=document.createElement('button'); hd.type='button'; hd.className='zpm-head';
       hd.textContent=(typeof T==='function' && T().jibType)?T().jibType:'지브 종류'; mn.appendChild(hd);
+      (function(){ var seenJT={};
       JIB_TYPES.forEach(function(ty){
+        var lab=jibTypeLabel(ty); if(seenJT[lab]) return; seenJT[lab]=1;   /* v189: 같은 이름(붐 길이별 중복)은 한 줄만 */
         var b=document.createElement('button'); b.type='button';
-        b.className='zpm-row'+(ty.id===state.jibType?' cur':'');
-        b.textContent=L(ty.short)||ty.id; b.title=L(ty.name)||ty.id;
+        b.className='zpm-row'+(jibTypeLabel(ty)===jibTypeLabel(curJibType())?' cur':'');
+        b.textContent=lab; b.title=L(ty.name)||ty.id;
         b.addEventListener('click', function(){ closeZoomPick(); selectZoomJibType(ty.id); });
         mn.appendChild(b);
-      });
+      }); })();
       pnl.appendChild(mn); placeZoomPick(mn, btn);
       zoomPickKind=kind; btn.setAttribute('aria-expanded','true');
       var cur0=mn.querySelector('.zpm-row.cur'); if(cur0 && cur0.scrollIntoView) cur0.scrollIntoView({block:'nearest'});
