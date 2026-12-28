@@ -6892,11 +6892,11 @@
        · 아웃트리거는 앞·뒤 모두 패드를 지면(h=0)에 닿도록 내려 그린다(data-cylinder="jack"). */
     function drawGR160N1Vec(){
       var GV=(typeof window!=='undefined' && window.GR160N1_VEC_DRAW)?window.GR160N1_VEC_DRAW:null; if(!GV) return;
-      /* v163 (2026-12-28 08:36~08:43 정호 님 흰 펜 지시 — GR-160N-1): 공식 외관도 GR-160N-1-00101 p.16 실측 좌표(fx cm, h cm).
-         · OFF = 공식 상부 몸통 폴리곤 그대로 · EXT = 더 크고 뒤로 더 간 몸통(뒤면 −3.41 m·꼭대기 2.80 m·아래는 차체 데크 1.26/1.63 m 까지 노란 엔진룸으로 채움).
-         EXT 안이면서 OFF 밖인 차체 디테일 선은 그리지 않는다(빈 삼각형·뒤쪽 회색 덩어리 제거). */
-      var GR160N1_OFF=[[-210,313],[-220,269],[-226,266],[-226,197],[-195,196],[-95,144],[-38,140],[196,140],[196,219],[130,302],[102,309],[66,312],[7,310],[-34,304],[-34,260],[-58,261],[-61,266],[-128,266],[-129,305]];
-      var GR160N1_EXT=[[-129,280],[-341,280],[-341,126],[-316,126],[-316,163],[-132,163],[-38,140],[196,140],[196,219],[130,302],[102,309],[66,312],[7,310],[-34,304],[-34,260],[-58,261],[-61,266],[-128,266]];
+      /* v167 (2026-12-28 10:18~10:33 정호 님 검수 지시 — GR-160N-1): v166 의 EXT 사각형 덩어리·검정 잔선을 되돌리고 공식 외관도 GR-160N-1-00101 실측 폴리곤 그대로.
+         · 상부 몸통 = 공식 폴리곤(GV.upper.cab[0]) 복원 — 꼭대기 뒤 블록 3.05~3.13 m (v159 에서 2.66 으로 낮췄던 것 취소, 흰 펜 위 윤곽선).
+         · 흰 펜 X(빗금) 영역은 지운다: ① 뒤 왼쪽 카운터웨이트/뒤 차체 회색 덩어리(x < −2.26 m, 위 1.42 m 이상) ② 몸통 비스듬한 아랫면 아래 빈 삼각형(x −2.26..−0.38, 몸통 밖, 1.42 m 이상)의 잔선.
+         · 외곽 실루엣만 검정 실선, 내부 잔선은 v165 처럼 은은한 회색(C_IN 0.62). 흰 동그라미 자리 = 검정 점(공식 피벗 −1.94 m, 2.44 m). */
+      var GR160N1_OFF=(GV.upper.cab&&GV.upper.cab[0])?GV.upper.cab[0]:[[-210,313],[-220,269],[-226,266],[-226,197],[-195,196],[-95,144],[-38,140],[196,140],[196,219],[130,302],[102,309],[66,312],[7,310],[-34,304],[-34,260],[-58,261],[-61,266],[-128,266],[-129,305]];
       function gr160InPoly(x,y,poly){ var c=false; for(var i=0,j=poly.length-1;i<poly.length;j=i++){ var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
       var rT=GV.wheelR/100, pbT=0.339, ftT=2*rT+0.075;
       var yT=function(yc){ return Y(yc/100); };
@@ -6944,8 +6944,8 @@
       for(var li=0;li<GV.lines.length;li++){
         var sg=GV.lines[li]; var mx=(sg[0]+sg[2])/200, my=(sg[1]+sg[3])/200;
         if(my>=1.30 && mx>=-2.45 && mx<=2.00){
-          /* v163 (정호 님 08:36~08:43): 새 노란 엔진룸(뒤·아래 확장부 EXT 안이면서 공식 몸통 OFF 밖)으로 들어간 차체 디테일 선은 그리지 않는다 */
-          if(GV.id==='tadano-gr-160n-1' && gr160InPoly(mx*100,my*100,GR160N1_EXT) && !gr160InPoly(mx*100,my*100,GR160N1_OFF)) continue;
+          /* v167: 흰 펜 X 영역(뒤쪽 카운터웨이트·몸통 아래 빈 삼각형)의 잔선 제거 */
+          if(GV.id==='tadano-gr-160n-1' && (mx < -2.26 || (my>1.42 && mx <= -0.38 && !gr160InPoly(mx*100,my*100,GR160N1_OFF)))) continue;
           upSeg.push(sg);
         } else lowSeg.push(sg);
       }
@@ -6977,10 +6977,9 @@
            상부 폴리곤에서는 운전석 뒤 엔진·카운터웨이트 윗면 높이(2.66 m)로 낮춘다. 뒤쪽 꼭대기가 운전석 지붕(3.12 m)보다 0.46 m 아래로 내려온다. */
         for(var ci4=0;ci4<GV.upper.cab.length;ci4++){
           var cabP=GV.upper.cab[ci4];
-          /* v163 (정호 님 08:36~08:43): GR-160N-1 상부 몸통을 공식 실측 기준으로 더 크게·뒤로 더 — EXT 폴리곤(꼭대기 2.80 m·뒤면 −3.41 m·아래 차체 데크까지) +
-             노란 몸통 외곽선·가는 선 검정 실선(1055·1060·1070 스타일) */
+          /* v167: GR-160N-1 상부 몸통 = 공식 폴리곤 그대로(꼭대기 뒤 블록 3.05~3.13 m 포함 — v159 의 2.66 낮춤 취소), 외곽만 검정 실선 */
           if(GV.id==='tadano-gr-160n-1' && cabP && cabP.length>6 && cabP[0][0]===-210){
-            p2(GR160N1_EXT,'url(#gDeck)','#0b0e12',S_OUT,null,10);
+            p2(cabP,'url(#gDeck)','#0b0e12',S_OUT+0.15,null,11);
             continue;
           }
           p2(cabP,'url(#gDeck)',C_OUT,S_OUT,null,11);
@@ -6992,7 +6991,8 @@
            GR-250N-2 창 좌표를 이 캡 자리에 맞춰 옮긴다(캡 뒤벽 −52→−34 · 지붕 322→312: x +18 cm, y −10 cm). */
         var GVWIN=GV.win||[];
         if(GV.id==='tadano-gr-160n-1'){
-          GVWIN=[ [[-22,233],[0,289],[45,291],[31,218]], [[60,221],[60,291],[133,291],[133,221]], [[146,202],[186,202],[181,216],[176,232],[167,255],[156,273],[146,272]] ];
+          /* v167 (정호 님 10:31): 앞 맨 앞 작은 유리·태두리가 몸통 외곽 밖으로 나가던 것 — 안쪽으로 6~22 cm 여유 두고 넣는다 */
+          GVWIN=[ [[-22,233],[0,289],[45,291],[31,218]], [[60,221],[60,291],[133,291],[133,221]], [[140,203],[179,203],[174,217],[168,233],[158,255],[148,272],[140,271]] ];
         }
         var winT=function(pts,rCm){
           el('path',{'data-window':'1',d:roundPolyD(pts,rCm,{map:mapPT}),fill:'url(#gGlass)',stroke:'#14283a','stroke-width':0.62,'stroke-linejoin':'round'},root);
@@ -7017,12 +7017,12 @@
           tb.textContent='TADANO';
         })();
         root=pTb;
-        el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:(GV.id==='tadano-gr-160n-1'?'#0b0e12':C_IN),'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:(GV.id==='tadano-gr-160n-1'?0.92:0.62)},root);
+        /* v167: v166 에서 검정 실선으로 바꿨다가 잔선까지 진해져 지저분해진 것 되돌림 — 내부 잔선은 v165 처럼 은은한 회색 */
+        el('path',{'data-gr2':'lines-up',d:pathOf(upSeg),fill:'none',stroke:C_IN,'stroke-width':S_IN,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0.62},root);
         if(GV.id==='tadano-gr-160n-1'){
-          /* v163 (정호 님 08:39 "동그랗게 하얀 거 핀 자리"): 붐 피벗 핀 — 공식 외관도 실측 (−1.94 m, 2.44 m) */
+          /* v167 (정호 님 10:22 "흰 동그라미는 몸통 뒤쪽 판 위에 검정 점으로"): 붐 피벗 핀 — 공식 외관도 실측 (−1.94 m, 2.44 m) 검정 점 */
           var pinG=gnew({'data-pivot-pin':'1','data-pin-x':'-1.94','data-pin-y':'2.44'});
-          el('circle',{'data-pin-ring':'1',cx:SXf(-1.94).toFixed(1),cy:Y(2.44).toFixed(1),r:Math.max(1.2,0.11*s),fill:'none',stroke:'#0b0e12','stroke-width':Math.max(1.1,0.035*s)},pinG);
-          el('circle',{'data-pin-dot':'1',cx:SXf(-1.94).toFixed(1),cy:Y(2.44).toFixed(1),r:Math.max(0.6,0.045*s),fill:'#0b0e12'},pinG);
+          el('circle',{'data-pin-dot':'1',cx:SXf(-1.94).toFixed(1),cy:Y(2.44).toFixed(1),r:Math.max(0.9,0.055*s),fill:'#0b0e12'},pinG);
         }
       });
     }
