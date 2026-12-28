@@ -519,7 +519,11 @@
   html.zoom .diag{position:absolute; left:0; right:0; top:46px; bottom:0}
   html.zoom #crane{width:100%; height:100%; max-height:none; display:block}
   html.zoom #ovLeft{top:6px}
-  html.zoom .cap-ov{max-width:210px; padding:5px 11px 7px; border-radius:11px; top:8px; right:8px}
+  /* v172 (정호 님 2026-12-28 13:02): 확대 모드에서 '지브 종류' 줄을 지브 각도 밑에서 정격하중 상자 바로 위(오른쪽 끝)로 옮기고,
+     정격하중 상자는 그 줄만큼 아래로 내린다. 지브 종류 버튼이 없는 기종은 라벨·버튼 모두 숨김(종전대로). */
+  html.zoom .ov-jt-wrap{position:static}
+  html.zoom .ov-jt-row{left:auto; right:8px; top:calc(100% + 4px); justify-content:flex-end}
+  html.zoom .cap-ov{max-width:210px; padding:5px 11px 7px; border-radius:11px; top:29px; right:8px}
   html.zoom .cap-ov .cap-k{font-size:11.5px}
   html.zoom .cap-ov .cap-v b{font-size:42px}
   html.zoom .cap-ov .cap-v .unit{font-size:19px}
@@ -9866,6 +9870,65 @@
           /* 앵커 받침(상부 몸통 지붕 4.19 → 4.59) */
           el('line',{'data-y-anchor':'1',x1:X(-2.64).toFixed(1),y1:Y(4.59).toFixed(1),x2:X(-2.64).toFixed(1),y2:Y(4.19).toFixed(1),stroke:WCOL,'stroke-width':(wh*1.2).toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
           el('circle',{'data-y-anchor':'1',cx:X(-2.64).toFixed(1),cy:Y(4.59).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
+          root=pgY;
+        })();
+      }
+    }
+    /* ---------- v172 (2026-12-28 정호 님 지시): Liebherr LTM 1750-9.1 — Y 가이딩 (공식 p.27 TY 35° Hubhöhen 실측, 붐 축 좌표 u·v) ----------
+       · Y 계열 종류(tynzf·tyven·tyv2en·tyv23en)에서만 그린다 — T·TN·TNZF 에는 없다.
+       · 노란 틀: p.27 실측 104개 벡터(붐 축 u 14.5~17.1 · v 0~11.2 m, 11 m = 평면도 11000 치수)를 boomPt 로 따라 움직인다.
+       · 와이어(밝은 회색 #d0cece): 위 — 붐 머리(u=L−1.81, v 0.94) → Y 끝 핀 눈 (16.65, 9.88) → (16.72, 10.95);
+         아래 — (15.39, 9.72) → 상부 고정 앵커 (−1.48, 5.14). */
+    if(model && model.id==='liebherr-ltm-1750-9-1'){
+      var _yty1=(typeof curJibType==='function')?curJibType():null;
+      var _ytId1=String((_yty1&&_yty1.id)||state.jibType||'');
+      var _GV1=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null;
+      if(_GV1 && _GV1.yguide && _ytId1.indexOf('ty')===0){
+        (function(){
+          var YG=_GV1.yguide, PALY=_GV1.palette||{};
+          var YCOL=PALY.Y||'#faa002', WCOL=PALY.LG||'#d0cece', INK='#0d1014';
+          var yg=el('g',{'data-yguiding':'1','data-yguide-1750':'1'},root); var pgY=root; root=yg;
+          function uvpath(dstr){
+            var toks=String(dstr).match(/[MLZ]|-?\d+\.?\d*/g)||[], out='', cmd='', k=0;
+            while(k<toks.length){
+              var t=toks[k];
+              if(t==='M'||t==='L'||t==='Z'){ cmd=t; k++; if(t==='Z') out+='Z'; continue; }
+              var u=parseFloat(toks[k]), vv=parseFloat(toks[k+1]); k+=2;
+              var q=boomPt(u,vv);
+              out+=(cmd==='M'?'M':'L')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);
+              cmd='L';
+            }
+            return out;
+          }
+          var arm=YG.arm||[];
+          for(var ai=0; ai<arm.length; ai++){
+            var it=arm[ai], o={d:uvpath(it[3]), fill:(it[0]?YCOL:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':(it[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            if(it[0]) o['fill-rule']='evenodd';
+            o['data-y-arm']='1';
+            el('path',o,root);
+          }
+          /* 와이어 — 밝은 회색 #d0cece */
+          var Lb=state.boom||0;
+          var wh=Math.max(1.15,0.040*s);
+          function yln(p,q,col,w,op,attrs){
+            var o=attrs||{};
+            o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1);
+            o.stroke=col; o['stroke-width']=w; o.opacity=(op==null?1:op); o['stroke-linecap']='round';
+            return el('line',o,root);
+          }
+          var whd=YG.wireHead||[], wbr=YG.wireRear||[];
+          if(whd.length>=3){
+            var h0=boomPt(Lb+whd[0][0], whd[0][1]), h1=boomPt(whd[1][0], whd[1][1]), h2=boomPt(whd[2][0], whd[2][1]);
+            yln(h0,h1,WCOL,wh,0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
+            yln(h1,h2,WCOL,wh,0.95,{'data-y-wire':'1','data-y-wire-k':'headEye'});
+          }
+          if(wbr.length>=2){
+            var r0=boomPt(wbr[0][0], wbr[0][1]);
+            var anc=YG.anchorWorld||[wbr[1][0], wbr[1][1]];
+            yln(r0,[anc[0],anc[1]],WCOL,(wh*1.3).toFixed(2),0.98,{'data-y-wire':'1','data-y-wire-k':'rear'});
+            el('line',{'data-y-anchor':'1',x1:X(anc[0]).toFixed(1),y1:Y(anc[1]).toFixed(1),x2:X(anc[0]).toFixed(1),y2:Y(4.983).toFixed(1),stroke:WCOL,'stroke-width':(wh*1.2).toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
+            el('circle',{'data-y-anchor':'1',cx:X(anc[0]).toFixed(1),cy:Y(anc[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
+          }
           root=pgY;
         })();
       }
