@@ -10268,9 +10268,30 @@
             yln(l1,l2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'lower'});
             el('circle',{'data-y-anchor-boom':'1',cx:X(l2[0]).toFixed(1),cy:Y(l2[1]).toFixed(1),r:Math.max(1.0,0.055*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.5},root);
           }
-          /* 붐 머리 노란 가이드 셰이브 (p.19 — 붐 머리 L−2.36 · 0.82) */
-          el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
-          el('circle',{cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(0.8,0.09*s).toFixed(1),fill:INK},root);
+          /* v184: 붐 머리 짧은 노란 Y 팔 + 노란 셰이브 (공식 p.19 item 1597·1598·1599, 붐 머리 기준 u·v) */
+          var harm13=YG.headArm||[];
+          function uvpathH13(dstr){
+            var toks=String(dstr).match(/[MLZ]|-?\d+\.?\d*/g)||[], out='', cmd='', k=0;
+            while(k<toks.length){
+              var t=toks[k];
+              if(t==='M'||t==='L'||t==='Z'){ cmd=t; k++; if(t==='Z') out+='Z'; continue; }
+              var u=parseFloat(toks[k]), vv=parseFloat(toks[k+1]); k+=2;
+              var q=boomPt(Lb+u,vv);
+              out+=(cmd==='M'?'M':'L')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);
+              cmd='L';
+            }
+            return out;
+          }
+          for(var hi13=0; hi13<harm13.length; hi13++){
+            var hit13=harm13[hi13], ho13={d:uvpathH13(hit13[3]), fill:(hit13[0]?YCOL:'none'), stroke:(hit13[1]?INK:'none'), 'stroke-width':(hit13[0]?'0.20':'0.28'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            if(hit13[0]) ho13['fill-rule']='evenodd';
+            ho13['data-y-head-arm']='1';
+            el('path',ho13,root);
+          }
+          if(!harm13.length){
+            el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+            el('circle',{cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(0.8,0.09*s).toFixed(1),fill:INK},root);
+          }
           var a2=YG.anchor2World||[-3.19,4.05], htop=YG.headTopUV||[-0.08,0.87];
           el('circle',{'data-y-anchor':'1',cx:X(a2[0]).toFixed(1),cy:Y(a2[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
           /* ③ 상부 뒤 앵커 → 붐 머리 1가닥 (상부·붐 위 레이어) */
@@ -10324,15 +10345,36 @@
           }
           var whd=YG.wireHead||[], hsv=YG.headSheaveUV||[whd[2]?whd[2][0]:-5.7, whd[2]?whd[2][1]:1.0];
           var shc=boomPt(Lb+hsv[0], hsv[1]);
+          /* v183: 붐 머리 Y 가이드 스트럿 + 셰이브 블록 (공식 p.24 item 3809~3825, 붐 머리 기준 u·v) */
+          var harm14=YG.headArm||[];
+          function uvpathH14(dstr){
+            var toks=String(dstr).match(/[MLZ]|-?\d+\.?\d*/g)||[], out='', cmd='', k=0;
+            while(k<toks.length){
+              var t=toks[k];
+              if(t==='M'||t==='L'||t==='Z'){ cmd=t; k++; if(t==='Z') out+='Z'; continue; }
+              var u=parseFloat(toks[k]), vv=parseFloat(toks[k+1]); k+=2;
+              var q=boomPt(Lb+u,vv);
+              out+=(cmd==='M'?'M':'L')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);
+              cmd='L';
+            }
+            return out;
+          }
+          for(var hi14=0; hi14<harm14.length; hi14++){
+            var hit14=harm14[hi14], ho14={d:uvpathH14(hit14[3]), fill:(hit14[0]?YCOL:'none'), stroke:(hit14[1]?INK:'none'), 'stroke-width':(hit14[0]?'0.20':'0.28'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            if(hit14[0]) ho14['fill-rule']='evenodd';
+            ho14['data-y-head-arm']='1';
+            el('path',ho14,root);
+          }
           if(whd.length>=4){
             var e1=boomPt(whd[0][0],whd[0][1]), e2=boomPt(whd[1][0],whd[1][1]);
             var h1=boomPt(Lb+whd[2][0],whd[2][1]), h2=boomPt(Lb+whd[3][0],whd[3][1]);
             yln(e1,h1,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
             yln(e2,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headB'});
           }
-          /* 붐 머리 노란 가이드 셰이브 (공식 p.24 — 붐 머리에서 5.7 m 아래·왼쪽) */
-          el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
-          el('circle',{cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(0.8,0.09*s).toFixed(1),fill:INK},root);
+          if(!harm14.length){
+            el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+            el('circle',{cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(0.8,0.09*s).toFixed(1),fill:INK},root);
+          }
           var a2=YG.anchor2World||[-3.212,3.832];
           el('circle',{'data-y-anchor':'1',cx:X(a2[0]).toFixed(1),cy:Y(a2[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
           /* v176 규칙 3번: 상부 뒤 앵커 → 붐 머리 셰이브 1가닥 (상부·붐 위 레이어) */
