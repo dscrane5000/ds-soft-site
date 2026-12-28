@@ -5754,6 +5754,8 @@
       }catch(e){ return null; }
     }
     var t=T(), JP=jibPalette();
+    /* v215 (정호 님 22:14): LTM 11200-9.1 지브 팔레트 — 한 가지 초록으로 통일(지브 격자·각도 호·각도 글씨·머리) */
+    if(model && model.id==='liebherr-ltm-11200-9-1'){ JP={main:'#00a651', deep:'#0a6b3d', text:'#7ee6a4'}; }
     var root=$('svgRoot'); root.innerHTML='';
     var BG=(G&&G.boom)||{sectionCount:5,baseDepthM:1.05,tipDepthM:0.55};
     /* v138: LTM 1055-3.1 붐 두께 — 공식 작업반경도 p.5 실측(루트 0.81 · 끝 0.83 m, 거의 일정) → BOOM_D 1.13 곱하기 전 0.726 / 0.60. 그림 전용. */
@@ -6140,13 +6142,20 @@
        붐 축 좌표(u·v, v = 축 아래쪽 +)로 돌려준다: pts(브라켓 삼각형) · pin(핀 구멍 중심) · drop(붐 밑면에서 핀까지).
        정호 님: "붐에서 브라켓이 원래 용접이 돼 갖고. 그 브라켓에 실린더가 딱. 핀으로 박힌다고." */
     function cylTriUV(u, vd, pinR){
-      /* v212 (정호 님): 직각삼각형 — 긴 변(밑변)은 붐 밑면에 찰싹, 핀 쪽 변은 붐 밑면과 정확히 90°.
-         꼭짓점: 앞점 A=(u-bW, vd) · 뒤점 B=(u, vd)(핀 바로 위) · 핀 C=(u, vd+bH)(B 에서 붐 변과 수직으로 내려온 점).
-         검정 핀 구멍은 C. */
-      var bW=Math.max(0.34, Math.min(0.66, pinR*3.6));
-      var bH=Math.max(0.26, Math.min(0.56, pinR*2.8));
-      return {bW:bW, bH:bH, drop:bH, pin:[u, vd+bH],
-        pts:[[u-bW, vd-0.05],[u, vd-0.05],[u, vd+bH]]};
+      /* v215 (정호 님 22:21~22:22 직접 그린 그림): 길쭉한 직각삼각형 — 직각면(A–C)은 앞(실린더 쪽), 빗변(C–B)은 뒤(붐 끝 쪽)로 길게.
+         꼭짓점: A=(u, vd) 붐 밑면 앞점 · B=(u+bW, vd) 붐 밑면 뒤점(붐 끝 쪽) · C=(u, vd+bH) A 바로 수직 아래(붐 밑면과 정확히 90°).
+         실린더 로드가 닿는 면은 A–C 변. 빗변은 C→B. 비율 bH 0.30~0.34 m · bW 0.75~0.90 m (bW ≈ 2~2.5 × bH).
+         핀 구멍(검정 원)은 삼각형 안쪽에 들게 중심을 꼭짓점 C 에서 안쪽 이등분선으로 옮기고 반지름 0.26·bH. */
+      var bH=Math.max(0.30, Math.min(0.34, pinR*2.4));
+      var bW=Math.max(0.75, Math.min(0.90, pinR*6.0));
+      var pr=0.26*bH;
+      var bx=bW, by=-bH, bl=Math.sqrt(bx*bx+by*by)||1;
+      var bix=bx/bl, biy=by/bl-1;                 /* C 에서 나가는 CA(0,-1)·CB(bx,by) 두 변의 안쪽 이등분선 */
+      var bll=Math.sqrt(bix*bix+biy*biy)||1; bix/=bll; biy/=bll;
+      var off=pr/Math.max(0.12, Math.abs(bix));   /* CA 수직변까지의 거리가 pr 이 되게 */
+      var pin=[u+bix*off, vd+bH+biy*off];
+      return {bW:bW, bH:bH, drop:bH, pinR:pr, pin:pin, corner:[u, vd+bH],
+        pts:[[u, vd-0.05],[u+bW, vd-0.05],[u, vd+bH]]};
     }
     function drawLiftCyl(ax0, ay0, u, yClip, frac0){
       var ca=Math.cos(th), sa=Math.sin(th);
@@ -6200,7 +6209,7 @@
       } else {
         /* v205: 붐 밑면에 용접된 노란 삼각 브라켓 + 검정 핀 구멍 — 로드 끝이 구멍에 핀으로 끼워진다 */
         wp(_TR.pts.map(function(q){ return bw(q[0], q[1]); }), '#faa002', 'none', 0, {'data-cyl-brk':'1'});   /* v211: 검정 테두리 없이 노란 삼각형만(핀 구멍은 유지) */
-        el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(1.1,_wR0*0.55).toFixed(1),fill:'#0d1014',stroke:'none'},root);
+        el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(0.45,_TR.pinR*s).toFixed(1),fill:'#0d1014',stroke:'none'},root);
       }
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base','data-hidden':'1',cx:X(ax0).toFixed(1),cy:Y(ay0).toFixed(1),r:Math.max(1.1,0.085*s),fill:'none',stroke:'none','stroke-width':0,opacity:0},root);
       root=pv;
@@ -8225,7 +8234,7 @@
       /* v212 (정호 님): 직각삼각형 브라켓 핀 C 에 로드 끝을 끼운다 — P 를 브라켓 핀 자리로 */
       var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhR, Number(CYL.pinR||0.06));
-      P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       dx=P[0]-B[0]; dy=P[1]-B[1]; len=Math.sqrt(dx*dx+dy*dy)||1; ux=dx/len; uy=dy/len; nx=-uy; ny=ux;
       function pt(t,w){ return [B[0]+dx*t+nx*w, B[1]+dy*t+ny*w]; }
       var g=el('g',{'data-cylinder':'lift','data-cyl-ax':B[0].toFixed(3),'data-cyl-ay':B[1].toFixed(3),
@@ -8241,7 +8250,7 @@
          기준 도해 1055 는 이 삼각 브라켓 부분만 교체하고 나머지(차체·붐·로드)는 그대로. */
       function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
       poly(_TR.pts.map(function(q){ return _bpR(q[0], q[1]); }), PAL.Y, 'none', 0);   /* v212: 직각삼각형(밑면 붙음 · 핀 변 90°) */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(0.8,CYL.pinR*s).toFixed(1),fill:INK},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:X(P[0]).toFixed(1),cy:Y(P[1]).toFixed(1),r:Math.max(0.45,_TR.pinR*s).toFixed(1),fill:INK},root);
       root=pv;
     }
     function drawLTM1055Vec(){
@@ -8314,7 +8323,7 @@
       /* v212 (정호 님): 직각삼각형 브라켓 핀 C 에 로드 끝을 끼운다 — P 를 브라켓 핀 자리로 */
       var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhR, Number(CYL.pinR||0.06));
-      P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       dx=P[0]-B[0]; dy=P[1]-B[1]; len=Math.sqrt(dx*dx+dy*dy)||1; ux=dx/len; uy=dy/len; nx=-uy; ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
       var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
@@ -8339,7 +8348,7 @@
       /* v207 (정호 님 21:50): 공식 클레비스 대신 붐 밑면 용접 노란 삼각 브라켓 + 검정 핀 구멍 (기준 도해의 이 부분만 교체) */
       function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
       poly(_TR.pts.map(function(q){ return _bpR(q[0], q[1]); }), PAL.Y, 'none', 0);   /* v212: 직각삼각형(밑면 붙음 · 핀 변 90°) */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:Math.max(0.05,Number(CYL.pinR||0.06)).toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       /* 계약 표식(보이지 않는 핀) */
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:'none',stroke:'none',opacity:'0'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
@@ -8414,7 +8423,7 @@
       /* v212 (정호 님): 직각삼각형 브라켓 핀 C 에 로드 끝을 끼운다 — P 를 브라켓 핀 자리로 */
       var _vhR=(BG&&BG.baseDepthM?BG.baseDepthM:0.7)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhR, Number(CYL.pinR||0.06));
-      P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       dx=P[0]-B[0]; dy=P[1]-B[1]; len=Math.sqrt(dx*dx+dy*dy)||1; ux=dx/len; uy=dy/len; nx=-uy; ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
       var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
@@ -8436,7 +8445,7 @@
       /* v207 (정호 님 21:50): 공식 클레비스 대신 붐 밑면 용접 노란 삼각 브라켓 + 검정 핀 구멍 (기준 도해의 이 부분만 교체) */
       function _bpR(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
       poly(_TR.pts.map(function(q){ return _bpR(q[0], q[1]); }), PAL.Y, 'none', 0);   /* v212: 직각삼각형(밑면 붙음 · 핀 변 90°) */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:Math.max(0.05,Number(CYL.pinR||0.06)).toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       /* 계약 표식(보이지 않는 핀) */
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:'none',stroke:'none',opacity:'0'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
@@ -8701,7 +8710,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var vh=(BG&&BG.baseDepthM?BG.baseDepthM:1.55)*0.5*1.13-0.02;   /* 그려지는 붐(1.13배) 밑면 */
       var _TR=cylTriUV(Number(CYL.u), vh, Number(CYL.pinR||0.095));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8726,7 +8735,7 @@
       function bp(uu,vv){ return [OFFD+uu*ca+vv*sa, PIVH+uu*sa-vv*ca]; }
       var cb=_TR.pts.map(function(q){return bp(q[0],q[1]);});   /* v205: 네모 판 → 삼각 브라켓 */
       poly(cb,PAL.Y,'none',0,{'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'base',cx:B[0].toFixed(3),cy:B[1].toFixed(3),r:'0.05',fill:'none',stroke:'none',opacity:'0'},root);
       root=pg;
@@ -8802,7 +8811,7 @@
       var cV=(CYL.v!=null)?Number(CYL.v):((CYL.vdown!=null)?-Number(CYL.vdown):0);   /* v187: 1500 cyl 에 v 키가 없어(vdown 만) P 가 NaN → 실린더가 안 그려졌다 */
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];   /* v205: 붐 밑면 삼각 브라켓 핀 구멍 */
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8821,7 +8830,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
@@ -8897,7 +8906,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -8916,7 +8925,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
@@ -8988,7 +8997,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9007,7 +9016,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
@@ -9069,7 +9078,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9088,7 +9097,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       root=pg;
     }
@@ -9152,7 +9161,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9171,7 +9180,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       root=pg;
     }
@@ -9233,7 +9242,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9252,7 +9261,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
@@ -9314,7 +9323,7 @@
       var ca=Math.cos(th), sa=Math.sin(th);
       var _vhB=(BG&&BG.baseDepthM?BG.baseDepthM:1.0)*0.5*1.13-0.02;
       var _TR=cylTriUV(Number(CYL.u), _vhB, Number(CYL.pinR||0.09));
-      var P=[OFFD+CYL.u*ca+_TR.pin[1]*sa, PIVH+CYL.u*sa-_TR.pin[1]*ca];
+      var P=[OFFD+_TR.pin[0]*ca+_TR.pin[1]*sa, PIVH+_TR.pin[0]*sa-_TR.pin[1]*ca];
       var B=CYL.base;
       var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
       function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
@@ -9333,7 +9342,7 @@
       poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
       poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
       poly(_TR.pts.map(function(q){ return [OFFD+q[0]*ca+q[1]*sa, PIVH+q[0]*sa-q[1]*ca]; }), PAL.Y, 'none', 0, {'data-cyl-brk':'1'});   /* v211: 노란 삼각형만 */
-      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:_TR.pinR.toFixed(3),fill:INK,stroke:'none'},root);
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
@@ -11082,6 +11091,23 @@
         o.stroke=stroke; o['stroke-width']=(w==null?0.8:w); o.opacity=(op==null?1:op); o['stroke-linecap']='round';
         return el('line',o,root);
       }
+      /* v215 (정호 님 22:12 사진): LTM 11200-9.1 T3Y 계열 — v207 에서 Y 가이딩 그룹과 함께 지워진 T3 격자 어댑터(붐 머리 → 지브 밑동)를 초록 트러스로 복원.
+         jibBaseM(10.2 m) 만큼 boom 축 음수 u 로 붐 머리(L)에서 지브 밑동(0)까지 — 폭은 지브 밑동 폭 그대로(jd)라 붐 머리·지브 밑동에 빈틈 없이 맞닿는다. */
+      if(model && model.id==='liebherr-ltm-11200-9-1' && jibBaseM>0 && jl>0.5){
+        (function(){
+          var adC='#00a651', adH=jd*0.5, adL=jibBaseM;
+          var aPts=[[-adL,adH],[0,adH],[0,-adH],[-adL,-adH]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
+          el('polygon',{points:aPts.join(' '),fill:adC,'fill-opacity':0.20,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-adapter':'1'},root);
+          var aw1=Math.max(0.95,0.085*s), aw2=Math.max(0.55,0.05*s);
+          jibLine(-adL,adH,0,adH,adC,aw1,0.98,{'data-jib-adapter':'1','data-jib-chord':'1'});
+          jibLine(-adL,-adH,0,-adH,adC,aw1,0.98,{'data-jib-adapter':'1','data-jib-chord':'1'});
+          var anB=5;
+          for(var ai=0; ai<anB; ai++){
+            var au0=-adL+adL*ai/anB, au1=-adL+adL*(ai+1)/anB, aup=(ai%2===0);
+            jibLine(au0,aup?adH:-adH,au1,aup?-adH:adH,adC,aw2,0.9,{'data-jib-adapter':'1','data-jib-brace':'1'});
+          }
+        })();
+      }
       /* v65: 지브 단 — 기종 데이터의 지브 길이 목록(JIB_LENS)에서 지금 길이(jl)보다 짧은 값들을 단 경계로 본다.
          1055(9.5·16 m) 를 16 m 로 펼치면 경계 1개(9.5 m), 9.5 m 면 0개. 값을 박지 않고 데이터에서만 읽는다. */
       var jlens=[]; (JIB_LENS||[]).forEach(function(v){ v=Number(v)||0; if(v>0.05 && v<jl-0.05) jlens.push(v); });
@@ -11118,42 +11144,11 @@
       var _is11200T7F_197=!!(model && model.id==='liebherr-ltm-11200-9-1' && _jtyL197.indexOf('t7yve')===0);
       var _jibHead197=null, t3ySegs197=null;
       if((_is11200T3_197 || _is11200T7F_197) && jl>0.5){
-        var _C_NB='#1565b0', _C_NA='#009ee3', _C_NMr='#8f969a', _C_NM='#cfe0e0', _C_NMh='#9dc3c6', _C_NIR='#0f6b3c', _C_NI='#e2232c', _C_GRN='#00a651';
-        t3ySegs197=[];
-        var _seg197=function(a,b,c){ if(b-a>0.05) t3ySegs197.push([a,b,c]); };
-        if(_is11200T7F_197){
-          var _fb1=Math.min(jl*0.54, 3.5), _fb2=Math.min(jl-1, _fb1+2);
-          _seg197(0, _fb1, _C_NB); _seg197(_fb1, _fb2, _C_NMr);
-          if(jl-1-_fb2>0.05) _seg197(_fb2, jl-1, _C_NM);
-          _seg197(jl-1, jl, _C_NMh);
-          _jibHead197=_C_NMh;
-        } else {
-          var _isN3=(_jtyL197.indexOf('ven3')>=0);   /* t3yven3 · t3yv2ven3 만 — 't3y' 의 3 이 아니다 */
-          var _blue=0, _nm=0, _ni=0, _grnH=false;
-          if(_isN3){
-            _ni=Math.max(6, Math.round(Math.max(0,(jl-45.8))*0.6/6)*6);
-            _blue=Math.max(12, jl-7.8-_ni);
-            _nm=0; _grnH=true;
-          } else if(jl>=95.5){
-            _blue=51; _nm=36; _ni=Math.max(0, jl-95.8); _grnH=true;
-          } else {
-            _blue=Math.min(51, 15 + 6*Math.floor(Math.max(0,(jl-18))/12));
-            _nm=Math.max(0, jl-_blue-2-1);
-          }
-          var _u197=0, _nb1=Math.min(9, _blue);
-          _seg197(_u197, _u197+_nb1, _C_NB); _u197+=_nb1;              /* N기저 9 m (진한 파랑) */
-          _seg197(_u197, _u197+(_blue-_nb1), _C_NA); _u197+=(_blue-_nb1);   /* NA (파랑) */
-          _seg197(_u197, _u197+2, _C_NMr); _u197+=2;                   /* NM 축소부 2 m */
-          if(_nm>0.05){ _seg197(_u197, _u197+_nm, _C_NM); _u197+=_nm; }
-          if(!_isN3){ _seg197(_u197, _u197+1, _C_NMh); _u197+=1; }     /* NM 머리 1 m (N3 는 없다 — p.20 N3-42~72: NMr → NIR) */
-          if(_grnH){
-            _seg197(_u197, _u197+2, _C_NIR); _u197+=2;                 /* NI 축소부 2 m */
-            _seg197(_u197, _u197+_ni, _C_NI); _u197+=_ni;              /* NI (빨강) */
-            _seg197(_u197, jl, _C_GRN); _jibHead197=_C_GRN;            /* NI 머리 (초록) */
-          } else {
-            _jibHead197=_C_NMh;
-          }
-        }
+        /* v215 (정호 님 22:14): 11200 지브는 공식 색 구간(진한 파랑·파랑·회색·연회색·빨강·초록 머리) 대신
+           한 가지 초록(#00a651)으로 통일 — 단·지브 전체·연결 어댑터 모두 같은 초록. */
+        var _C_G11200='#00a651';
+        t3ySegs197=[[0, jl, _C_G11200]];
+        _jibHead197=_C_G11200;
       }
       var jStageEnds=jlens.concat([jl]);
       var jBaseEnd=jStageEnds[0];
@@ -11343,7 +11338,7 @@
     var hbw=Math.max(4.5,Math.min(6.0,0.55*s));
     var hbh=hbw*1.02, hk=hbw*0.70;
     var ropeM=Math.max(2.4,Math.min(7,state.radius*0.07+tipY*0.05));
-    var ropeNeed=(hbh+hk+0.6)/Math.max(0.1,s);
+    var ropeNeed=(hbh*2.51+0.6)/Math.max(0.1,s);
     if(ropeNeed>ropeM) ropeM=Math.min(7.2, ropeNeed);
     var loadH=Math.max(1.0,hookY-ropeM);
     /* v69: 와이어 로프는 팁에서 훅 블록까지 곧은 일자 실선 한 줄(data-tip · data-rope). 두 번째 줄·머리 셰이브 호는 없앴다.
@@ -11404,18 +11399,8 @@
     }
     if(_HEAD190){
       _sh1x=X(_sh1[0]); _sh1y=Y(_sh1[1]); _sh2x=X(_sh2[0]); _sh2y=Y(_sh2[1]);
-      [['upper',_sh1x,_sh1y],['lower',_sh2x,_sh2y]].forEach(function(q){
-        el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
-        el('circle',{'data-head-sheave-hub':'1',cx:q[1].toFixed(1),cy:q[2].toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
-      });
-      /* v195: 지브를 펼치면 붐 머리에도 셰이브 2개 — 권상 로프가 붐 머리를 돌아 지브로 올라간다 */
-      if(jl>0){
-        [['boomUpper', boomPt(L-0.28*_dHead, 0.54*_dHead)], ['boomLower', boomPt(L-0.10*_dHead, -0.58*_dHead)]].forEach(function(q){
-          var bx=X(q[1][0]), by=Y(q[1][1]);
-          el('circle',{'data-head-sheave':'1','data-head-sheave-k':q[0],cx:bx.toFixed(1),cy:by.toFixed(1),r:_shRs.toFixed(2),fill:_YHead,stroke:'#0d1014','stroke-width':0.5},root);
-          el('circle',{'data-head-sheave-hub':'1',cx:bx.toFixed(1),cy:by.toFixed(1),r:Math.max(0.6,_shRs*0.26).toFixed(2),fill:'#0d1014'},root);
-        });
-      }
+      /* v215 (정호 님 22:21 "붐끝 머리, 동그라미 2개 없애. 그거 다."): 붐 머리의 노란 보조 셰이브 원 2개(위·아래)와 그 중심 점을 그리지 않는다 — 전 기종.
+         자리 값(_sh1·_sh2)은 후크를 매다는 기준으로 그대로 둔다. */
     }
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     /* v199: 지브 상태 후크는 지브 머리 도르래 바깥쪽(오른쪽) 접선에서 한 가닥 내려온 자리 — 살짝 떠서 매달린 모양 */
@@ -11427,9 +11412,12 @@
        (loadH — 팁에서 로프 길이만큼 아래)에 후크를 건다. 와이어는 그대로 없다. */
     var hbBot=Y(loadH);
     var ropeLen=Math.max(0,hbBot-(_HEAD190?_sh2y:Y(tipY))), hkScale=1;
-    var yBlkBot=hbBot-hk, hbTop=yBlkBot-hbh;
+    /* v215: 큰 후크(사진 실측) 높이 0.804·hbw — 후크 바닥이 hbBot 에 오게 블록 밑을 그만큼 위로 */
+    var _bigHkH=0.804*hbw;
+    var yBlkBot=(_HKSMALL199? (hbBot-hk) : (hbBot-_bigHkH)), hbTop=yBlkBot-hbh;
     /* v199: 작은 블록(50t 이하·지브 보조 후크) 치수 — 아래 끝 hbBot 유지 */
-    var _bw199=hbw*(_JIBON199?0.62:0.86), _bh199=hbh*(_JIBON199?0.78:0.86), _kk199=hk*(_JIBON199?0.80:0.95);   /* v206: 한쪽 J 갈고리를 알아보게 키움 */
+    /* v215 (사진 hook_photo_zoom2.png 실측): 작은 한쪽 J 후크 — 블록 폭 bw 기준 블록 몸통 높이 1.74·bw(지브 보조 캡슐 블록), 갈고리 높이 0.54·bw */
+    var _bw199=hbw*(_JIBON199?0.62:0.86), _bh199=(_JIBON199?1.74*hbw*0.62:hbh*0.86), _kk199=0.54*hbw*(_JIBON199?0.62:0.86);
     var _blkBot199=hbBot-_kk199, _blkTop199=_blkBot199-_bh199;
     var _wireEndY=_HKSMALL199?(_blkTop199+_bh199*0.20):(hbTop+hbh*0.24);
     var rw=Math.max(0.9,0.065*s);
@@ -11472,53 +11460,99 @@
         el('polygon',{points:_sp,fill:HSK.blk,stroke:HSK.edge,'stroke-width':0.45,'stroke-opacity':0.6,'stroke-linejoin':'round','data-hook-block':'1'},root);
         el('circle',{cx:_sx.toFixed(1),cy:(_sTop+_bh199*0.42).toFixed(1),r:Math.max(0.7,_bw199*0.13).toFixed(1),fill:HSK.dot,'data-hook-dot':'1'},root);
       }
-      /* v206 (정호 님, 공식 클로즈업 refhook_small·GR-250N-2): 한쪽 낚싯바늘(J) 후크 — 블록 아래 오른쪽에서 내려와
-         오른쪽→바닥→왼쪽으로 감기며 올라가 끝(바늘 끝)이 위-안쪽을 향한다. 한쪽 방향 하나. */
-      var _hr=Math.max(1.35,_kk199*0.56), _hcy=_sBot+_kk199-_hr, _hcx=_sx, _hsw=Math.max(0.85,_hr*0.38);
-      var _kx0=_hcx+_hr*0.34, _ky0=_sBot, _kxa=_hcx+_hr*0.34, _kya=_hcy-_hr*0.94;
-      var _kxb=_hcx-_hr*0.996, _kyb=_hcy-_hr*0.087;
-      var _hkP='M '+_kx0.toFixed(1)+' '+_ky0.toFixed(1)+' L '+_kxa.toFixed(1)+' '+_kya.toFixed(1)
-        +' A '+_hr.toFixed(1)+' '+_hr.toFixed(1)+' 0 1 1 '+_kxb.toFixed(1)+' '+_kyb.toFixed(1)
-        +' L '+(_hcx-_hr*0.52).toFixed(1)+' '+(_hcy-_hr*0.66).toFixed(1);
-      el('path',{'data-hook-curve':'1',d:_hkP,fill:'none',stroke:HSK.hook,'stroke-width':_hsw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-      window.__v69Hook.sadd={cx:_sx, cyb:_sBot, bottom:_hcy+_hr, R:_hr, sy:_hcy, tipY:_kyb, tipL:[_kxb,_kyb], tipR:[_kxa,_kya], left:+(_hcx-_hr).toFixed(3), right:+(_hcx+_hr).toFixed(3), small:1, jib:_smJ?1:0};
+      /* v215 (정호 님 22:19~22:23 사진 확대 크롭 hook_photo_zoom2): 한쪽 J 후크 — 밑면(굴곡 바닥)이 두껍고 끝으로 갈수록 가늘어져 바늘처럼 뾰족하다.
+         중심선: 블록 밑 오른쪽에서 곧게 내려와(목) → 아래로 감아(오른쪽→바닥→왼쪽) 올라가 끝이 위를 향한다.
+         중심선을 따라 두께를 바꿔 양쪽 오프셋 점으로 채움 polygon(검정)을 만든다. */
+      /* 사진 hook_photo_zoom2.png 실측 (블록 폭 bw=57px 기준 비율):
+         갈고리 바깥 너비 25/57=0.44bw · 높이 31/57=0.54bw · 굵기 최대 11/57=0.19bw · 목 7/57=0.12bw · 끝 4/57=0.07bw
+         · 원 중심은 블록 중심에서 +3/57=0.05bw 오른쪽, 블록 밑 20/57=0.35bw 아래 · 중심선 반지름 7/57=0.123bw
+         · 줄기는 원 꼭대기(x=원 중심)에서 수직으로 내려와(top θ=-90°) → 오른쪽(0°) → 바닥(90°) → 왼쪽(180°) → 왼쪽 위(끝 θ≈215°)로 감긴다. */
+      var _bwS=_bw199, _hr=Math.max(0.55,_bwS*0.123), _hcx=_sx;
+      var _tN=Math.max(0.5,_bwS*0.12), _tB=Math.max(0.65,_bwS*0.19), _tT=Math.max(0.25,_bwS*0.07);
+      var _kcx=_hcx+_bwS*0.05, _kkH=Math.max(_kk199, _hr*2+_tB), _hcy=_sBot+_kk199-_hr-_tB*0.5;
+      var _kTopY=_sBot-0.4, _th0=-Math.PI/2, _thMax=215*Math.PI/180;
+      var _straight=Math.max(0,_hcy-_hr-_kTopY), _tot=_straight+_hr*(_thMax-_th0), _N=48, _oL=[], _oR=[];
+      for(var _ki=0;_ki<=_N;_ki++){
+        var _sS=_tot*_ki/_N, _px, _py, _tx, _ty;
+        if(_sS<=_straight || _hr<=0){ _px=_kcx; _py=_kTopY+_sS; _tx=0; _ty=1; }
+        else { var _th=_th0+(_sS-_straight)/_hr; _px=_kcx+_hr*Math.cos(_th); _py=_hcy+_hr*Math.sin(_th); _tx=-Math.sin(_th); _ty=Math.cos(_th); }
+        var _u=_sS/_tot, _tw;
+        if(_u<0.22) _tw=_tN+(_tB-_tN)*(_u/0.22);
+        else { var _v=(_u-0.22)/0.78; _tw=_tT+(_tB-_tT)*Math.pow(1-_v,1.45); }
+        var _nx=-_ty, _ny=_tx;
+        _oL.push(Zp(_px+_nx*_tw/2, _py+_ny*_tw/2)); _oR.push(Zp(_px-_nx*_tw/2, _py-_ny*_tw/2));
+      }
+      function Zp(ax,ay){ return ax.toFixed(1)+','+ay.toFixed(1); }
+      var _poly=_oL.concat(_oR.slice().reverse()).join(' ');
+      el('polygon',{'data-hook-curve':'1',points:_poly,fill:HSK.hook,stroke:'none','stroke-linejoin':'round'},root);
+      var _kxb=_kcx+_hr*Math.cos(_thMax), _kyb=_hcy+_hr*Math.sin(_thMax);
+      var _minX=1e9,_maxX=-1e9,_botY=-1e9;
+      for(var _oi=0;_oi<_oL.length;_oi++){ var _pp=_oL[_oi].split(','), _qq=_oR[_oi].split(','); _minX=Math.min(_minX,+_pp[0],+_qq[0]); _maxX=Math.max(_maxX,+_pp[0],+_qq[0]); _botY=Math.max(_botY,+_pp[1],+_qq[1]); }
+      window.__v69Hook.sadd={cx:_sx, cyb:_sBot, bottom:_botY, R:_hr, sy:_hcy, tipY:_kyb, tipL:[_kxb,_kyb], tipR:[_hcx,_hcy-_hr], left:+_minX.toFixed(3), right:+_maxX.toFixed(3), small:1, jib:_smJ?1:0, taperJ:1};
       root=pvh;
     } else {
-    /* 상단 아이(셰이브 연결 고리) */
-    el('rect',{x:(hbx0-hbw*0.20).toFixed(1),y:(hbTop-hbh*0.10).toFixed(1),width:(hbw*0.40).toFixed(1),height:(hbh*0.16).toFixed(1),rx:0.8,
-      fill:HKC.eye,stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4},root);
-    /* 옆판 */
-    el('rect',{x:(hbx0-hbw/2).toFixed(1),y:hbTop.toFixed(1),width:hbw.toFixed(1),height:hbh.toFixed(1),
-      fill:HKC.plate,stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.45,rx:(hbw*0.22).toFixed(1)},root);
-    /* 셰이브 2개(도르래) — 초소형이라 실루엣 위주로 간략화, 중심선 대칭(-0.20·+0.20) */
-    var shR=hbw*0.20, shY=hbTop+hbh*0.46;
-    [-0.20,0.20].forEach(function(dx,si){
-      var sx0=hbx0+dx*hbw;
-      el('circle',{'data-sheave':'1','data-sheave-dx':String(dx),cx:sx0.toFixed(1),cy:shY.toFixed(1),r:shR.toFixed(1),fill:HKC.sheave,stroke:HKC.ring,'stroke-width':0.45},root);
-      el('circle',{cx:sx0.toFixed(1),cy:shY.toFixed(1),r:(shR*0.30).toFixed(1),fill:HKC.ring},root);
-    });
-    el('line',{x1:(hbx0-hbw*0.42).toFixed(1),y1:(hbTop+hbh*0.16).toFixed(1),x2:(hbx0+hbw*0.42).toFixed(1),y2:(hbTop+hbh*0.16).toFixed(1),stroke:(_HOOKDARK190?'#9aa7b4':'#dfe6ec'),'stroke-width':0.4,opacity:.9},root);
-    /* v206 (정호 님 "지브 접었을 때는 낚싯바늘이 양쪽으로" · 60t 이상): 좌우 쌍 낚싯바늘(double-J) — 가운데 기둥(스템)이 블록 밑에서
-       내려와 바닥에서 좌우 갈고리로 갈라져, 양쪽이 바닥을 감고 올라가 끝이 위-안쪽(안쪽 방향)을 향한다 (공식 클로즈업 refhook_big2).
-       50t 이하는 위 작은 블록 한쪽 J — 톤급 기준 유지. */
-    var cyb=yBlkBot, hcx=hbx0, hkW=hbw, hkH=hk*1.12, y1=cyb+hkH;
-    var _hjw=Math.max(1.1,hbw*0.17);
-    /* v210 (정호 님 "J자로 양쪽 갈고리"): 낚싯바늘 J 두 개를 좌우에 나란히 — 각자 블록 밑에서 곧게 내려와
-       바닥을 감고 자기 바깥쪽으로 올라가 끝이 위를 향한다(동그란 고리로 보이지 않게). */
+    /* v215 (정호 님 22:19~22:50, 사진 hook_photo_zoom1.png 실측 그대로): 60t 이상 큰 후크 블록 + 한 덩어리 말굽 후크
+       사진 실측 기준 (블록 최대 폭 Wb=428px, 꼭대기 y=203 ~ 밑 y=955 → 블록 높이 752px = 1.757·Wb; 후크 높이 344px = 0.804·Wb):
+       · 블록: 평평한 꼭대기(±0.05Wb) → 뾰족한 지붕 → 45° 모서리 → 수직 옆면(±0.497Wb, 높이 0.32~0.54 구간) → 아래로 곧게 좁아짐(밑 ±0.251Wb).
+       · 큰 도르래: 중심 (0, 0.335H) · 바깥 반지름 0.397Wb · 테두리 굵기 0.086Wb · 가운데 검정 링(바깥 0.166Wb·굵기 0.091Wb) · 회색 중심 점 0.076Wb.
+       · 작은 원: 중심 (0, 0.828H) · 바깥 반지름 0.131Wb · 링 굵기 0.098Wb · 회색 심 0.033Wb.
+       · 거셋 사선: 블록 밑 (±0.19Wb) → 꼬리 쪽 (±0.29Wb, 0.21Hh), 굵기 0.035Wb.
+       · 말굽 후크: 손잡이(목) ±0.106Wb · 꼬리 끝 ±0.352Wb, 꼭대기 0.227Hh · 바깥 최대 ±0.549Wb(0.64Hh) · 바닥 1.0Hh · 안쪽 굴곡(구멍) 밑 0.62Hh. */
+    var cyb=yBlkBot, hcx=hbx0, hkW=hbw, hkH=0.804*hbw, y1=cyb+hkH;
     (function(){
-      var r=hbw*0.24, yc=y1-r;
-      /* 왼쪽 J: 기둥(오른쪽) → 바닥 → 왼쪽으로 감아 올라 끝(위) */
-      var xL=hcx-hbw*0.20, cxL=xL-r;
-      var txL=cxL+r*Math.cos(205*Math.PI/180), tyL=yc+r*Math.sin(205*Math.PI/180);
-      el('path',{'data-hook-curve':'1','data-hook-side':'L',d:'M '+xL.toFixed(1)+' '+(cyb-0.5).toFixed(1)+' L '+xL.toFixed(1)+' '+(yc-0.2).toFixed(1)+' A '+r.toFixed(1)+' '+r.toFixed(1)+' 0 1 1 '+txL.toFixed(1)+' '+tyL.toFixed(1),
-        fill:'none',stroke:HKC.hook,'stroke-width':_hjw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-      /* 오른쪽 J: 기둥(왼쪽) → 바닥 → 오른쪽으로 감아 올라 끝(위) */
-      var xR=hcx+hbw*0.20, cxR=xR+r;
-      var txR=cxR+r*Math.cos(-25*Math.PI/180), tyR=yc+r*Math.sin(-25*Math.PI/180);
-      el('path',{'data-hook-curve':'1','data-hook-side':'R',d:'M '+xR.toFixed(1)+' '+(cyb-0.5).toFixed(1)+' L '+xR.toFixed(1)+' '+(yc-0.2).toFixed(1)+' A '+r.toFixed(1)+' '+r.toFixed(1)+' 0 1 0 '+txR.toFixed(1)+' '+tyR.toFixed(1),
-        fill:'none',stroke:HKC.hook,'stroke-width':_hjw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-      window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:y1, R:r, sy:yc, tipY:tyL, tipDy:cyb+hkH*0.30,
-        tipL:[txL,tyL], tipR:[txR,tyR], left:+(cxL-r).toFixed(3), right:+(cxR+r).toFixed(3), doubleJ:1};
+      var EDG=(_HOOKDARK190?'#9aa7b4':'#dfe6ec'), INK=HKC.hook;
+      var w=hbw, H=1.757*w, bt=cyb-H;
+      function PB(qx,qy){ return (hcx+qx*w).toFixed(1)+','+(bt+qy*H).toFixed(1); }
+      /* 1) 블록 몸체 (사진 실측 외곽) */
+      var bpts=[[-0.05,0.000],[-0.339,0.150],[-0.490,0.299],[-0.497,0.318],[-0.497,0.540],[-0.473,0.671],[-0.429,0.783],[-0.387,0.895],[-0.360,0.950],[-0.304,0.988],[-0.251,1.000],[0.251,1.000],[0.304,0.988],[0.360,0.950],[0.387,0.895],[0.429,0.783],[0.473,0.671],[0.497,0.540],[0.497,0.318],[0.490,0.299],[0.339,0.150],[0.05,0.000]];
+      el('polygon',{points:bpts.map(function(q){return PB(q[0],q[1]);}).join(' '),fill:HKC.plate,stroke:EDG,'stroke-width':0.45,'stroke-linejoin':'round','data-hook-block':'1'},root);
+      /* 2) 큰 도르래(위) — 바깥 검정 링(굵기 0.086w) + 회색 판 + 가운데 검정 링(바깥 0.166w, 굵기 0.091w) + 회색 중심 점 */
+      var c1=[hcx, bt+0.335*H];
+      el('circle',{'data-sheave':'1','data-sheave-k':'big',cx:c1[0].toFixed(1),cy:c1[1].toFixed(1),r:(0.397*w).toFixed(2),fill:HKC.plate,stroke:INK,'stroke-width':Math.max(0.45,0.086*w).toFixed(2)},root);
+      el('circle',{cx:c1[0].toFixed(1),cy:c1[1].toFixed(1),r:(0.1205*w).toFixed(2),fill:'none',stroke:INK,'stroke-width':Math.max(0.45,0.091*w).toFixed(2)},root);
+      el('circle',{cx:c1[0].toFixed(1),cy:c1[1].toFixed(1),r:(0.076*w).toFixed(2),fill:HKC.plate,stroke:'none'},root);
+      /* 3) 작은 원(아래) — 링 바깥 0.131w · 굵기 0.098w · 회색 심 0.033w */
+      var c2=[hcx, bt+0.828*H];
+      el('circle',{cx:c2[0].toFixed(1),cy:c2[1].toFixed(1),r:(0.082*w).toFixed(2),fill:'none',stroke:INK,'stroke-width':Math.max(0.45,0.098*w).toFixed(2)},root);
+      el('circle',{cx:c2[0].toFixed(1),cy:c2[1].toFixed(1),r:(0.033*w).toFixed(2),fill:HKC.plate,stroke:'none'},root);
+      /* 4) 얇은 거셋 사선 — 블록 밑(목 옆)에서 양쪽 꼬리 쪽으로 */
+      var gk=Math.max(0.4,w*0.035), Hh=hkH;
+      function Xc(f){ return (hcx+f*w).toFixed(1); }
+      function Yc(f){ return (cyb+f*Hh).toFixed(1); }
+      el('line',{x1:Xc(-0.19),y1:Yc(0.02),x2:Xc(-0.29),y2:Yc(0.21),stroke:INK,'stroke-width':gk.toFixed(2),'stroke-linecap':'round'},root);
+      el('line',{x1:Xc(0.19),y1:Yc(0.02),x2:Xc(0.29),y2:Yc(0.21),stroke:INK,'stroke-width':gk.toFixed(2),'stroke-linecap':'round'},root);
+      /* 5) 한 덩어리 말굽 후크 — 목 + 밑면 두꺼운 굴곡 몸체 + 양쪽 바늘 꼬리 (단일 채움 path, 사진 실측) */
+      var hd='M '+Xc(-0.352)+' '+Yc(0.227)
+        +' C '+Xc(-0.395)+' '+Yc(0.255)+' '+Xc(-0.44)+' '+Yc(0.32)+' '+Xc(-0.47)+' '+Yc(0.38)
+        +' C '+Xc(-0.50)+' '+Yc(0.45)+' '+Xc(-0.525)+' '+Yc(0.53)+' '+Xc(-0.535)+' '+Yc(0.60)
+        +' C '+Xc(-0.548)+' '+Yc(0.66)+' '+Xc(-0.54)+' '+Yc(0.72)+' '+Xc(-0.515)+' '+Yc(0.78)
+        +' C '+Xc(-0.48)+' '+Yc(0.86)+' '+Xc(-0.40)+' '+Yc(0.935)+' '+Xc(-0.28)+' '+Yc(0.978)
+        +' C '+Xc(-0.19)+' '+Yc(0.995)+' '+Xc(-0.10)+' '+Yc(1.0)+' '+Xc(0)+' '+Yc(1.0)
+        +' C '+Xc(0.10)+' '+Yc(1.0)+' '+Xc(0.19)+' '+Yc(0.995)+' '+Xc(0.28)+' '+Yc(0.978)
+        +' C '+Xc(0.40)+' '+Yc(0.935)+' '+Xc(0.48)+' '+Yc(0.86)+' '+Xc(0.515)+' '+Yc(0.78)
+        +' C '+Xc(0.54)+' '+Yc(0.72)+' '+Xc(0.548)+' '+Yc(0.66)+' '+Xc(0.535)+' '+Yc(0.60)
+        +' C '+Xc(0.525)+' '+Yc(0.53)+' '+Xc(0.50)+' '+Yc(0.45)+' '+Xc(0.47)+' '+Yc(0.38)
+        +' C '+Xc(0.44)+' '+Yc(0.32)+' '+Xc(0.395)+' '+Yc(0.255)+' '+Xc(0.352)+' '+Yc(0.227)
+        +' C '+Xc(0.345)+' '+Yc(0.245)+' '+Xc(0.338)+' '+Yc(0.27)+' '+Xc(0.34)+' '+Yc(0.29)
+        +' C '+Xc(0.355)+' '+Yc(0.33)+' '+Xc(0.375)+' '+Yc(0.37)+' '+Xc(0.388)+' '+Yc(0.42)
+        +' C '+Xc(0.394)+' '+Yc(0.45)+' '+Xc(0.385)+' '+Yc(0.50)+' '+Xc(0.363)+' '+Yc(0.55)
+        +' C '+Xc(0.355)+' '+Yc(0.575)+' '+Xc(0.335)+' '+Yc(0.605)+' '+Xc(0.30)+' '+Yc(0.615)
+        +' C '+Xc(0.28)+' '+Yc(0.622)+' '+Xc(0.25)+' '+Yc(0.622)+' '+Xc(0.225)+' '+Yc(0.612)
+        +' L '+Xc(0.155)+' '+Yc(0.585)
+        +' C '+Xc(0.125)+' '+Yc(0.555)+' '+Xc(0.106)+' '+Yc(0.53)+' '+Xc(0.106)+' '+Yc(0.50)
+        +' L '+Xc(0.106)+' '+Yc(-0.02)
+        +' L '+Xc(-0.106)+' '+Yc(-0.02)
+        +' L '+Xc(-0.106)+' '+Yc(0.50)
+        +' C '+Xc(-0.106)+' '+Yc(0.53)+' '+Xc(-0.125)+' '+Yc(0.555)+' '+Xc(-0.155)+' '+Yc(0.585)
+        +' L '+Xc(-0.225)+' '+Yc(0.612)
+        +' C '+Xc(-0.25)+' '+Yc(0.622)+' '+Xc(-0.28)+' '+Yc(0.622)+' '+Xc(-0.30)+' '+Yc(0.615)
+        +' C '+Xc(-0.335)+' '+Yc(0.605)+' '+Xc(-0.355)+' '+Yc(0.575)+' '+Xc(-0.363)+' '+Yc(0.55)
+        +' C '+Xc(-0.385)+' '+Yc(0.50)+' '+Xc(-0.394)+' '+Yc(0.45)+' '+Xc(-0.388)+' '+Yc(0.42)
+        +' C '+Xc(-0.375)+' '+Yc(0.37)+' '+Xc(-0.355)+' '+Yc(0.33)+' '+Xc(-0.34)+' '+Yc(0.29)
+        +' C '+Xc(-0.338)+' '+Yc(0.27)+' '+Xc(-0.345)+' '+Yc(0.245)+' '+Xc(-0.352)+' '+Yc(0.227)+' Z';
+      el('path',{'data-hook-curve':'1',d:hd,fill:INK,stroke:'none','stroke-linejoin':'round'},root);
+      window.__v69Hook.sadd={cx:hbx0, cyb:cyb, bottom:cyb+Hh, Hh:Hh, tipY:cyb+0.227*Hh, tipL:[hcx-0.352*w,cyb+0.227*Hh], tipR:[hcx+0.352*w,cyb+0.227*Hh],
+        left:+(hcx-0.548*w).toFixed(3), right:+(hcx+0.548*w).toFixed(3), doubleJ:1, onePiece:1};
     })();
     }
     root=pvh;
@@ -11534,13 +11568,20 @@
       var tlTxt=sub(T()[tJibOn?'jibTipHeight':'boomTipHeight'],{v:fmt1(tipY)});
       var tg=el('g',{'data-tipheight':'1','data-tip-m':String(Math.round(tipY*100)/100),'data-jib-on':(tJibOn?'1':'0'),'pointer-events':'none'},root);
       el('title',{},tg).textContent=tlTxt;
-      var ttx=el('text',{x:0,y:0,'text-anchor':'start',fill:'#ffe98a','font-size':10,'font-weight':'700',style:_v55MStroke,'font-family':'Barlow Condensed, Pretendard, sans-serif'},tg);   /* v208: 건물 높이 글씨(10)만큼 줄임 */
+      /* v215 (정호 님 22:24): 크기 기준을 '정격하중' 라벨(.cap-ov .cap-k: 일반 8.5px · 확대(html.zoom) 11.5px) 글씨에 맞춘다.
+         도해(SVG viewBox W)가 화면에 그려지는 배율 k = svgEl.clientWidth / W 를 곱해, viewBox 단위 글씨 크기 = 라벨 px / k.
+         박스 높이·좌우 여백·모서리·테두리도 글씨 크기에 같은 비례로 줄인다. */
+      var _tZoom=(typeof zoomOn!=='undefined' && zoomOn);
+      var _tCapPx=_tZoom?11.5:8.5;
+      var _tK=(svgEl && svgEl.clientWidth>0 && W>0)?(svgEl.clientWidth/W):1.12;
+      var _tFs=_tCapPx/_tK, _tHh=_tFs*1.40, _tPad=_tFs*0.44, _tRx=_tFs*0.34, _tSt=Math.max(0.45,_tFs*0.07);
+      var ttx=el('text',{x:0,y:0,'text-anchor':'start',fill:'#ffe98a','font-size':_tFs.toFixed(2),'font-weight':'700',style:_v55MStroke,'font-family':'Barlow Condensed, Pretendard, sans-serif'},tg);
       ttx.textContent=tlTxt;
       var tbw=0; try{ var tbb=ttx.getBBox(); if(tbb&&tbb.width>0) tbw=tbb.width; }catch(e){}
-      if(!(tbw>0)) tbw=tlTxt.length*5.1;
-      var tbg=el('rect',{x:0,y:0,width:(tbw+8.5).toFixed(1),height:14,rx:3.5,fill:'#0d1418',stroke:'#ffd400','stroke-width':0.65,'stroke-opacity':.55},tg);
+      if(!(tbw>0)) tbw=tlTxt.length*_tFs*0.52;
+      var tbg=el('rect',{x:0,y:0,width:(tbw+_tPad*2).toFixed(1),height:_tHh.toFixed(1),rx:_tRx.toFixed(2),fill:'#0d1418',stroke:'#ffd400','stroke-width':_tSt.toFixed(2),'stroke-opacity':.55},tg);
       tg.insertBefore(tbg,ttx);
-      _v81TipInf={tg:tg, tx:ttx, bg:tbg, tw:tbw, tipX:tipX, tipY:tipY, th:th, jr:jr, jl:jl, jibOn:tJibOn};
+      _v81TipInf={tg:tg, tx:ttx, bg:tbg, tw:tbw, fs:_tFs, hh:_tHh, pad:_tPad, tipX:tipX, tipY:tipY, th:th, jr:jr, jl:jl, jibOn:tJibOn};
       if(typeof window!=='undefined') window.__v81Tip={tipX:tipX, tipY:tipY, jibOn:tJibOn, jl:jl, jr:jr, th:th, L:L, PIVH:PIVH, txt:tlTxt};
     })();
 
@@ -11941,7 +11982,7 @@
         var tClipTop=(tipY>frame.yMax+0.02);
         var tClipY=tClipTop?Math.max(Y(frame.yMax)+13,47):0;
         if(tClipTop) tHits.push({l:0,t:tClipY-9,r:W,b:tClipY+7});
-        var tHW=Number(ti.bg.getAttribute('width'))||(ti.tw+8.5), tHH=14;
+        var tHW=Number(ti.bg.getAttribute('width'))||(ti.tw+(ti.pad||4.3)*2), tHH=(ti.hh||14);
         var tJibD=ti.jibOn;
         var tAX=Math.cos(tJibD?(ti.th-ti.jr):ti.th), tAY=-Math.sin(tJibD?(ti.th-ti.jr):ti.th);
         var tPX=-tAY, tPY=tAX;
@@ -11952,11 +11993,41 @@
           tExB=(elReadout.offsetHeight||46)*H/svgEl.clientHeight;
         }
         var tRail=(frame.railX!=null)?frame.railX:3;
-        var tD=[8,13,19,26,34,44,56,70], tP=[0,1,-1,2,-2,3,-3];
+        /* v215: 붐·지브·후크·차체 도형(다각형 변·선·원·경로)과도 겹치지 않게 — 변과 상자 교차(Liang-Barsky)로 검사 */
+        var tSegs=[];
+        (function(){
+          function addSeg(x1,y1,x2,y2){ if(isFinite(x1)&&isFinite(y1)&&isFinite(x2)&&isFinite(y2)) tSegs.push([x1,y1,x2,y2]); }
+          var els=root.querySelectorAll('[data-boom],[data-jib-chord],[data-jib-brace],[data-jib="head"],[data-jib-lattice],[data-hook-block],[data-hook-curve],[data-cyl-tube],[data-cyl-rod],[data-cyl-brk],[data-gr2="carrier"],[data-gr2="opcab"],[data-gr2="cw"],[data-gr2="engine"],[data-gr2="engcover"],[data-veh],[data-tower],[data-rt-body],line');
+          for(var ei=0; ei<els.length; ei++){ var e3=els[ei]; if(e3.closest && e3.closest('[data-tipheight]')) continue;
+            var tg3=e3.tagName;
+            if(tg3==='polygon'||tg3==='polyline'){ var ps=(e3.getAttribute('points')||'').trim().split(/\s+/); var prev=null;
+              for(var k3=0;k3<ps.length;k3++){ var xy=ps[k3].split(','); var px1=parseFloat(xy[0]), py1=parseFloat(xy[1]); if(prev) addSeg(prev[0],prev[1],px1,py1); prev=[px1,py1]; }
+              if(prev && ps.length>2){ var xy0=ps[0].split(','); addSeg(prev[0],prev[1],parseFloat(xy0[0]),parseFloat(xy0[1])); }
+            } else if(tg3==='line'){ addSeg(parseFloat(e3.getAttribute('x1')),parseFloat(e3.getAttribute('y1')),parseFloat(e3.getAttribute('x2')),parseFloat(e3.getAttribute('y2'))); }
+            else if(tg3==='path'){ try{ var ln3=e3.getTotalLength?e3.getTotalLength():0; if(ln3>0){ var st3=Math.min(60, Math.max(8, Math.round(ln3/14))); var pr3=null; for(var q3=0;q3<=st3;q3++){ var pt3=e3.getPointAtLength(ln3*q3/st3); if(pr3) addSeg(pr3.x,pr3.y,pt3.x,pt3.y); pr3=pt3; } } }catch(e4){} }
+            else if(tg3==='circle'||tg3==='ellipse'){ var cx3=parseFloat(e3.getAttribute('cx')), cy3=parseFloat(e3.getAttribute('cy')), rr3=parseFloat(e3.getAttribute('r')); if(isFinite(cx3)&&isFinite(rr3)){ addSeg(cx3-rr3,cy3-rr3,cx3+rr3,cy3-rr3); addSeg(cx3+rr3,cy3-rr3,cx3+rr3,cy3+rr3); addSeg(cx3+rr3,cy3+rr3,cx3-rr3,cy3+rr3); addSeg(cx3-rr3,cy3+rr3,cx3-rr3,cy3-rr3);} }
+          }
+        })();
+        function tSegHitBox(s4, bb){ var x1=s4[0],y1=s4[1],dx=s4[2]-x1,dy=s4[3]-y1,t0=0,t1=1; var pp=[-dx,dx,-dy,dy], qq=[x1-bb.l, bb.r-x1, y1-bb.t, bb.b-y1];
+          for(var i4=0;i4<4;i4++){ if(pp[i4]===0){ if(qq[i4]<0) return false; } else { var r4=qq[i4]/pp[i4]; if(pp[i4]<0){ if(r4>t1) return false; if(r4>t0) t0=r4; } else { if(r4<t0) return false; if(r4<t1) t1=r4; } } }
+          return t0<=t1; }
+        function tGeomBad(bb){ for(var si4=0; si4<tSegs.length; si4++){ if(tSegHitBox(tSegs[si4], bb)) return true; } return false; }
+        /* v215 (정호 님 22:24): 기본 자리 = 붐 끝에서 R 치수선까지 내려오는 노란 점선(data-dim-guide="r-tip")의 중간 지점 옆.
+           점선 위쪽은 붐이 길면 화면 밖으로 잘릴 수 있으므로 보이는 구간(max(점선 위 끝, 0)~yDim+3)의 비율 자리 f 마다
+           점선 오른쪽·왼쪽 후보를 만든다(붐과 떨어져 있고 지브·건물 글씨와 겹치지 않는 첫 자리). */
+        var tLineTop=Math.max(tY0, 2), tLineBot=yDim+3;
         var tC=[];
+        var tFr=[0.50,0.42,0.58,0.34,0.66,0.26,0.74,0.18,0.82,0.10,0.90];
+        for(var tfi=0; tfi<tFr.length; tfi++){
+          var cyLine=tLineTop+(tLineBot-tLineTop)*tFr[tfi];
+          tC.push({cx:tX0+4+tHW/2, cy:cyLine, d:tfi*10+0});
+          tC.push({cx:tX0-4-tHW/2, cy:cyLine, d:tfi*10+1});
+        }
+        /* 점선 자리가 다 막히면(점선이 아주 짧을 때 등) 붐 끝 둘레 후보 */
+        var tD=[8,13,19,26,34,44,56,70], tP=[0,1,-1,2,-2,3,-3];
         for(var tdi=0; tdi<tD.length; tdi++) for(var tpi=0; tpi<tP.length; tpi++){
           var dU=tD[tdi], pU=tP[tpi]*(tHH+3);
-          tC.push({cx:tX0+tAX*dU+tPX*pU, cy:tY0+tAY*dU+tPY*pU, d:tdi*10+Math.abs(tP[tpi])*4});
+          tC.push({cx:tX0+tAX*dU+tPX*pU, cy:tY0+tAY*dU+tPY*pU, d:200+tdi*10+Math.abs(tP[tpi])*4});
         }
         tC.sort(function(u,v){ return u.d-v.d; });
         var tChosen=null;
@@ -11971,13 +12042,33 @@
           var tBad=false;
           for(var thi=0; thi<tHits.length; thi++){ if(_ovT({l:box3.l-1.5,t:box3.t-1.5,r:box3.r+1.5,b:box3.b+1.5}, tHits[thi])){ tBad=true; break; } }
           if(tBad) continue;
+          if(tGeomBad({l:box3.l-1,t:box3.t-1,r:box3.r+1,b:box3.b+1})) continue;
           tChosen=box3; break;
         }
         if(!tChosen){
-          var tfx=Math.min(W-3-tHW, Math.max(tRail+1, tX0+6));
-          var tfy=Math.min(groundY-2-tHH, Math.max(3, tY0-18));
-          if(tClipTop) tfy=Math.min(groundY-2-tHH, Math.max(tfy, tClipY+11));
-          tChosen={l:tfx,t:tfy,r:tfx+tHW,b:tfy+tHH};
+          /* v215: 후보가 다 막히면(각도 0 등 붐이 낮게 누운 자세) 화면 전체를 격자로 훑어 붐 끝에 가장 가까운 빈 자리를 잡는다 */
+          var best4=null, bestD4=1e9;
+          for(var gy4=4; gy4<=groundY-2-tHH; gy4+=8){
+            for(var gx4=tRail+1; gx4<=W-3-tHW; gx4+=8){
+              var b4={l:gx4,t:gy4,r:gx4+tHW,b:gy4+tHH};
+              if(tClipTop && b4.t<tClipY+9) continue;
+              if(tExR>0 && b4.r>W-tExR && b4.t<tExB) continue;
+              var bad4=false;
+              for(var thi2=0; thi2<tHits.length; thi2++){ if(_ovT({l:b4.l-1.5,t:b4.t-1.5,r:b4.r+1.5,b:b4.b+1.5}, tHits[thi2])){ bad4=true; break; } }
+              if(bad4) continue;
+              if(b4.l<tX0+2 && b4.r>tX0-2 && b4.b>tY0+2) continue;
+              if(tGeomBad({l:b4.l-1,t:b4.t-1,r:b4.r+1,b:b4.b+1})) continue;
+              var dd4=Math.abs((b4.l+b4.r)/2 - tX0) + Math.abs((b4.t+b4.b)/2 - (tY0-10))*0.7;
+              if(dd4<bestD4){ bestD4=dd4; best4=b4; }
+            }
+          }
+          if(best4) tChosen=best4;
+          else {
+            var tfx=Math.min(W-3-tHW, Math.max(tRail+1, tX0+6));
+            var tfy=Math.min(groundY-2-tHH, Math.max(3, tY0-18));
+            if(tClipTop) tfy=Math.min(groundY-2-tHH, Math.max(tfy, tClipY+11));
+            tChosen={l:tfx,t:tfy,r:tfx+tHW,b:tfy+tHH};
+          }
         }
         /* v177/v178: LTM 1400·1350 확대 — 붐 끝 높이 배지가 왼쪽 위 '지브 종류' 버튼(.ov-jt-row) 뒤에 가리지 않게
            버튼 오른쪽으로 비킨다(버튼과 겹칠 때만; 벨트 끝에 못 들어가면 버튼 아래로). */
@@ -11999,7 +12090,7 @@
           }
         }catch(e){}
         ti.bg.setAttribute('x',tChosen.l.toFixed(1)); ti.bg.setAttribute('y',tChosen.t.toFixed(1));
-        ti.tx.setAttribute('x',(tChosen.l+4.3).toFixed(1)); ti.tx.setAttribute('y',(tChosen.t+9.9).toFixed(1));
+        ti.tx.setAttribute('x',(tChosen.l+(ti.pad||4.3)).toFixed(1)); ti.tx.setAttribute('y',(tChosen.t+tHH*0.5+(ti.fs||10)*0.34).toFixed(1));
         window.__v81tipBox=tChosen;
       }
     }catch(e){ try{ window.__v62e=String(e&&e.stack||e); }catch(e2){} }
