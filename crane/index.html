@@ -10178,21 +10178,30 @@
           el('circle',{'data-y-pin':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:(0.34*s).toFixed(2),fill:'#2a2a2a',stroke:INK,'stroke-width':0.45},root);
           /* 4) 가이딩 와이어 — 밝은 회색 #d0cece · v176: 1750 과 같은 가는 선(max(0.55,0.020·s)) · 셰이브↔Y 끝 2가닥 · Y 끝→앵커 1가닥 · 앵커→셰이브 1가닥(UP_DEF) */
           var wh=Math.max(0.55,0.020*s).toFixed(2);
-          yline(17.33,14.68, L+0.05, 0.40, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headA'});
-          yline(17.26,13.04, L+0.05,-0.26, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headB'});
-          /* 붐 머리 노란 가이드 셰이브(1750 과 같은 표시) — 두 가닥 사이(0.40·−0.26 중간) */
-          var shc=boomPt((state.boom||0)+0.02, 0.07);
-          el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,0.22*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+          /* v181: T3Y 계열(t3y·t3yven·t3yven3·t3yv2ven·t3yv2ven3)은 공식 p.46 T3YVEN3 실측 — Y 머리 셰이브가 붐 머리 왼쪽에 매달림(u L−1.14 · v +5.61),
+             와이어 2가닥 Y 끝 (16.88,11.46)·(16.85,9.85) → 셰이브 (L−1.20,5.98)·(L−1.32,5.29) · 뒤 1가닥 (16.03,10.32) → 앵커 (−2.14,4.38).
+             T7Y 계열은 종전 p.16 T7Y 실측 유지. */
+          var isT3=(_ytId.indexOf('t3y')===0);
+          var wA=isT3?[[16.88,11.46],[16.85,9.85]]:[[17.33,14.68],[17.26,13.04]];
+          var wAt=isT3?[[L-1.20,5.98],[L-1.32,5.29]]:[[L+0.05,0.40],[L+0.05,-0.26]];
+          var shuv=isT3?[L-1.14,5.61]:[L+0.02,0.07];
+          var wRa=isT3?[16.03,10.32]:[16.0,13.16];
+          var anc=isT3?[-2.14,4.38]:[-2.64,4.59];
+          yline(wA[0][0],wA[0][1], wAt[0][0], wAt[0][1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headA'});
+          yline(wA[1][0],wA[1][1], wAt[1][0], wAt[1][1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headB'});
+          /* 노란 가이드 셰이브 */
+          var shc=boomPt(shuv[0], shuv[1]);
+          el('circle',{'data-y-sheave':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(2.0,(isT3?0.45:0.22)*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
           el('circle',{'data-y-sheave-pin':'1',cx:X(shc[0]).toFixed(1),cy:Y(shc[1]).toFixed(1),r:Math.max(0.7,0.07*s).toFixed(1),fill:INK},root);
-          var lp=boomPt(16.0,13.16);
-          el('line',{'data-y-wire':'1','data-y-wire-k':'rear',x1:X(lp[0]).toFixed(1),y1:Y(lp[1]).toFixed(1),x2:X(-2.64).toFixed(1),y2:Y(4.59).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
-          /* 앵커 받침(상부 몸통 지붕 4.19 → 4.59) */
-          el('line',{'data-y-anchor':'1',x1:X(-2.64).toFixed(1),y1:Y(4.59).toFixed(1),x2:X(-2.64).toFixed(1),y2:Y(4.19).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
-          el('circle',{'data-y-anchor':'1',cx:X(-2.64).toFixed(1),cy:Y(4.59).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
-          /* v176: 앵커→붐 머리 셰이브 — 붐 등 따라 올라가는 선 1가닥(상부·붐 위 레이어) */
+          var lp=boomPt(wRa[0],wRa[1]);
+          el('line',{'data-y-wire':'1','data-y-wire-k':'rear',x1:X(lp[0]).toFixed(1),y1:Y(lp[1]).toFixed(1),x2:X(anc[0]).toFixed(1),y2:Y(anc[1]).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
+          /* 앵커 받침 */
+          el('line',{'data-y-anchor':'1',x1:X(anc[0]).toFixed(1),y1:Y(anc[1]).toFixed(1),x2:X(anc[0]).toFixed(1),y2:Y(anc[1]-0.40).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
+          el('circle',{'data-y-anchor':'1',cx:X(anc[0]).toFixed(1),cy:Y(anc[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
+          /* 앵커→붐 머리 셰이브 — 붐 등 따라 올라가는 선 1가닥(상부·붐 위 레이어) */
           UP_DEF.push(function(){
-            var sq=boomPt((state.boom||0)+0.02, 0.07-0.22);
-            el('line',{'data-y-wire':'1','data-y-wire-k':'downA',x1:X(-2.64).toFixed(1),y1:Y(4.59).toFixed(1),x2:X(sq[0]).toFixed(1),y2:Y(sq[1]).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
+            var sq=boomPt(shuv[0], shuv[1]-0.22);
+            el('line',{'data-y-wire':'1','data-y-wire-k':'downA',x1:X(anc[0]).toFixed(1),y1:Y(anc[1]).toFixed(1),x2:X(sq[0]).toFixed(1),y2:Y(sq[1]).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
           });
           root=pgY;
         })();
