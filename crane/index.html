@@ -137,9 +137,10 @@
   #ovJibAngleCell{flex:4.5 1 0}
   /* v164: 가로 확대(zoom) 모드에서만 — 지브 각도 밑에 아주 작은 지브 종류 선택 버튼(11200·1750·1500 등 종류 많은 기종).
      누르면 #zoomPickMenu 세로 목록으로 종류를 고른다(정호 님 2026-12-28 지시: "지브 각도 밑에 지브 종류를 최대한 조그맣게"). */
-  .ov-jt-wrap{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px}
+  .ov-jt-wrap{position:relative; flex:1 1 auto; min-width:0; align-self:stretch; display:flex; flex-direction:column; justify-content:center}
   .ov-jt-wrap .ov-track{width:100%}
-  .ov-jt-row{display:flex; align-items:center; gap:3px; min-width:0; height:18px; margin-top:3px}
+  /* v169: 지브 각도 슬라이더를 붐 각도 슬라이더와 같은 높이(칸 가운데)에 맞추고, '지브 종류' 줄은 그 아래에 절대 배치로 띄운다 */
+  .ov-jt-row{position:absolute; left:0; right:0; top:calc(100% + 1px); display:flex; align-items:center; gap:3px; min-width:0; height:18px; margin-top:0}
   .ov-jt-lab{flex:0 0 auto; font-size:9px; line-height:1; font-weight:700; color:#8b97a5; white-space:nowrap; letter-spacing:-.02em}
   #ovJibTypePick{display:none; align-items:center; justify-content:center; gap:2px; height:18px; margin:0; padding:0 4px; max-width:100%; min-width:0; flex:0 1 auto;
     font-size:9.5px; line-height:1; font-weight:700; letter-spacing:-.02em; color:#cfd8e2; background:rgba(255,255,255,.08);
@@ -210,7 +211,7 @@
   /* ---------- 정격하중 오버레이 (v33) ----------
      v31 의 흐름 띠(.cap-band)를 없애고, 도해 우상단(지브 각도 줄 바로 밑, 오른쪽 끝) 안으로 넣었다.
      위치는 이 두 변수 한 곳에서만 바꾼다(v33 위치 상수) — top = 도해 위쪽에서 내려오는 거리, right = 도해 오른쪽 여백. */
-  .view{--capov-top:10px; --capov-right:4px;}
+  .view{--capov-top:22px; --capov-right:4px;}
   .cap-ov{position:absolute; z-index:7; top:var(--capov-top); right:var(--capov-right);
     display:flex; flex-direction:column; align-items:flex-end; gap:1px;
     max-width:132px; padding:3px 7px 4px; border-radius:9px;
