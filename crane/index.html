@@ -11369,52 +11369,14 @@
     if(_HEAD190){
       /* ①~④ 권상 와이어: 윈치(W0) → 위 셰이브 둘레 → 아래 셰이브 왼쪽 접선 → 아래 셰이브 위 반원 → 오른쪽 접선 → 수직 2가닥
          v199b: 리브헤르(_LH199)는 권상 와이어 선 전부 철거 — 셰이브·후크 블록만 그린다. 타 제조사는 그대로. */
-      if(!_LH199)(function(){
-        var WCOL='#dfe6ec';
-        var pt1=function(a,rr){ var q=_hp(_sh1u+rr*Math.cos(a), _sh1v+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
-        var W0=[X(OFFD-2.10), Y(PIVH+0.90)];
-        var d='M '+W0[0].toFixed(1)+' '+W0[1].toFixed(1);
-        if(jl>0){
-          /* v195: 지브를 펼치면 권상 와이어는 윈치 → 붐 머리 위 셰이브(꼭대기까지 감김) → 지브 밑동 → 지브 윗현 바깥 → 지브 끝 위 셰이브.
-             (공식 p.31 1750 F62·p.44 1500 N91: 얇은 권상 로프가 붐·지브 뒤쪽 현 바로 바깥을 따라 끝 셰이브로 올라간다.
-              종전엔 윈치에서 지브 끝까지 대각선 한 줄이 지브를 가로질렀다.) */
-          var _bp1=function(a,rr){ var q=boomPt(L-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
-          var p=_bp1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
-          for(var a=140;a>=90;a-=17){ p=_bp1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
-          function _lnpt(q2){ d+=' L '+X(q2[0]).toFixed(1)+' '+Y(q2[1]).toFixed(1); }
-          if(_TRUSS195 && typeof trHalf195==='function'){
-            /* 지브 뒤쪽 현 바로 바깥(0.12 m)을 따라 — 넓은 단 → 이행 → 좁은 단 */
-            var _nf2=Math.max(0, jl-_trTop195), _wt2=_nf2-_trTran195;
-            _lnpt(_jPt195(0.18, trHalf195(0.18)+0.12));
-            if(_wt2>0.05) _lnpt(_jPt195(_wt2, trHalf195(_wt2)+0.12));
-            if(_nf2>0.05 && _nf2<jl-0.05) _lnpt(_jPt195(_nf2, trHalf195(_nf2)+0.12));
-            _lnpt(_hp(_sh1u, _sh1v+_shR));
-          } else {
-            var _jr0=_jPt195(0.22, 0.54*_dHead+_shR), _jt0=_hp(_sh1u, _sh1v+_shR);
-            _lnpt(_jr0); _lnpt(_jt0);
-          }
-          for(var a2=90;a2>=-30;a2-=17){ p=pt1(deg2rad(a2),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
-        } else {
-          var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
-          for(var a=140;a>=-30;a-=17){ p=pt1(deg2rad(a),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1); }
-        }
-        /* 위 셰이브 오른쪽 → 아래 셰이브 왼쪽 접선 */
-        d+=' L '+(_sh2x-_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
-        /* 아래 셰이브 위 반원(왼쪽 접선 → 꼭대기 → 오른쪽 접선) */
-        d+=' A '+_shRs.toFixed(2)+' '+_shRs.toFixed(2)+' 0 0 1 '+(_sh2x+_shRs).toFixed(1)+' '+_sh2y.toFixed(1);
-        /* 오른쪽 가닥: 아래 셰이브 오른쪽 접선 → 후크 블록 위 */
-        var yEnd=_wireEndY;
-        d+=' L '+(_sh2x+_shRs).toFixed(1)+' '+yEnd.toFixed(1);
-        el('path',{'data-tip':'1','data-rope':'1','data-rope-k':'main',d:d,fill:'none',stroke:WCOL,'stroke-width':rw,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-        /* 왼쪽 가닥: 아래 셰이브 왼쪽 접선 → 후크 블록 위 */
-        el('line',{'data-tip':'1','data-rope':'1','data-rope-k':'left',x1:(_sh2x-_shRs).toFixed(1),y1:_sh2y.toFixed(1),x2:(_sh2x-_shRs).toFixed(1),y2:yEnd.toFixed(1),stroke:WCOL,'stroke-width':rw},root);
-      })();
+      /* v204 (정호 님 2026-12-28 21:4x): 전 제조사·전 기종 권상 와이어 전면 제거 — 붐 머리 셰이브 2개·후크 블록만 남기고
+         윈치→셰이브→후크 와이어(위 v190 권상 로프)를 그리지 않는다. */
       window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw,
         sheaveUpper:[_sh1x,_sh1y], sheaveLower:[_sh2x,_sh2y], sheaveR:_shRs, ropeStrands:2};
     } else {
       /* v199: 지브 상태 — 지브 머리 도르래 바깥 접선에서 외선 한 가닥 수직으로 내려와 작은 보조 후크에 닿는다(새 와이어 감김 없음).
          v199b: 리브헤르(_LH199)는 이 한 가닥도 그리지 않는다 — 도르래·작은 보조 후크만. */
-      if(!_LH199) el('line',{'data-tip':'1','data-rope':'1','data-rope-k':'jibaux',x1:hbx0.toFixed(1),y1:_jibShY.toFixed(1),x2:hbx0.toFixed(1),y2:_wireEndY.toFixed(1),stroke:'#dfe6ec','stroke-width':rw},root);
+      /* v204: 지브 머리 도르래 → 보조 후크 한 가닥(jibaux)도 전 제조사 제거 — 도르래·작은 보조 후크만. */
       window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw};
     }
     /* 훅 블록 — 모두 중심선 대칭 */
@@ -12060,6 +12022,13 @@
       ov.style.display=(hh>=70)?'':'none';          /* 너무 짧으면(그림이 아주 낮을 때) 숨긴다 */
     })();
     layoutJibRail();                                /* v32: 레일 두 트랙 길이를 붐:지브 최대 길이 비로 */
+    /* v204 (2026-12-28 정호 님 21:4x~22:0x "와이어는 다 지우라고 그랬어"): 전 제조사·전 기종·전 붐/지브 상태에서
+       와이어 선을 한 가닥도 남기지 않는다 — 남아 있던 권상 로프·지브 보조 와이어·Y 가이딩 가이드 와이어(#d0cece 등)·
+       루핑 와이어·앵커 점을 DOM 에서 마지막에 한 번에 걷어낸다(후크·도르래·노란 Y 틀은 그대로). */
+    try{ var _wires=[].slice.call(svgEl.querySelectorAll('[data-rope],[data-y-wire],[data-jib-wire],[data-luff-wire],[data-y-anchor]'));
+      for(var _wi=0; _wi<_wires.length; _wi++){ var _we=_wires[_wi]; if(_we&&_we.parentNode) _we.parentNode.removeChild(_we); }
+      if(typeof window!=='undefined') window.__v204WiresRemoved=(_wires.length||0);
+    }catch(e){}
 
   }
 
