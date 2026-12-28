@@ -10372,19 +10372,45 @@
             o.stroke=col; o['stroke-width']=w; o.opacity=(op==null?1:op); o['stroke-linecap']='round';
             return el('line',o,root);
           }
+          /* v180: 붐 머리 짧은 노란 Y 가이드 팔 + 회색 셰이브 (공식 p.27 item 881~889, 붐 머리 기준 u·v) */
+          var harm1=YG.headArm||[];
+          function uvpathH1(dstr){
+            var toks=String(dstr).match(/[MLZ]|-?\d+\.?\d*/g)||[], out='', cmd='', k=0;
+            while(k<toks.length){
+              var t=toks[k];
+              if(t==='M'||t==='L'||t==='Z'){ cmd=t; k++; if(t==='Z') out+='Z'; continue; }
+              var u=parseFloat(toks[k]), vv=parseFloat(toks[k+1]); k+=2;
+              var q=boomPt(Lb+u,vv);
+              out+=(cmd==='M'?'M':'L')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);
+              cmd='L';
+            }
+            return out;
+          }
+          for(var hi1=0; hi1<harm1.length; hi1++){
+            var hit1=harm1[hi1], ho1={d:uvpathH1(hit1[3]), fill:(hit1[0]?(PALY[hit1[0]]||YCOL):'none'), stroke:(hit1[1]?INK:'none'), 'stroke-width':(hit1[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            if(hit1[0]) ho1['fill-rule']='evenodd';
+            ho1['data-y-head-arm']='1';
+            el('path',ho1,root);
+          }
+          var hsh1=YG.headSheaves||[];
+          for(var si1=0; si1<hsh1.length; si1++){
+            var sq1=boomPt(Lb+hsh1[si1][0], hsh1[si1][1]);
+            el('circle',{'data-y-sheave':'1',cx:X(sq1[0]).toFixed(1),cy:Y(sq1[1]).toFixed(1),r:Math.max(1.6,hsh1[si1][2]*s).toFixed(1),fill:(PALY.G||'#8b8a89'),stroke:INK,'stroke-width':0.55},root);
+            el('circle',{'data-y-sheave-pin':'1',cx:X(sq1[0]).toFixed(1),cy:Y(sq1[1]).toFixed(1),r:Math.max(0.6,0.07*s).toFixed(1),fill:INK},root);
+          }
           var whd=YG.wireHead||[];
           if(whd.length>=3){
-            var h0=boomPt(Lb+whd[0][0], whd[0][1]);                      /* 붐 머리 노란 가이드 셰이브 */
+            var h0=boomPt(Lb+whd[0][0], whd[0][1]);                      /* 붐 머리 가이드 셰이브 */
             var h1=boomPt(whd[1][0], whd[1][1]), h2=boomPt(whd[2][0], whd[2][1]);
             var h0b=boomPt(Lb+whd[0][0], whd[0][1]-0.16);               /* 돌아오는 가닥 — 셰이브 아래쪽 */
             yln(h0,h1,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
             yln(h0b,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headB'});
             yln(h1,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headEye'});
-            /* v174: 붐 머리 노란 가이드 셰이브 블록 + 초록 풀리(공식 캡처) — 와이어가 이 셰이브에서 돌아간다 */
-            el('circle',{'data-y-sheave':'1',cx:X(h0[0]).toFixed(1),cy:Y(h0[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
-            var h0m=boomPt(Lb+whd[0][0], whd[0][1]-0.08);
-            el('circle',{cx:X(h0m[0]).toFixed(1),cy:Y(h0m[1]).toFixed(1),r:Math.max(0.7,0.07*s).toFixed(1),fill:INK},root);
-
+            if(!hsh1.length){
+              el('circle',{'data-y-sheave':'1',cx:X(h0[0]).toFixed(1),cy:Y(h0[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+              var h0m=boomPt(Lb+whd[0][0], whd[0][1]-0.08);
+              el('circle',{cx:X(h0m[0]).toFixed(1),cy:Y(h0m[1]).toFixed(1),r:Math.max(0.7,0.07*s).toFixed(1),fill:INK},root);
+            }
           }
           root=pgY;
         })();
