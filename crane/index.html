@@ -5439,14 +5439,17 @@
     }
     var railX=(railPad>0)?(railPad+FRAME_RAIL_GAP):FRAME_PAD_X;
     var padTop=FRAME_PAD_TOP, gpad=FRAME_GROUND_PAD;
+    /* v200 (정호 님 19:35~19:36): 붐 끝 머리·'붐 끝 높이' 배지·보조 후크·지브 끝이 화면 위로 잘리지 않게 위 여유(topPadZ, viewBox 단위)를 둔다
+       — 확대 모드 위쪽은 지브 종류 줄(약 30px)이 덮으므로 그만큼 더 띄운다. */
+    var topPadZ=26;
     var padX=FRAME_PAD_X, sZ=0;
     for(var zI=0; zI<8; zI++){
       var usableX=W-padX-padR;
       var sTry=usableX/(maxX-xMinZ);
-      var availY=H-padTop-gpad;
+      var availY=H-padTop-gpad-topPadZ;
       if(maxY*sTry>availY) sTry=availY/maxY;
       /* v65: lowY(≤0) 만큼 지브 끝·훅이 지면 아래로 내려가면 그만큼 세로 범위를 넓힌다 */
-      if((maxY-lowY)*sTry>H-4-padTop) sTry=Math.min(sTry,(H-4-padTop)/(maxY-lowY));
+      if((maxY-lowY)*sTry>H-4-padTop-topPadZ) sTry=Math.min(sTry,(H-4-padTop-topPadZ)/(maxY-lowY));
       sZ=sTry;
       var boomHalf=0.5*1.13*((BG2.baseDepthM||1.05))*Math.sin(Math.max(0,thZ));
       var dimOff=16.5*Math.sin(Math.max(0,Math.min(1.4,thZ)));
@@ -5583,7 +5586,7 @@
       var usableX=W-padX-padR;
       var sx0=usableX/(needX-xMin);
       /* v30: 붐 위 길이 치수선·값(붐 중심에서 12단위 위 + 글씨 ≈ 27단위)이 붐 끝 위로 들어올 자리를 세로 범위에 넣는다 */
-      needY2=Math.max(needY, maxTipY+33/sx0);   /* v54: 붐 길이 글씨 11→13 으로 위로 더 올라감 */
+      needY2=Math.max(needY, maxTipY+Math.max(33, 26*sx0)/sx0 + (maxTipY>0?0:0), maxTipY+33/sx0);   /* v54: 붐 길이 글씨 11→13 으로 위로 더 올라감 — v200: 붐 끝 머리·높이 배지 여유 최소 26 viewBox 단위 확보 */
       var sTry=usableX/(needX-xMin);
       if(needY2*sTry>availY) sTry=availY/needY2;
       /* v65: lowY(≤0)가 지면 밑으로 내려가는 자세 — gpad 여유를 넘는 만큼만 캔버스를 늘린다(필요한 만큼만) */
