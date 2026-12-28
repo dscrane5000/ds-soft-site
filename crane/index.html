@@ -5779,7 +5779,15 @@
     var BOOM_DRAW_DX=rtBoomBackDx(V), OFFD=OFF+BOOM_DRAW_DX;
     var headX=OFFD+L*Math.cos(th), headY=PIVH+L*Math.sin(th);
     var jl=jibLen(), jr=jibOff();
-    var tipX=headX+(jl?jl*Math.cos(th-jr):0), tipY=headY+(jl?jl*Math.sin(th-jr):0);
+    /* v191 (정호 님): LTM 11200-9.1 T3Y 계열은 붐 머리 끝에서 T3 격자 어댑터(10.2 m)가 먼저 붙고 그 끝에서 지브가 시작한다
+       (공식 p.46 T3YVEN3: T 52.2 m + 10.2 m 어댑터 → N 지브). 지브가 펼쳐졌을 때만 10.2 m 를 더한다. */
+    var jibBaseM=0;
+    if(model && model.id==='liebherr-ltm-11200-9-1'){
+      var _jty0=(typeof curJibType==='function')?curJibType():null;
+      var _jtyId0=String((_jty0&&_jty0.id)||state.jibType||'');
+      if(_jtyId0.indexOf('t3y')===0 && jl>0) jibBaseM=10.2;
+    }
+    var tipX=headX+(jl?(jibBaseM+jl)*Math.cos(th-jr):0), tipY=headY+(jl?(jibBaseM+jl)*Math.sin(th-jr):0);
     var hookX=tipX, hookY=tipY;
 
     /* 차체 축척(v37) — v18~v36 은 차체·슈퍼구조만 피벗 기준으로 1.42 배 키워 그렸고(FRAME_VEH_K=1.42),
@@ -10421,7 +10429,7 @@
              · 핀: 위팔 끝 (L+14.34,11.44) · 아래팔 끝 (L+0.92,9.48) · 위팔 중간 (L+12.68,5.90) · 아래팔 중간 (L+4.07,4.82) · 붐끝 노라 (L−1.53,5.69) · 뒤 노라 (L−3.53,9.64)
              · 흰 와이어: 위팔 끝 핀 → 지브 1/3 지점(NM·NI 경계, L+10.2+0.45·지브길이) → 지브 끝(붐 끝 꼭대기) · 아래팔 끝 ↔ 위팔 끝 · 붐끝 노라 ↔ 아래팔 중간 핀 · 뒤 노라 ↔ 아래팔 끝 · 위팔 중간 핀 → 상부 뒤 앵커(고정). */
           var D=10.2;
-          var jl=(typeof jibLen==='function')?jibLen():0; if(!(jl>0)) jl=60;
+          var jl=(typeof jibLen==='function')?jibLen():0;   /* v191: 접힘이면 0 — 지브로 가는 흰 와이어(toTip)는 지브를 펼쳤을 때만 */
           var wh=(Math.max(0.55,0.020*s)).toFixed(2);
           /* 1) T3 어댑터 격자 (붐 머리 → +10.2 m) */
           yline(L+0.15,0.55, L+10.0,0.45, YCOL, Math.max(0.8,0.05*s), 0.95, {'data-y-adapter':'1'});
@@ -10458,7 +10466,7 @@
           /* v186b (정호 님 정정): 흰 와이어 한 줄기만 — 위팔 끝 핀 → 위팔 중간 핀 → 붐 끝 노라 → 지브 끝(꼭대기·후크). 3분의 2 지점 선 없음. */
           yline(L+14.34,11.44, L+12.68,5.90, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
           yline(L+12.68,5.90, L-1.53,5.69, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toRoller'});
-          yline(L-1.53,5.69, L+D+jl,0, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toTip'});
+          if(jl>0) yline(L-1.53,5.69, L+D+jl,0, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toTip'});   /* v191: 지브 펼침 때만 지브 꼭대기까지 */
           yline(L+0.92,9.48, L+14.34,11.44, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'leg'});
           yline(L-1.53,5.69, L+4.07,4.82, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'roller'});
           yline(L-3.53,9.64, L+0.92,9.48, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'rearLeg'});
@@ -10838,7 +10846,7 @@
       var jd=dTailJ*1.16;
       var ca2=Math.cos(th-jr), sa2=Math.sin(th-jr), nx2=-sa2, ny2=ca2;
       var jStageIdx=(JIB_LENS&&JIB_LENS.length)?JIB_LENS.indexOf(state.jib):-1;
-      function jibPt(u,v){ return [headX+u*ca2-v*sa2, headY+u*sa2+v*ca2]; }
+      function jibPt(u,v){ var uu=jibBaseM+u; return [headX+uu*ca2-v*sa2, headY+uu*sa2+v*ca2]; }   /* v191: T3Y 는 어댑터 끝(jibBaseM)에서 지브 시작 */
       function jibQuad(a,b,d0,d1,fill,stroke,attrs){
         var pts=[[a,d0/2],[b,d1/2],[b,-d1/2],[a,-d0/2]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
         var o=attrs||{}; o.points=pts; o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=o['stroke-width']||0.9; o['stroke-linejoin']='round';
@@ -10854,6 +10862,12 @@
          1055(9.5·16 m) 를 16 m 로 펼치면 경계 1개(9.5 m), 9.5 m 면 0개. 값을 박지 않고 데이터에서만 읽는다. */
       var jlens=[]; (JIB_LENS||[]).forEach(function(v){ v=Number(v)||0; if(v>0.05 && v<jl-0.05) jlens.push(v); });
       jlens.sort(function(a,b){ return a-b; });
+      /* v191: 11200 T3Y 계열 지브는 전장 격자 트러스(공식 p.46) — 1단 격자 뒤 통짜 테이퍼 단으로 나누지 않는다 */
+      if(model && model.id==='liebherr-ltm-11200-9-1'){
+        var _jtyL=(typeof curJibType==='function')?curJibType():null;
+        var _jtyIdL=String((_jtyL&&_jtyL.id)||state.jibType||'');
+        if(_jtyIdL.indexOf('t3y')===0) jlens=[];
+      }
       var jStageEnds=jlens.concat([jl]);
       var jBaseEnd=jStageEnds[0];
       var jMulti=(jStageEnds.length>1);
@@ -10971,8 +10985,11 @@
        · 지브 종류(접힘/펼침)와 무관하게 같은 도해다. 지브를 펼치면 이 머리 위/옆에 지브가 얹힌다. */
     var _dHead=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)])*1.16;
     var _shR=Math.max(0.45,0.27*_dHead);
-    var _sh1=boomPt(L-0.28*_dHead, 0.54*_dHead);   /* 위(뒤) 셰이브 */
-    var _sh2=boomPt(L-0.10*_dHead, -0.58*_dHead);  /* 아래(앞) 셰이브 */
+    /* v191: 지브를 펼쳤으면 이 머리 도해(셰이브 2개·와이어·후크)는 지브 끝(tipX,tipY)으로 옮겨 간다 — 지브 각도(th−jr) 축 기준 */
+    var _thH=(jl>0)?(th-jr):th, _caH=Math.cos(_thH), _saH=Math.sin(_thH);
+    function _hp(du,dv){ return [tipX+du*_caH-dv*_saH, tipY+du*_saH+dv*_caH]; }
+    var _sh1=_hp(-0.28*_dHead, 0.54*_dHead);   /* 위(뒤) 셰이브 */
+    var _sh2=_hp(-0.10*_dHead, -0.58*_dHead);  /* 아래(앞) 셰이브 */
     var _sh1x=X(_sh1[0]), _sh1y=Y(_sh1[1]), _sh2x=X(_sh2[0]), _sh2y=Y(_sh2[1]), _shRs=Math.max(1.5,_shR*s);
     var _YHead=BOOM_FLAT||'#faa002';
     [['upper',_sh1x,_sh1y],['lower',_sh2x,_sh2y]].forEach(function(q){
@@ -10989,7 +11006,7 @@
     /* ①~④ 권상 와이어: 윈치(W0) → 위 셰이브 둘레 → 아래 셰이브 왼쪽 접선 → 아래 셰이브 위 반원 → 오른쪽 접선 → 수직 2가닥 */
     (function(){
       var WCOL='#dfe6ec';
-      var pt1=function(a,rr){ var q=boomPt(L-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
+      var pt1=function(a,rr){ var q=_hp(-0.28*_dHead+rr*Math.cos(a), 0.54*_dHead+rr*Math.sin(a)); return [X(q[0]),Y(q[1])]; };
       var W0=[X(OFFD-2.10), Y(PIVH+0.90)];
       var d='M '+W0[0].toFixed(1)+' '+W0[1].toFixed(1);
       var p=pt1(deg2rad(140),_shR); d+=' L '+p[0].toFixed(1)+' '+p[1].toFixed(1);
