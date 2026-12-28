@@ -10185,8 +10185,13 @@
           var wA=isT3?[[16.88,11.46],[16.85,9.85]]:[[17.33,14.68],[17.26,13.04]];
           var wAt=isT3?[[L-1.20,5.98],[L-1.32,5.29]]:[[L+0.05,0.40],[L+0.05,-0.26]];
           var shuv=isT3?[L-1.14,5.61]:[L+0.02,0.07];
-          var wRa=isT3?[16.03,10.32]:[16.0,13.16];
+          var wRa=isT3?[16.20,10.32]:[16.0,13.16];
           var anc=isT3?[-2.14,4.38]:[-2.64,4.59];
+          /* v181b (검수 지적 반영): T3Y — 붐 머리 ↔ Y 머리 셰이브 연결 노란 스트럿(p.18 T3YVEN Y 브리지) + 뒤 와이어가 닿는 프레임 러그(p.46 item 386/387 자리) */
+          if(isT3){
+            ypoly([[L-0.10,0.20],[L-0.45,0.10],[L-1.32,5.25],[L-1.00,5.82]], YCOL, INK, 0.40, {'data-y-strut-head':'1'});
+            ypoly([[15.94,10.02],[16.46,10.02],[16.46,10.56],[15.94,10.56]], YCOL, INK, 0.40, {'data-y-lug':'1'});
+          }
           yline(wA[0][0],wA[0][1], wAt[0][0], wAt[0][1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headA'});
           yline(wA[1][0],wA[1][1], wAt[1][0], wAt[1][1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headB'});
           /* 노란 가이드 셰이브 */
@@ -10396,7 +10401,7 @@
             return out;
           }
           for(var hi1=0; hi1<harm1.length; hi1++){
-            var hit1=harm1[hi1], ho1={d:uvpathH1(hit1[3]), fill:(hit1[0]?(PALY[hit1[0]]||YCOL):'none'), stroke:(hit1[1]?INK:'none'), 'stroke-width':(hit1[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var hit1=harm1[hi1], ho1={d:uvpathH1(hit1[3]), fill:(hit1[0]?(PALY[hit1[0]]||YCOL):'none'), stroke:(hit1[1]?INK:'none'), 'stroke-width':'0.20', 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(hit1[0]) ho1['fill-rule']='evenodd';
             ho1['data-y-head-arm']='1';
             el('path',ho1,root);
@@ -10480,7 +10485,7 @@
             return out;
           }
           for(var hi2=0; hi2<harm.length; hi2++){
-            var hit=harm[hi2], ho={d:uvpathH(hit[3]), fill:(hit[0]?YCOL:'none'), stroke:(hit[1]?INK:'none'), 'stroke-width':(hit[2]===1?'0.32':'0.55'), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+            var hit=harm[hi2], ho={d:uvpathH(hit[3]), fill:(hit[0]?YCOL:'none'), stroke:(hit[1]?INK:'none'), 'stroke-width':'0.34', 'stroke-linejoin':'round', 'stroke-linecap':'round'};
             if(hit[0]) ho['fill-rule']='evenodd';
             ho['data-y-head-arm']='1';
             el('path',ho,root);
