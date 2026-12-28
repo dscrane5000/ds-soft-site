@@ -3795,7 +3795,7 @@
        LTM 1055-3.1·1060-3.1 은 도면에서 475 확인(drawing), 나머지 리브헤르는 같은 규칙(rule1055).
      · 도면을 직접 재지 못한 기종은 추정(est): RT 는 꼬리 스윙 비례(0.86 × tail/3.1, 0.5~1.6 m), AT(Grove·XCMG)는
        body_specs 공식 치수 좌표의 fx=0(=선회 중심) 유지. 출처는 SLEW_SRC_MAP(data-slew-src)에 남긴다. */
-  var SLEW_DX_MAP={'kato-mr-100lsp-v':1.5,'tadano-gr-130n-2':1.9,'tadano-gr-160n-1':1.9,'tadano-gr-160n-4':1.9,'tadano-gr-120nl-1':1.9,'tadano-gr-250n-2':2.6,'tadano-gr-250n-5':2.6,'tadano-gr-250n-3':2.6,'tadano-gr-250n-4':2.6,'tadano-gr-250n-1':2.5,'tadano-tr-250m-6':2.5,'tadano-tr-250m-7':2.5,'tadano-gr-350n-1':2.9,'tadano-tr-350m-3':2.9,'tadano-gr-500n-1':3,'tadano-gr-600n-1':3,'tadano-gr-500n-2':3.01,'liebherr-ltm-1055-3-1':2.5,'liebherr-ltm-1060-3-1':2.5,'liebherr-ltm-1070-4-2':2.2,'liebherr-ltm-1100-5-2':1.7,'tadano-tr-450m':2.6,'liebherr-ltm-1030-2-1':2.3,'liebherr-ltm-1040-2-1':2.545,'liebherr-ltm-1090-4-2':2.025,'liebherr-ltm-1150-5-3':1.999,'liebherr-ltm-1230-5-1':1.454,'liebherr-ltm-1250-5-1':1.195,'liebherr-ltm-1500-8-1':0.61,'liebherr-ltm-1300-6-2':1.72,'liebherr-ltm-1350-6-1':1.9,'kobelco-rk130':0.5,'kobelco-rk130m':0.5,'kobelco-rk120-3':0.5,'kobelco-rk120m-3':0.5,'kobelco-rk130-2':0.5,'kobelco-rk130m-2':0.5,'kobelco-rk160-5':0.66,'kobelco-rk160-6':0.66,'kobelco-rk160-8':0.66,'kobelco-rk250-6':0.83,'kobelco-rk250-7':2.47,'kobelco-rk250-8':2.47,'kobelco-rk250-9':2.6,'kobelco-rk500-2':1.01,'kobelco-rk700':2.625,'kobelco-rk700-2':0.98,'kobelco-rk700-3':0.98,'grove-gmk-3055':2.26,'grove-gmk-3060-2':2.4,'grove-gmk-3060l-1':2.517,'grove-gmk-4070l':2.4,'grove-gmk-4080-3':2.2,'grove-gmk-4080l':2.4,'grove-gmk-4090':2.2,'grove-gmk-4090-1':2.2,'grove-gmk-4100l-1':2.786,'grove-gmk-4100l-2':2.3,'grove-gmk-5120l':2.3,'grove-gmk-5150':3.248,'grove-gmk-5150-1':2.38,'grove-gmk-5150l':3.248,'grove-gmk-5150l-1':3.248,'grove-gmk-5150xl':3.248,'grove-gmk-5180-1':3.75,'grove-gmk-5200-1':3.714,'grove-gmk-5250l':3.714,'grove-gmk-5250l-1':3.714,'grove-gmk-5250xl-1':3.85,'grove-gmk-6300l-1':4,'grove-gmk-5150l-1e':3.248,'grove-gmk-5150xle':3.248,'grove-grt8120':-1.27,'xcmg-xca150-u':3.539,'xcmg-xcr100-u':-1.26,'xcmg-xcr130-u':-1.36,'xcmg-xca60-e':2.679,'xcmg-xca220':3.686,'xcmg-xca250g7-1e':3.732,'xcmg-xcr55l5':-1.15,'xcmg-xcr70':-1.17,'xcmg-xcr120-au':-1.36,'xcmg-xca120g7-1h':3.3,'xcmg-xct60-y1':-1.17,'xcmg-xct30-s1':-1.11,'xcmg-xct35-sr':-1.04,'xcmg-xca100-s':3.021,'xcmg-xca160-s':3.65,'xcmg-xca180-s':3.446,'liebherr-ltm-1050-3-1':2.65,'liebherr-ltm-1110-5-2':2.010,'liebherr-ltm-1120-4-2':2.199,'liebherr-ltm-1160-5-2':1.937,'liebherr-ltm-1400-6-1':1.75,'liebherr-ltm-11200-9-1':1.2,'liebherr-ltm-1750-9-1':0.81,'tadano-gr-700n':3.03,'tadano-gr-700n-1':3.03,'tadano-gr-600n-3':3.31,'tadano-gr-1000n':3.03,'demag-ac-45-city':2.2,'demag-ac-55-3':2.3,'demag-ac-60-3':2.3,'demag-ac-100-4':2.3,'demag-ac-100-4l':2.3,'demag-ac-130-5':2.5,'demag-ac-160-5':-2,'demag-ac-220-5':2.55,'demag-ac-250-5':2.55,'demag-ac-300-6':2.6,'demag-ac-350-6':2.6,'demag-ac-450-7':2.8,'demag-ac-500-8':1.8,'demag-ac-40-2':2.2,'demag-ac-40-city':2.67,'kato-ka-1300sl':2.73,'kato-kr-25h-f':2.6,'kato-kr-25h-v8':2.6,'kato-kr-50h-f':2.94,'kato-kr-75h':2.94,'kato-kr-80h-f':2.94,'kato-mr-130r-h':1.32,'kato-mr-130rf-h':1.32,'kato-mr-130ri-h':1.32,'kato-mr-200rf-h':1.88,'kato-mr-200ri-h':1.88,'kato-mr-250r':1.9,'kato-mr-350r':2.33,'kato-mr-350sl':2.33,'tadano-gr-600n-2':3.35};
+  var SLEW_DX_MAP={'kato-mr-100lsp-v':1.5,'tadano-gr-130n-2':1.9,'tadano-gr-160n-1':1.9,'tadano-gr-160n-4':1.9,'tadano-gr-120nl-1':1.9,'tadano-gr-250n-2':2.6,'tadano-gr-250n-5':2.6,'tadano-gr-250n-3':2.6,'tadano-gr-250n-4':2.6,'tadano-gr-250n-1':2.5,'tadano-tr-250m-6':2.5,'tadano-tr-250m-7':2.5,'tadano-gr-350n-1':2.9,'tadano-tr-350m-3':2.9,'tadano-gr-500n-1':3,'tadano-gr-600n-1':3,'tadano-gr-500n-2':3.01,'liebherr-ltm-1055-3-1':2.5,'liebherr-ltm-1060-3-1':2.5,'liebherr-ltm-1070-4-2':2.2,'liebherr-ltm-1100-5-2':2.194,'tadano-tr-450m':2.6,'liebherr-ltm-1030-2-1':2.3,'liebherr-ltm-1040-2-1':2.545,'liebherr-ltm-1090-4-2':2.025,'liebherr-ltm-1150-5-3':1.999,'liebherr-ltm-1230-5-1':1.454,'liebherr-ltm-1250-5-1':1.195,'liebherr-ltm-1500-8-1':0.61,'liebherr-ltm-1300-6-2':1.72,'liebherr-ltm-1350-6-1':1.9,'kobelco-rk130':0.5,'kobelco-rk130m':0.5,'kobelco-rk120-3':0.5,'kobelco-rk120m-3':0.5,'kobelco-rk130-2':0.5,'kobelco-rk130m-2':0.5,'kobelco-rk160-5':0.66,'kobelco-rk160-6':0.66,'kobelco-rk160-8':0.66,'kobelco-rk250-6':0.83,'kobelco-rk250-7':2.47,'kobelco-rk250-8':2.47,'kobelco-rk250-9':2.6,'kobelco-rk500-2':1.01,'kobelco-rk700':2.625,'kobelco-rk700-2':0.98,'kobelco-rk700-3':0.98,'grove-gmk-3055':2.26,'grove-gmk-3060-2':2.4,'grove-gmk-3060l-1':2.517,'grove-gmk-4070l':2.4,'grove-gmk-4080-3':2.2,'grove-gmk-4080l':2.4,'grove-gmk-4090':2.2,'grove-gmk-4090-1':2.2,'grove-gmk-4100l-1':2.786,'grove-gmk-4100l-2':2.3,'grove-gmk-5120l':2.3,'grove-gmk-5150':3.248,'grove-gmk-5150-1':2.38,'grove-gmk-5150l':3.248,'grove-gmk-5150l-1':3.248,'grove-gmk-5150xl':3.248,'grove-gmk-5180-1':3.75,'grove-gmk-5200-1':3.714,'grove-gmk-5250l':3.714,'grove-gmk-5250l-1':3.714,'grove-gmk-5250xl-1':3.85,'grove-gmk-6300l-1':4,'grove-gmk-5150l-1e':3.248,'grove-gmk-5150xle':3.248,'grove-grt8120':-1.27,'xcmg-xca150-u':3.539,'xcmg-xcr100-u':-1.26,'xcmg-xcr130-u':-1.36,'xcmg-xca60-e':2.679,'xcmg-xca220':3.686,'xcmg-xca250g7-1e':3.732,'xcmg-xcr55l5':-1.15,'xcmg-xcr70':-1.17,'xcmg-xcr120-au':-1.36,'xcmg-xca120g7-1h':3.3,'xcmg-xct60-y1':-1.17,'xcmg-xct30-s1':-1.11,'xcmg-xct35-sr':-1.04,'xcmg-xca100-s':3.021,'xcmg-xca160-s':3.65,'xcmg-xca180-s':3.446,'liebherr-ltm-1050-3-1':2.65,'liebherr-ltm-1110-5-2':2.010,'liebherr-ltm-1120-4-2':2.199,'liebherr-ltm-1160-5-2':1.937,'liebherr-ltm-1400-6-1':1.75,'liebherr-ltm-11200-9-1':1.2,'liebherr-ltm-1750-9-1':0.81,'tadano-gr-700n':3.03,'tadano-gr-700n-1':3.03,'tadano-gr-600n-3':3.31,'tadano-gr-1000n':3.03,'demag-ac-45-city':2.2,'demag-ac-55-3':2.3,'demag-ac-60-3':2.3,'demag-ac-100-4':2.3,'demag-ac-100-4l':2.3,'demag-ac-130-5':2.5,'demag-ac-160-5':-2,'demag-ac-220-5':2.55,'demag-ac-250-5':2.55,'demag-ac-300-6':2.6,'demag-ac-350-6':2.6,'demag-ac-450-7':2.8,'demag-ac-500-8':1.8,'demag-ac-40-2':2.2,'demag-ac-40-city':2.67,'kato-ka-1300sl':2.73,'kato-kr-25h-f':2.6,'kato-kr-25h-v8':2.6,'kato-kr-50h-f':2.94,'kato-kr-75h':2.94,'kato-kr-80h-f':2.94,'kato-mr-130r-h':1.32,'kato-mr-130rf-h':1.32,'kato-mr-130ri-h':1.32,'kato-mr-200rf-h':1.88,'kato-mr-200ri-h':1.88,'kato-mr-250r':1.9,'kato-mr-350r':2.33,'kato-mr-350sl':2.33,'tadano-gr-600n-2':3.35};
   var SLEW_SRC_MAP={'kato-mr-100lsp-v':'drawing','tadano-gr-130n-2':'drawing','tadano-gr-160n-1':'drawing','tadano-gr-160n-4':'drawing','tadano-gr-120nl-1':'drawing','tadano-gr-250n-2':'drawing','tadano-gr-250n-5':'drawing','tadano-gr-250n-3':'drawing','tadano-gr-250n-4':'drawing','tadano-gr-250n-1':'drawing','tadano-tr-250m-6':'drawing','tadano-tr-250m-7':'drawing','tadano-gr-350n-1':'drawing','tadano-tr-350m-3':'drawing','tadano-gr-500n-1':'drawing','tadano-gr-600n-1':'drawing','tadano-gr-500n-2':'drawing','liebherr-ltm-1055-3-1':'drawing','liebherr-ltm-1060-3-1':'drawing','liebherr-ltm-1070-4-2':'drawing','liebherr-ltm-1100-5-2':'rule1055','tadano-tr-450m':'drawing','liebherr-ltm-1030-2-1':'drawing','liebherr-ltm-1040-2-1':'drawing','liebherr-ltm-1090-4-2':'drawing','liebherr-ltm-1150-5-3':'rule1055','liebherr-ltm-1230-5-1':'drawing','liebherr-ltm-1250-5-1':'drawing','liebherr-ltm-1300-6-2':'drawing','liebherr-ltm-1350-6-1':'drawing','kobelco-rk130':'est','kobelco-rk130m':'est','kobelco-rk120-3':'est','kobelco-rk120m-3':'est','kobelco-rk130-2':'est','kobelco-rk130m-2':'est','kobelco-rk160-5':'est','kobelco-rk160-6':'est','kobelco-rk160-8':'est','kobelco-rk250-6':'est','kobelco-rk250-7':'drawing','kobelco-rk250-8':'drawing','kobelco-rk250-9':'drawing','kobelco-rk500-2':'est','kobelco-rk700':'drawing','kobelco-rk700-2':'est','kobelco-rk700-3':'est','grove-gmk-3055':'drawing','grove-gmk-3060-2':'drawing','grove-gmk-3060l-1':'est','grove-gmk-4070l':'drawing','grove-gmk-4080-3':'drawing','grove-gmk-4080l':'drawing','grove-gmk-4090':'drawing','grove-gmk-4090-1':'drawing','grove-gmk-4100l-1':'est','grove-gmk-4100l-2':'drawing','grove-gmk-5120l':'drawing','grove-gmk-5150':'drawing','grove-gmk-5150-1':'est','grove-gmk-5150l':'drawing','grove-gmk-5150l-1':'drawing','grove-gmk-5150xl':'drawing','grove-gmk-5180-1':'est','grove-gmk-5200-1':'est','grove-gmk-5250l':'est','grove-gmk-5250l-1':'est','grove-gmk-5250xl-1':'est','grove-gmk-6300l-1':'est','grove-gmk-5150l-1e':'drawing','grove-gmk-5150xle':'drawing','grove-grt8120':'est','xcmg-xca150-u':'est','xcmg-xcr100-u':'est','xcmg-xcr130-u':'est','xcmg-xca60-e':'est','xcmg-xca220':'est','xcmg-xca250g7-1e':'est','xcmg-xcr55l5':'est','xcmg-xcr70':'est','xcmg-xcr120-au':'est','xcmg-xca120g7-1h':'est','xcmg-xct60-y1':'est','xcmg-xct30-s1':'est','xcmg-xct35-sr':'est','xcmg-xca100-s':'est','xcmg-xca160-s':'est','xcmg-xca180-s':'est','liebherr-ltm-1050-3-1':'drawing','liebherr-ltm-1110-5-2':'drawing','liebherr-ltm-1120-4-2':'rule1055','liebherr-ltm-1160-5-2':'drawing','liebherr-ltm-1500-8-1':'drawing','liebherr-ltm-1400-6-1':'drawing','liebherr-ltm-11200-9-1':'drawing','liebherr-ltm-1750-9-1':'drawing','tadano-gr-700n':'drawing','tadano-gr-700n-1':'drawing','tadano-gr-600n-3':'drawing','tadano-gr-1000n':'est','demag-ac-45-city':'est','demag-ac-55-3':'est','demag-ac-60-3':'est','demag-ac-100-4':'est','demag-ac-100-4l':'est','demag-ac-130-5':'est','demag-ac-160-5':'drawing','demag-ac-220-5':'est','demag-ac-250-5':'est','demag-ac-300-6':'est','demag-ac-350-6':'est','demag-ac-450-7':'est','demag-ac-500-8':'drawing','demag-ac-40-2':'drawing','demag-ac-40-city':'drawing','kato-ka-1300sl':'drawing','kato-kr-25h-f':'drawing','kato-kr-25h-v8':'drawing','kato-kr-50h-f':'drawing','kato-kr-75h':'drawing','kato-kr-80h-f':'drawing','kato-mr-130r-h':'drawing','kato-mr-130rf-h':'drawing','kato-mr-130ri-h':'drawing','kato-mr-200rf-h':'drawing','kato-mr-200ri-h':'drawing','kato-mr-250r':'drawing','kato-mr-350r':'drawing','kato-mr-350sl':'drawing','tadano-gr-600n-2':'drawing'};
   function slewDx(){ var id=(meta&&meta.id)||''; var v=SLEW_DX_MAP[id]; return (v==null||!isFinite(Number(v)))?0:Number(v); }
   /* ---------- v87: LTM 대형(new-gen) 도해 표 ----------
@@ -9613,6 +9613,84 @@
       el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
       root=pg;
     }
+    /* ---------- v223 (2026-12-29): Liebherr LTM 1100-5.2 — 공식 p.15 Hubhöhen T(82°) 벡터 도해 ----------
+       · ltm_vec.js LTM1100_VEC_DRAW — p.15 작업 자세 측면도 그대로(주행 운전석 왼쪽 · CW 왼쪽 · 상부 운전석 오른쪽). 선회중심 0 · 지면 0 · 1 m = 8.55 pt. 5축(10바퀴).
+       · 붐 동적: 피벗 −2.194 m · 높이 3.796 m(붐 축 82°), 최대 52 m · 최대 각도 82°.
+       · 카운터웨이트는 p.15 그림 그대로 상부 벡터의 회색 판(GV.cw.vector) — 회색 판 적층은 따로 그리지 않는다.
+       · 기복 실린더 p.15 실측 — 붐보다 먼저. 아웃트리거 펼침은 p.15 그림 그대로 carrier 벡터에 포함. */
+    function drawLTM1100Vec(){
+      var GV=(typeof window!=='undefined' && window.LTM1100_VEC_DRAW)?window.LTM1100_VEC_DRAW:null; if(!GV) return;
+      var PAL=GV.palette, W=GV.wheel;
+      var S0u=slewAxisX();
+      var INK='#0d1014', OW=0.55, DW=0.30;
+      function swpx(px){ return (px/s).toFixed(5); }
+      var pKeep=root;
+      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
+          var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
+          if(it[0]) o['fill-rule']='evenodd';
+          if(it[0]==='GL'){ o['data-window']='1'; o['data-window-1100']='1'; }
+          el('path',o,root); } }
+      /* 1) 하부 carrier (주행 운전석 왼쪽(노랑) −8.5 m · 5축 · 아웃트리거 펼침 포함) */
+      var txC=padX+(CRX-SX_SHIFT-xMin)*s;
+      var gC=el('g',{'data-ltm1100':'carrier','transform':'translate('+txC.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=gC;
+      drawList(GV.carrier);
+      root=pKeep;
+      (function(){
+        var mk=function(attrs,xd,hd){ var g=gnew(attrs); el('circle',{cx:X(xd).toFixed(1),cy:Y(hd).toFixed(1),r:'0.4',fill:'none',stroke:'none',opacity:'0'},g); return g; };
+        mk({'data-brand-band':'1'},-4.5,1.5);
+        var cyw=(W.cy!=null?W.cy:W.r);
+        for(var i=0;i<W.axles.length;i++){ var fxw=W.axles[i];
+          var wg=gnew({'data-wheel':'1','data-axle-x':String(fxw),'data-axle-i':String(i),'data-wheel-i':String(i)});
+          el('circle',{cx:X(fxw).toFixed(1),cy:Y(cyw).toFixed(1),r:(W.r*s).toFixed(1),fill:'none',stroke:'none',opacity:'0'},wg); }
+        mk({'data-pivot-pin':'1','data-pin-x':String(GV.pivot.x),'data-pin-y':String(GV.pivot.h)},GV.pivot.x,GV.pivot.h);
+      })();
+      /* 2) 상부(작업 자세 · 카운터웨이트 포함) + 상부 운전석 창 */
+      UP_DEF.push(function(){
+        var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+        var gU=el('g',{'data-ltm1100':'upper','transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+        root=gU;
+        drawList(GV.upper);
+        root=pg;
+      });
+      /* 3) 카운터웨이트 — p.15 그림 그대로 상부 벡터에 회색 판으로 들어 있음(GV.cw.vector). 자리표시 그룹만 남긴다. */
+      UP_DEF.push(function(){
+        var cw=GV.cw, pg=root;
+        var tops=cw.tops||[]; var topH=tops.length?tops[tops.length-1]:cw.base;
+        var gCW=gnew({'data-cw':'1','data-cw-gray':'1','data-cw-vector':'1','data-cw-back':String(cw.back),'data-cw-front':String(cw.front),'data-cw-top':String(topH),'data-cw-base':String(cw.base),'data-cw-slabs':'0'});
+        root=gCW; root=pg;
+      });
+      /* 4) 기복 실린더 — 붐보다 먼저 */
+      drawLTM1100LiftCyl();
+      if(typeof window!=='undefined') window.__v76AT={S0:S0u, k:1, tail:Math.abs(GV.cw.back), rootX:GV.pivot.x, over:0, wr:0, vec:1, ltm1100:1};
+    }
+    function drawLTM1100LiftCyl(){
+      var GV=(typeof window!=='undefined' && window.LTM1100_VEC_DRAW)?window.LTM1100_VEC_DRAW:null; if(!GV) return;
+      var CYL=GV.cyl, PAL=GV.palette, INK='#0d1014';
+      var S0u=slewAxisX();
+      var ca=Math.cos(th), sa=Math.sin(th);
+      var P=[OFFD+CYL.u*ca-CYL.v*sa, PIVH+CYL.u*sa+CYL.v*ca];
+      var B=CYL.base;
+      var dx=P[0]-B[0], dy=P[1]-B[1], len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
+      function pt(t,w){ return [B[0]+ux*t+nx*w, B[1]+uy*t+ny*w]; }
+      var txU=padX+(CRX+S0u-xMin)*s; var pg=root;
+      var g=el('g',{'data-cylinder':'lift','data-cyl-ax':B[0].toFixed(3),'data-cyl-ay':B[1].toFixed(3),
+        'data-cyl-bx':P[0].toFixed(3),'data-cyl-by':P[1].toFixed(3),'data-cyl-u':Number(CYL.u).toFixed(3),'data-cyl-1100':'1',
+        'data-cyl-len':len.toFixed(3),'data-cyl-boomdeg':(angleDeg||0).toFixed(2),
+        'transform':'translate('+txU.toFixed(2)+' '+groundY.toFixed(2)+') scale('+s.toFixed(4)+' '+(-s).toFixed(4)+')'},root);
+      root=g;
+      function swpx(px){ return (px/s).toFixed(5); }
+      function poly(pts,fill,stroke,px,attrs){ var o=attrs||{}; o.points=pts.map(function(q){return q[0].toFixed(3)+','+q[1].toFixed(3);}).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=swpx(px||0.55); o['stroke-linejoin']='round'; return el('polygon',o,root); }
+      poly([pt(CYL.basePlateT[0],CYL.basePlateW/2),pt(CYL.basePlateT[1],CYL.basePlateW/2),pt(CYL.basePlateT[1],-CYL.basePlateW/2),pt(CYL.basePlateT[0],-CYL.basePlateW/2)],PAL.Y,INK,0.55,{'data-cyl-base':'1'});
+      var blen=Math.min(CYL.barrelLen, len*0.92);
+      poly([pt(0,CYL.barrelW/2),pt(blen,CYL.barrelW/2),pt(blen,-CYL.barrelW/2),pt(0,-CYL.barrelW/2)],PAL.Y,INK,0.55,{'data-cyl-tube':'1'});
+      var r0=blen+0.10;
+      poly([pt(r0,CYL.rodW/2),pt(len,CYL.rodW/2),pt(len,-CYL.rodW/2),pt(r0,-CYL.rodW/2)],PAL.LG,INK,0.55,{'data-cyl-rod':'1'});
+      poly([pt(blen-0.10,CYL.collarW/2),pt(blen+0.30,CYL.collarW/2),pt(blen+0.30,-CYL.collarW/2),pt(blen-0.10,-CYL.collarW/2)],PAL.Y,INK,0.55,{'data-cyl-gland':'1'});
+      el('circle',{'data-cyl-pin':'1','data-cyl-pin-at':'boom',cx:P[0].toFixed(3),cy:P[1].toFixed(3),r:CYL.pinR.toFixed(3),fill:INK,stroke:'none'},root);
+      el('circle',{'cx':B[0].toFixed(3),'cy':B[1].toFixed(3),'r':CYL.pinR.toFixed(3),'fill':INK,'stroke':'none'},root);
+      root=pg;
+    }
     function drawAC553(){
       var S0=slewAxisX();
       var r=0.70, pb=0.54, ft=1.70, ra=r+0.06;
@@ -9867,6 +9945,7 @@
       if(model && model.id==='liebherr-ltm-1150-5-3' && typeof window!=='undefined' && window.LTM1150_VEC_DRAW){ drawLTM1150Vec(); return; }   /* v220: LTM 1150-5.3 — 공식 p.10 Hubhöhen T(83°) 벡터 도해(5축·150 t) */
       if(model && model.id==='liebherr-ltm-1120-4-2' && typeof window!=='undefined' && window.LTM1120_VEC_DRAW){ drawLTM1120Vec(); return; }   /* v221: LTM 1120-4.2 — 공식 p.15 Hubhöhen T(82°) 벡터 도해(4축·120 t) */
       if(model && model.id==='liebherr-ltm-1110-5-2' && typeof window!=='undefined' && window.LTM1110_VEC_DRAW){ drawLTM1110Vec(); return; }   /* v222: LTM 1110-5.2 — 공식 p.17 Hubhöhen T(82°) 벡터 도해(5축·110 t) */
+      if(model && model.id==='liebherr-ltm-1100-5-2' && typeof window!=='undefined' && window.LTM1100_VEC_DRAW){ drawLTM1100Vec(); return; }   /* v223: LTM 1100-5.2 — 공식 p.17 Hubhöhen T(82°) 벡터 도해(5축·110 t) */
       var r=V.wheelR||0.68, ax=AX, B=EXT.B, RR=EXT.RR, a0=EXT.a0, aN=EXT.aN;
       /* v102 (2026-12-25 정호 님): City 계열(AC 40 City·AC 45 City)은 주행·크레인 운전석이 하나(일체형 캡) — 상부 운전석을 따로 그리지 않고 앞 캡 하나만. */
       var singleCab=!!(V.singleCab)||!!(G&&G.singleCab);
@@ -11897,6 +11976,8 @@
     if(model && model.id==='liebherr-ltm-1120-4-2') arcR=5.8*s;
     /* v222: LTM 1110-5.2 도 각도 호 — 기복 실린더(붐 축 u 7.01 · v −0.46 → 반지름 7.03 m)·운전석·상부와 겹치지 않게 7.4 m */
     if(model && model.id==='liebherr-ltm-1110-5-2') arcR=7.4*s;
+    /* v223: LTM 1100-5.2 도 각도 호 — 기복 실린더(붐 축 u 5.09 · v −0.47 → 반지름 5.11 m)·운전석·상부와 겹치지 않게 5.5 m */
+    if(model && model.id==='liebherr-ltm-1100-5-2') arcR=5.5*s;
     if(!FOLD_DRAW){
     var ax=X(OFFD)+arcR, ay=Y(PIVH);
     var bx2=X(OFFD)+arcR*Math.cos(th), by2=Y(PIVH)-arcR*Math.sin(th);
@@ -12349,7 +12430,7 @@
         /* v177/v178: LTM 1400·1350 확대 — 붐 끝 높이 배지가 왼쪽 위 '지브 종류' 버튼(.ov-jt-row) 뒤에 가리지 않게
            버튼 오른쪽으로 비킨다(버튼과 겹칠 때만; 벨트 끝에 못 들어가면 버튼 아래로). */
         try{
-          if(typeof zoomOn!=='undefined' && zoomOn && model && (model.id==='liebherr-ltm-1400-6-1'||model.id==='liebherr-ltm-1350-6-1'||model.id==='liebherr-ltm-1300-6-2'||model.id==='liebherr-ltm-1250-5-1'||model.id==='liebherr-ltm-1230-5-1'||model.id==='liebherr-ltm-1160-5-2'||model.id==='liebherr-ltm-1150-5-3'||model.id==='liebherr-ltm-1120-4-2'||model.id==='liebherr-ltm-1110-5-2')){
+          if(typeof zoomOn!=='undefined' && zoomOn && model && (model.id==='liebherr-ltm-1400-6-1'||model.id==='liebherr-ltm-1350-6-1'||model.id==='liebherr-ltm-1300-6-2'||model.id==='liebherr-ltm-1250-5-1'||model.id==='liebherr-ltm-1230-5-1'||model.id==='liebherr-ltm-1160-5-2'||model.id==='liebherr-ltm-1150-5-3'||model.id==='liebherr-ltm-1120-4-2'||model.id==='liebherr-ltm-1110-5-2'||model.id==='liebherr-ltm-1100-5-2')){
             var _jtrP=document.querySelector('.ov-jt-row');
             if(_jtrP && _jtrP.offsetParent!==null && svgEl){
               var _jrP=_jtrP.getBoundingClientRect(), _srP=svgEl.getBoundingClientRect();
