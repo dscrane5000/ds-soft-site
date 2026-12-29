@@ -11482,6 +11482,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                   : {armU:[0.82,12.66], midU:[0.08,7.22], armL:[-12.16,8.49], midL:[-7.23,5.80], S1:[-13.93,4.47], S2:[-16.57,7.86],
                      arm0:[-0.75,0.45], armL0:[-2.26,2.17], kinkDu:1.7, kinkV:5.35, endDu:0.92, endV:1.09, thDu:-1.51, thV:1.20};
                 var _pAU=_yu.armU, _pMU=_yu.midU, _pAL=_yu.armL, _pML=_yu.midL, S1=_yu.S1, S2=_yu.S2;
+                /* v2.3.9 (공식 p.18 leg5 T3YV2VEN3 실측): V2 + N3 는 S2 셰이브가 붐 머리 아래(지브 밑동에서 u −23.8 m · v 9.15 m)에 매달린다 — V1(−16.57,7.86)·V2VEN(−14.17,9.16) 과 다르다 */
+                if(_v2Y && _n3Y){ S2=[-23.8,9.15]; }
                 var _rS=Math.max(1.6,0.44*s)/s, _rL=Math.max(2.0,0.50*s)/s;
                 bar(J,_yu.arm0,_pAU,0.62,0.30,Y4,INK,0.55,{'data-y-arm':'1','data-y-arm-k':'upper'});
                 bar(J,_yu.armL0,_pAL,0.46,0.30,Y4,INK,0.55,{'data-y-arm':'1','data-y-arm-k':'lower'});
@@ -11506,9 +11508,14 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                    · topLeg  : armU 핀 → 회색 리듀서 위 꺾임 → NM 끝 (T3YVEN3 34.74,5.35→59.21,1.45 / V2 48.98,6.46→85.99,1.05)
                    · leg     : midU ↔ midL · rearLeg : armL ↔ armU (p.18 실측) */
                 J.line(_pMU[0],_pMU[1], _jlY+_yu.thDu, _yu.thV, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toHead'});
-                var _kx=uGrey+_yu.kinkDu, _kxv=_yu.kinkV, _ex=uGrey+2+yNM+_yu.endDu, _exv=_yu.endV;
+                var _kx=uGrey+_yu.kinkDu, _kxv=_yu.kinkV;
+                /* v2.3.9: topLegB 끝을 NM 머리 왼쪽 셰이브(nmL) rim 위로 정확히 (공식 p.18: kink→nmL rim) */
+                var _nmC=[(_n3Y? uGrey+2+yNM+1.20 : uGrey+2+yNM+0.55), (_n3Y? 0.92 : 0.66)], _nmR=(_n3Y? 0.36 : 0.27);
+                var _ndu=_nmC[0]-_kx, _ndv=_nmC[1]-_kxv, _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
+                var _ex=_nmC[0]-_ndu/_ndl*_nmR, _exv=_nmC[1]-_ndv/_ndl*_nmR;
                 J.line(_pAU[0],_pAU[1], _kx,_kxv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
                 J.line(_kx,_kxv, _ex,_exv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegB'});
+                J.line(_kx,_kxv, _kx,-0.92, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegC'});   /* v2.3.9: 공식 p.18 — kink→지브 오른쪽 현 */
                 J.line(_pMU[0],_pMU[1], _pML[0],_pML[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'leg'});
                 J.line(_pAL[0],_pAL[1], _pAU[0],_pAU[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'rearLeg'});
                 /* v2.3.4 (정호 님 2026-12-29 12:50 "와이어가 빠졌잖아"): 아래 팔 끝 핀 ↔ 왼쪽 셰이브(S2) rim 와이어 — 공식 p.18 실측 (−12.09,9.97)→(−14.18,9.46), v2.3.3 에서 빠져 있었다 */
@@ -11516,6 +11523,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 J.line(_pAL[0],_pAL[1], _s2r[0],_s2r[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'armS2'});
                 var _ml0=_rimJ(S1,_rS,[-8.2,4.6]);
                 J.line(_ml0[0],_ml0[1], -8.2,4.6, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'midLeg'});
+                /* v2.3.9 (공식 p.18): midL(아래 팔 핀)에서 카운터웨이트 안 윈치 드럼까지 이어지는 와이어 — 전에는 midU→midL 에서 허공에 끊겨 있었다 */
+                var _pMLm=boomPt(Lb+jibBaseM+_pML[0], _pML[1]);
+                wln(_pMLm[0],_pMLm[1], -6.20, 5.00, {'data-y-wire':'1','data-y-wire-k':'legCW'});
                 /* (4) 아래 팔 셰이브 rim ↔ 위 셰이브 rim 2가닥(꺾임) + 아래 팔 셰이브 rim → 윈치 1가닥 */
                 var _S1b=[Lb+jibBaseM+S1[0], S1[1]];
                 var _ang=Math.atan2(_S1b[1]-LSH[1], _S1b[0]-LSH[0]);
@@ -11532,7 +11542,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 _cwLine(s2w, [-6.85,4.40], 'cw1');
                 _cwLine(s2w, [-7.72,4.56], 'cw2');
                 _cwLine(s2w, [-7.26,4.96], 'cw3');
-                _cwLine(s2w, [-8.30,4.10], 'cw4');
+                if(!_n3Y) _cwLine(s2w, [-8.30,4.10], 'cw4');   /* v2.3.9: 공식 p.18 N3(T3YVEN3·T3YV2VEN3)는 S2 → 카운터웨이트 3가닥 */
               } else {
                 /* 지브 접힘(T3Y 주 붐) — v2.3.3 (공식 p.42 실측 · 1 m=6.94 pt · 붐 86°):
                    · 붐 머리 블록 위 왼쪽에 노란 Y 가이딩 머리 셰이브(HS) 하나 (p.42: 붐 머리 왼쪽 셰이브 (L−0.29,+2.02) r .45)
@@ -12157,6 +12167,35 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           (function(){ var nx=-_hv, nv=_hx;
             tpoly([[_hS[0]+nx*0.17,_hS[1]+nv*0.17],[_hE[0]+nx*0.045,_hE[1]+nv*0.045],[_hE[0]-nx*0.045,_hE[1]-nv*0.045],[_hS[0]-nx*0.17,_hS[1]-nv*0.17]], _CY, _NK, 0.35, {'data-jib':'1','data-jib-ystrut':'1','data-jib-ystrut-k':'horn'});
           })();
+          /* ===== 1b) v2.3.9 (정호 님 확인 "Y 가이드 다 넣어줘야 돼"): 주붐 쪽 Y 가이딩 틀 복원 — 공식 p.31(T7YVEF)·p.33(V2F)·p.36(V3V2F)·p.38(V3V2NZF) 실측 =====
+             붐 축 좌표(선회 피벗에서): 칼라 u15.47~16.13(±1.07) · Y 팔 (15.45,0.97)→(16.21,14.80) 머리 · 아래 실린더 (14.70,−1.07)→(14.95,4.30) · 받침 삼각
+             와이어: 팔 머리 (16.20,12.70)/(16.20,14.30) → 유동 셰이브 P rim 2가닥 · 팔 머리 (14.90,12.80) → 붐 뿌리 (0.50,0.90) 1가닥 */
+          (function(){
+            var _fw=Math.max(0.55,0.020*s).toFixed(2);
+            function fbp(u,v){ return boomPt(u,v); }
+            function fpoly(pts,fill,stroke,w,attrs){ var o=attrs||{}; o.points=pts.map(function(q){ var p=fbp(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=w; o['stroke-linejoin']='round'; return el('polygon',o,root); }
+            function fline(u1,v1,u2,v2,stroke,w,op,attrs){ var p=fbp(u1,v1), q=fbp(u2,v2), o=attrs||{}; o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1); o.stroke=stroke; o['stroke-width']=w; o.opacity=(op==null?1:op); o['stroke-linecap']='round'; return el('line',o,root); }
+            /* 붐 부착 칼라 */
+            fpoly([[15.47,-1.07],[16.10,-1.07],[16.13,0.0],[16.10,1.07],[15.47,1.07],[15.43,0.61],[15.46,0.0]], _CY, _NK, 0.55, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'collar'});
+            /* Y 팔 (머리 곡선 포함) */
+            fpoly([[15.45,0.97],[15.15,5.02],[15.30,11.69],[15.10,12.58],[14.85,12.92],[14.60,13.67],[14.73,14.35],[15.23,14.72],[15.58,14.81],[16.21,14.80],[16.22,14.62],[15.82,5.00],[15.87,3.33],[15.97,1.00]], _CY, _NK, 0.55, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'arm'});
+            /* 아래 실린더 + 캡 + 받침 삼각 + 붐 위 탭 */
+            fpoly([[14.59,-1.06],[14.84,4.31],[15.06,4.30],[14.81,-1.07]], _CY, _NK, 0.45, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'cyl'});
+            fpoly([[14.96,4.31],[15.15,4.58],[15.12,4.65],[14.94,4.36]], _CY, _NK, 0.40, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'cylCap'});
+            fpoly([[15.39,1.39],[15.24,3.79],[15.17,2.34]], _CY, _NK, 0.40, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'brace'});
+            fpoly([[15.38,0.56],[16.48,0.58],[15.97,0.78],[15.37,0.77]], _CY, _NK, 0.40, {'data-jib':'1','data-jib-yboom':'1','data-jib-yboom-k':'tab'});
+            /* 와이어: 팔 머리 → P rim 2가닥 (외접선) + 팔 머리 → 붐 뿌리 1가닥 */
+            var _LL=(typeof state!=='undefined'&&state&&state.boom)?state.boom:0;
+            var _Pc=[_LL+M+_PP[0], _PP[1]], _Pr=_SP7.rP;   /* 그려진 유동 셰이브 P(_PP) 중심 — 붐 축 좌표 */
+            function _tanPt(qu,qv,up){ var dx=_Pc[0]-qu, dv=_Pc[1]-qv, d=Math.sqrt(dx*dx+dv*dv)||1, ex=dx/d, ev=dv/d, sn=_Pr/d, cs=Math.sqrt(Math.max(0,1-sn*sn));
+              var n1u=sn*ex-cs*ev, n1v=sn*ev+cs*ex, n2u=sn*ex+cs*ev, n2v=sn*ev-cs*ex;
+              var pu=up?n1u:n2u, pv=up?n1v:n2v; if((up&&pv<0)||(!up&&pv>0)){ pu=up?n2u:n1u; pv=up?n2v:n1v; }
+              return [_Pc[0]+_Pr*pu, _Pc[1]+_Pr*pv]; }
+            var _fT1=_tanPt(16.20,12.70,false), _fT2=_tanPt(16.20,14.30,true);
+            fline(16.20,12.70, _fT1[0],_fT1[1], '#dfe6ec', _fw, 0.95, {'data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'yboomA','data-yguide-keep':'1'});
+            fline(16.20,14.30, _fT2[0],_fT2[1], '#dfe6ec', _fw, 0.95, {'data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'yboomB','data-yguide-keep':'1'});
+            fline(14.90,12.80, 0.50,0.90, '#dfe6ec', _fw, 0.95, {'data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'yboomRear','data-yguide-keep':'1'});
+          })();
           /* 유동 셰이브 P + 앵커 A → P 접선 2가닥 (한 점 A 로 모인다) */
           tcirc(_PP[0],_PP[1],_SP7.rP,_CY,_NK,0.55,{'data-jib':'1','data-jib-sheave':'1','data-jib-sheave-k':'yHang'});
           tcirc(_PP[0],_PP[1],0.10,_NK,null,0,{'data-jib':'1','data-jib-sheave-pin':'1'});
@@ -12388,9 +12427,18 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           nSheave(_sB[0],_sB[1],0.43,'top'); nSheavePin(_sB[0],_sB[1],0.13);
           nSheave(_sC[0],_sC[1],0.43,'topR'); nSheavePin(_sC[0],_sC[1],0.13);
           /* 와이어 — NM 머리 왼쪽 셰이브 → 지브 왼쪽 바깥 능선 → 머리 위 모서리 → 핀 → 위 셰이브 → 앞 셰이브 */
-          nWire(_uNM+0.26,0.79, _uNM+1.44,0.72, 'ridgeA');
-          nWire(_uNM+1.44,0.72, _uNM+3.41,0.49, 'ridgeB');
-          nWire(_uNM+3.41,0.49, _g0+2.50,0.77, 'ridgeC');
+          /* v2.3.9 (정호 님 18:22 "와이어는 꺾이면 안 되지"): 흰색 NM(VE 6 m) 밑동에서 지브 머리 topL 셰이브 rim 까지 꺾임 없는 한 직선 —
+             nmL 셰이브(중심 _uNM+1.20,+0.92 r0.36) 윗 rim 에 접하는 외접선을 계산해 두 선분을 같은 직선 위에 놓는다. */
+          (function(){
+            var c1u=_uNM+1.20, c1v=0.92, r1=0.36, c2u=_g0+2.29, c2v=1.20, r2=0.42;
+            var du=c2u-c1u, dv=c2v-c1v, dl=Math.sqrt(du*du+dv*dv)||1, eu=du/dl, ev=dv/dl, sn=(r2-r1)/dl, cs=Math.sqrt(Math.max(0,1-sn*sn));
+            var nu=sn*eu-cs*ev, nv=sn*ev+cs*eu;
+            if(nv<0){ nu=-nu; nv=-nv; }
+            var T1=[c1u+r1*nu, c1v+r1*nv], T2=[c2u+r2*nu, c2v+r2*nv];
+            var u0=_uNM-_nNM, v0=T1[1]+(u0-T1[0])*(ev/(eu||1e-9));
+            nWire(u0, v0, T1[0], T1[1], 'ridgeA');
+            nWire(T1[0], T1[1], T2[0], T2[1], 'ridgeB');
+          })();
           nWire(_g0+2.64,1.31, _g0+3.95,-0.33, 'headA');
           nWire(_g0+4.09,-0.77, _g0+4.19,-1.74, 'headB');
           /* 앞 셰이브 양쪽 rim 에서 수직으로 내려가는 후크 와이어 2가닥 — 후크 블록은 아래 후크 코드가 그린다 */
