@@ -12990,15 +12990,19 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     var yDim=bldShown?(groundY+26):(groundY+7);  /* 작업반경 R(노랑) — 건물이 보일 때만 건물까지(초록) 줄 아래에 */
     /* R 치수선 양 끝에서 붐까지 올라가는 노란 점선 */
     /* v71: R 치수선은 붐 피벗 X(0) 이 아니라 회전축 X(SLEWX) 에서 시작한다 */
+    /* v2.4.1 (정호 님 2026-12-29 22:28 지적): LTM 11200-9.1 t3y* 지브 상태(t3yven·t3yven3·t3yv2ven·t3yv2ven3) 전용 —
+       R 치수선 오른쪽 끝·노란 점선은 지브 끝 X(tipX) 가 아니라 후크 블록이 실제로 매달린 후크 중심 x(hbx0: NI 머리 _hc234, 아니면 지브 끝 셰이브 바깥 접선 _jibShX+_jibShRs)
+       에서 내려온다. R 숫자(state.radius)·하중표는 바꾸지 않는다. 다른 기종·다른 지브 종류는 종전 그대로 X(tipX). */
+    var _v241DimX=(model && model.id==='liebherr-ltm-11200-9-1' && jl>0 && String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').indexOf('t3y')===0)?hbx0:X(tipX);
     if(!FOLD_DRAW){
     el('line',{x1:X(SLEWX),y1:Y(PIVH),x2:X(SLEWX),y2:yDim+3,stroke:'#ffd400','stroke-width':0.9,'stroke-dasharray':'2.5 2',opacity:.8,'data-dim-guide':'r','data-slew-axis':'1'},root);
-    el('line',{x1:X(tipX),y1:Y(tipY),x2:X(tipX),y2:yDim+3,stroke:'#ffd400','stroke-width':0.9,'stroke-dasharray':'2.5 2',opacity:.8,'data-dim-guide':'r-tip'},root);
-    el('line',{x1:X(SLEWX),y1:yDim,x2:X(tipX),y2:yDim,stroke:'#ffd400','stroke-width':1.2,'data-dim':'r'},root);
+    el('line',{x1:_v241DimX,y1:Y(tipY),x2:_v241DimX,y2:yDim+3,stroke:'#ffd400','stroke-width':0.9,'stroke-dasharray':'2.5 2',opacity:.8,'data-dim-guide':'r-tip'},root);
+    el('line',{x1:X(SLEWX),y1:yDim,x2:_v241DimX,y2:yDim,stroke:'#ffd400','stroke-width':1.2,'data-dim':'r'},root);
     el('line',{x1:X(SLEWX),y1:yDim-3,x2:X(SLEWX),y2:yDim+3,stroke:'#ffd400','stroke-width':1.2},root);
-    el('line',{x1:X(tipX),y1:yDim-3,x2:X(tipX),y2:yDim+3,stroke:'#ffd400','stroke-width':1.2},root);
+    el('line',{x1:_v241DimX,y1:yDim-3,x2:_v241DimX,y2:yDim+3,stroke:'#ffd400','stroke-width':1.2},root);
     /* v30: R 라벨을 키웠다(9→11px). 도해 아래·왼쪽 값 칸이 없어져 도해만으로 작업 거리를 읽어야 한다. */
     var rl='R '+fmt1(state.radius)+' m';
-    var cxDim=(X(SLEWX)+X(tipX))/2;
+    var cxDim=(X(SLEWX)+_v241DimX)/2;
     var rtxt=el('text',{x:cxDim,y:yDim-2,'text-anchor':'middle',fill:'#ffd400','font-size':11,'font-weight':'700','font-family':'Barlow Condensed, Pretendard, sans-serif'},root);
     rtxt.textContent=rl;
     var rtw=0; try{ var rbb=rtxt.getBBox(); if(rbb&&rbb.width>0) rtw=rbb.width; }catch(e){}
