@@ -11596,11 +11596,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 _cwLine(s2w, [-7.26,4.96], 'cw3');
                 if(!_n3Y) _cwLine(s2w, [-8.30,4.10], 'cw4');   /* v2.3.9: 공식 p.18 N3(T3YVEN3·T3YV2VEN3)는 S2 → 카운터웨이트 3가닥 */
               } else {
-                /* 지브 접힘(T3Y 주 붐) — v2.3.3 (공식 p.42 실측 · 1 m=6.94 pt · 붐 86°):
-                   · 붐 머리 블록 위 왼쪽에 노란 Y 가이딩 머리 셰이브(HS) 하나 (p.42: 붐 머리 왼쪽 셰이브 (L−0.29,+2.02) r .45)
-                   · 아래 팔 셰이브 ↔ 머리 셰이브 외접선 2가닥 (v2.3.2 의 허공 돌출(L−1.33,2.40)·붐 위 시작(L+2.55) 제거)
-                   · 아래 팔 셰이브 rim → 윈치 1가닥 (p.42: (15.73,13.01)→(1.17,0.93))
-                   · 머리 셰이브 rim → 붐 왼쪽 옆을 따라 (L−24.63,3.57)→(L−32.47,4.27)→상부 앵커 (2.25,5.77) (p.42 실측) */
+                /* 지브 접힘(T3Y 주 붐) — v2.3.3 (공식 p.42 실측 · 1 m=6.94 pt · 붐 86°) · v2.4.5 아래 두 와이어의 아래 끝을 상부 고정점으로:
+                   · 붐 머리 왼쪽에 노란 Y 가이딩 머리 셰이브(HS) 하나
+                   · 아래 팔 셰이브 ↔ 머리 셰이브 외접선 2가닥
+                   · 아래 팔 셰이브 rim → 상부 고정 앵커 1가닥 (공식 p.42 (−1.92,4.49) · p.17 (−2.15,4.65) — 붐 뿌리 뒤 고정 핀)
+                   · 머리 셰이브 rim → 카운터웨이트 윗면 1직선 (공식 p.42 (1.65,58.68)→(−6.68,5.90) · p.17 →(−6.9, 윗면) — 붐 86° 한 직선) */
                 var _hsR=0.42, _HS=[Lb-0.30, 0.52+_hsR-0.08];
                 var _hsw=boomPt(_HS[0],_HS[1]);
                 el('circle',{'data-y-sheave':'1','data-y-sheave-k':'head',cx:X(_hsw[0]).toFixed(1),cy:Y(_hsw[1]).toFixed(1),r:(_hsR*s).toFixed(1),fill:Y4,stroke:INK,'stroke-width':0.55},root);
@@ -11613,13 +11613,18 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                   var _tx=_ha*_hux+_si2*_hh*_hnx, _ty=_ha*_huy+_si2*_hh*_hny;
                   B.line(LSH[0]+_rLf*_tx, LSH[1]+_rLf*_ty, _HS[0]+_hsR*_tx, _HS[1]+_hsR*_ty, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':(_si2<0?'toHead':'toHeadB')});
                 }
-                var _twx2=1.17-LSH[0], _twy2=0.93-LSH[1], _twd2=Math.sqrt(_twx2*_twx2+_twy2*_twy2)||1;
-                B.line(LSH[0]+_twx2/_twd2*_rLf, LSH[1]+_twy2/_twd2*_rLf, 1.17,0.93, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toWinch'});
-                var _hd1=[Math.max(3.2, Lb-24.63), 3.57], _hd2=[Math.max(2.8, Lb-32.47), 4.27], _hd3=[2.25,5.77];
-                var _hd0=_rimJ(_HS, _hsR, _hd1);
-                B.line(_hd0[0],_hd0[1], _hd1[0],_hd1[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headDown'});
-                B.line(_hd1[0],_hd1[1], _hd2[0],_hd2[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headDown'});
-                B.line(_hd2[0],_hd2[1], _hd3[0],_hd3[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'headDown'});
+                /* v2.4.5 (정호 님 2026-12-30 06:21 "T3Y 와이어가 웨이트까지 안 내려가 있어 · 붐 따라서 쭉 내려와야 돼 · 너무 위로 떠 있어"):
+                   두 와이어의 아래 끝을 상부(선회체)에 못박힌 실제 고정점으로 바꾼다 — 예전엔 끝점이 붐 축 좌표(붐과 함께 회전)라
+                   붐을 내리면(52.2 m·48°) 와이어가 카운터웨이트 위 허공에서 꺾여 끊겼다. 붐 길이·각도가 바뀌어도 아래 끝은 고정, 위 끝만 붐을 따라 움직인다. */
+                var _winA=[-1.95, 4.48];   /* 상부 고정 앵커 — p.42 (−1.92,4.49) · p.17 (−2.15,4.65) */
+                var _twx2=_winA[0]-lshc[0], _twy2=_winA[1]-lshc[1], _twd2=Math.sqrt(_twx2*_twx2+_twy2*_twy2)||1;
+                wln(lshc[0]+_twx2/_twd2*_rLf, lshc[1]+_twy2/_twd2*_rLf, _winA[0],_winA[1], {'data-y-wire':'1','data-y-wire-k':'toWinch'});
+                var _cwG=(window.LTM11200_VEC_DRAW&&window.LTM11200_VEC_DRAW.cw)||{};
+                var _cwTops=_cwG.tops||[], _cwTop=_cwTops.length?_cwTops[_cwTops.length-1]:5.91;
+                var _cwBk=(_cwG.back!=null?_cwG.back:-8.86), _cwFt=(_cwG.front!=null?_cwG.front:-5.06);
+                var _cwA=[_cwBk+0.575*(_cwFt-_cwBk), _cwTop];   /* −6.68 · 카운터웨이트 윗면 5.91 — p.42 (−6.68,5.90) · p.17 (−6.9, 윗면) */
+                var _hd0=_rimJ(_hsw, _hsR, _cwA);
+                wln(_hd0[0],_hd0[1], _cwA[0],_cwA[1], {'data-y-wire':'1','data-y-wire-k':'headDown'});
               }
             })();
           }
