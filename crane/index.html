@@ -12533,7 +12533,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _h1750J=!!(_h1750T && _h1750T.id!=='th' && _h1750T.id!=='tyh' && model && model.id==='liebherr-ltm-1750-9-1');
       var _H1750_BLUE='#548aa3', _H1750_RED='#e62b45', _H1750_BAND='#c3c8cf';
       var _h1750uBlue=0, _h1750uRed=0;
-      if(_h1750J){ var _h1750IsN=(_h1750T.id==='tnh'||_h1750T.id==='tyvenh'||_h1750T.id==='tyv2enh'); _h1750uBlue=_h1750IsN?34.7:(jl<=13.5?Math.max(0,jl-2.6):(jl<=31?17.2:27.7)); if(_h1750uBlue>jl-2.0) _h1750uBlue=Math.max(0,jl-2.0); _h1750uRed=Math.min(jl-1.5, _h1750uBlue+1.4); }
+      if(_h1750J){ var _h1750IsN=(_h1750T.id==='tnh'||_h1750T.id==='tyvenh'||_h1750T.id==='tyv2enh'); _h1750uBlue=_h1750IsN?34.7:(jl<=13.5?Math.max(0,jl-2.6):(jl<=31?17.2:27.7)); if(_h1750uBlue>jl-2.0) _h1750uBlue=Math.max(0,jl-2.0); _h1750uRed=(jl<=13.5)?jl:Math.min(jl-1.4, _h1750uBlue+1.4); }
       var _trWide195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?0.775:0.83;   /* 밑동 넓은 단 반폭 (1.55 / 1.66 m) */
       var _trNar195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?0.61:0.59;     /* 위 좁은 단 반폭 (1.22 / 1.18 m) */
       var _trTop195=(_TRUSS195 && model.id==='liebherr-ltm-1750-9-1')?23.5:42.0;     /* 꼭대기부터 좁은 단 길이 */
@@ -12544,6 +12544,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         if(!_TRUSS195) return jibHalfAt(u);
         /* v228 (2026-12-29 정호 님): LTM 1750-9.1 지브 — 원 붐대 끝 폭(jd)에서 시작해 지브 끝까지 연속 테이퍼(JIB_TIP_RATIO 0.40).
            종전 0.775(1.55 m)·0.61(1.22 m) 고정 단 폭은 원 붐대 끝(0.72 m)보다 두꺼웠다. 11200 지브(jibHalfAt)와 같은 방식. */
+        /* v2.4.4: 1750 H 보조 붐 지브 8종 — 공식 p.22~24 실측 단면 폭: 아래 파랑 1.55 m(반 0.775) · 회색 띠 1.15 m(0.575) · 위 빨강 1.19 m(0.595) — 머리(아래 1.19 → 위 1.52 m)와 폭이 맞물린다.
+           (비-H 1750 지브는 v228 정호 님 지시대로 연속 테이퍼 그대로) */
+        if(_h1750J){
+          if(u < _h1750uBlue-1e-9) return 0.775;
+          if(u < _h1750uRed-1e-9) return 0.575;
+          return 0.595;
+        }
         if(model && model.id==='liebherr-ltm-1750-9-1') return jibHalfAt(u);
         var narrowFrom=Math.max(0, jl-_trTop195), wideTo=narrowFrom-_trTran195;
         if(wideTo<=0) return _trNar195;
@@ -12601,23 +12608,33 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       } else if(_TRUSS195){
       /* v195 (1750·1500): 길이 전체 격자 트러스 — 위·아래 현 2줄(단마다 폭 고정/이행) + 대각재(칸마다 지그재그 하나) + 단 경계 금(3.5 / 7 m) + 면 채움 */
         if(jl>0.15){
-          var _tW=Math.max(0.95,0.085*s), _tB=Math.max(0.55,0.05*s), _tJ=Math.max(0.9,0.05*s);
+          var _tW=_h1750J?Math.max(0.42,0.03*s):Math.max(0.95,0.085*s), _tB=_h1750J?Math.max(0.3,0.02*s):Math.max(0.55,0.05*s), _tJ=_h1750J?Math.max(0.26,0.016*s):Math.max(0.9,0.05*s);
           var _nf=Math.max(0, jl-_trTop195), _wt=_nf-_trTran195;
-          var _ups=[[0,trHalf195(0)]];
-          if(_wt>0.05){ _ups.push([_wt,trHalf195(_wt)]); }
-          if(_nf>0.05 && _nf<jl-0.05){ _ups.push([_nf,trHalf195(_nf)]); }
-          _ups.push([jl,trHalf195(jl)]);
+          var _ups;
+          if(_h1750J){
+            /* v2.4.4: H 지브 8종 — 파랑(0.775) → 띠(0.575) → 빨강(0.595) 계단 폭 (공식 p.22~24 실측) */
+            _ups=[[0,trHalf195(0)]];
+            if(_h1750uBlue>0.05 && _h1750uBlue<jl-0.05){ _ups.push([_h1750uBlue,trHalf195(_h1750uBlue-0.01)]); _ups.push([_h1750uBlue,trHalf195(_h1750uBlue+0.01)]); }
+            if(_h1750uRed>0.05 && _h1750uRed<jl-0.05){ _ups.push([_h1750uRed,trHalf195(_h1750uRed-0.01)]); _ups.push([_h1750uRed,trHalf195(_h1750uRed+0.01)]); }
+            _ups.push([jl,trHalf195(jl)]);
+          } else {
+            _ups=[[0,trHalf195(0)]];
+            if(_wt>0.05){ _ups.push([_wt,trHalf195(_wt)]); }
+            if(_nf>0.05 && _nf<jl-0.05){ _ups.push([_nf,trHalf195(_nf)]); }
+            _ups.push([jl,trHalf195(jl)]);
+          }
           /* 면 채움(현 모양 그대로) */
           var _fillPts=_ups.map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
           var _fillPts2=_ups.slice().reverse().map(function(q){ var p=jibPt(q[0],-q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
-          el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:JP.main,'fill-opacity':0.12,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
-          if(_h1750J && _h1750uRed<jl-1.6){
-            var _rfPts=[[_h1750uRed,trHalf195(_h1750uRed)],[jl,trHalf195(jl)],[jl,-trHalf195(jl)],[_h1750uRed,-trHalf195(_h1750uRed)]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
-            el('polygon',{points:_rfPts,fill:_H1750_RED,'fill-opacity':0.14,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
-          }
-          if(_h1750J && _h1750uRed>_h1750uBlue+0.2 && _h1750uRed<jl-1.6){
-            var _bgPts=[[_h1750uBlue,trHalf195(_h1750uBlue)],[_h1750uRed,trHalf195(_h1750uRed)],[_h1750uRed,-trHalf195(_h1750uRed)],[_h1750uBlue,-trHalf195(_h1750uBlue)]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
-            el('polygon',{points:_bgPts,fill:_H1750_BAND,'fill-opacity':0.9,stroke:'#0d1014','stroke-width':Math.max(0.45,0.03*s),'data-jib':'1','data-jib-collar':'1','data-jib-stage':'1'},root);
+          if(_h1750J){
+            /* v2.4.4: H 지브 8종 — 공식 색 블록(아래 파랑 · 회색 띠 · 위 빨강)을 구간별 단순 사각형으로 채운다(계단 겹침 없음) */
+            function _hfPts(a,b,h){ return [[a,h],[b,h],[b,-h],[a,-h]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); }
+            if(_h1750uBlue>0.05) el('polygon',{points:_hfPts(0,Math.min(_h1750uBlue,jl),0.775),fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+            var _bEnd=Math.min(_h1750uRed, jl-1.4);
+            if(_bEnd>_h1750uBlue+0.15) el('polygon',{points:_hfPts(_h1750uBlue,_bEnd,0.575),fill:_H1750_BAND,'fill-opacity':0.92,stroke:'#0d1014','stroke-width':Math.max(0.3,0.022*s),'data-jib':'1','data-jib-collar':'1','data-jib-stage':'1'},root);
+            if(_h1750uRed<jl-0.05) el('polygon',{points:_hfPts(_h1750uRed,jl,0.595),fill:_H1750_RED,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+          } else {
+            el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:JP.main,'fill-opacity':0.12,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
           }
           /* 위·아래 현 — 단 사이 이행 구간에서 폭이 바뀐다 */
           for(var _ci=0; _ci<_ups.length-1; _ci++){
@@ -12636,8 +12653,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* 단 경계 금(data-jib-sec) — 3.5 m(1750) / 7 m(1500) 마다 */
           for(var su=_trSec195; su<jl-0.3; su+=_trSec195){
             var th2=trHalf195(su);
-            jibLine(su,th2,su,-th2,JP.deep,_tJ,0.95,{'data-jib-sec':'1','data-jib-stage':'1'});
-            if(fine) jibLine(su-0.06,th2+0.03,su-0.06,-th2-0.03,JP.deep,_tJ,0.85,{'data-jib-sec':'1','data-jib-collar':'1','data-jib-stage':'1'});
+            jibLine(su,th2,su,-th2,(_h1750J?'#0d1014':JP.deep),_tJ,0.95,{'data-jib-sec':'1','data-jib-stage':'1'});
+            if(fine && !_h1750J) jibLine(su-0.06,th2+0.03,su-0.06,-th2-0.03,JP.deep,_tJ,0.85,{'data-jib-sec':'1','data-jib-collar':'1','data-jib-stage':'1'});
           }
           jV69.stages.push({i:1, a:0, b:jl, h0:trHalf195(0), h1:trHalf195(jl), kind:'lattice'});
         }
@@ -12711,7 +12728,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
          흰 격자 트러스(extra 길이, 위·아래 흰 칼라) + NZF 계열은 노란 유압 실린더(왼쪽 위)·노란 핀(오른쪽 위), N 계열은 아래 노란 핀 2개. */
       if(_h1750J && jibBaseM>0.3){
         (function(){
-          var M=jibBaseM, hT=jibHalfAt(0)*1.16, hB=hT*1.24, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
+          var M=jibBaseM, hT=trHalf195(0)*0.98, hB=hT*1.12, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
           function gp(pts,fill,stroke){ var q=pts.map(function(qq){ var p=jibPt(qq[0],qq[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); return el('polygon',{points:q,fill:fill,stroke:stroke||'#0d1014','stroke-width':0.5,'stroke-linejoin':'round','data-jib':'1','data-jib-adapter':'1'},root); }
           gp([[-M,hB],[0,hT],[0,-hT],[-M,-hB]],'#f2f4f7');
           jibLine(-M,hB,0,hT,'#0d1014',wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
@@ -12874,10 +12891,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
        · 와이어(공식 4단, 전부 직선): 머리 왼쪽 도르래 → 작은 셰이브 → 큰 셰이브 오른쪽 림 → 큰 셰이브 오른 접선에서 수직으로 후크 블록(셰이브 중심 1.65 m 아래 블록 윗면). 후크 블록 폭 0.34 m 캡슐. */
     var _H1750C='#1fa673', _H1750HD='#8cb3c4', _H1750GY='#c9cdd2', _H1750YW='#faa002', _H1750WN='#eef1f4';
     var _H1750G={
-      off:[0.15,-0.56],
+      off:[0.12,-0.56],
       head:[[0.00,0.76],[0.00,-0.76],[-1.36,-0.49],[-1.38,0.70]],
       collar:[[-1.38,0.70],[-1.36,-0.49],[-1.72,-0.46],[-1.74,0.66]],
       capTop:[[0.00,0.76],[0.46,0.76],[0.46,-0.87],[0.00,-0.76]],
+      backdrop:[[0.00,0.76],[0.46,0.76],[2.05,-0.45],[2.10,-1.67],[0.46,0.65]],   /* 공식 도면 종이(흰 바탕)에 해당하는 머리 틀 속 — 앱 어두운 바탕에서 조각 사이가 비어 보이지 않게 */
       body:[[0.46,0.65],[0.50,-0.77],[2.10,-1.67],[2.11,-1.61]],
       strut:[[1.28,-0.42],[1.91,-0.45],[1.95,-0.47],[2.04,-0.40],[2.06,-0.38],[2.08,-0.36],[2.14,-0.38],[2.12,-0.42],[2.10,-0.45],[2.04,-0.53],[2.06,-0.56],[2.08,-0.61],[2.07,-0.70],[2.06,-0.78],[1.93,-1.32],[1.83,-1.19],[1.74,-0.80],[1.71,-0.75],[1.39,-0.58]],
       fit:[[0.86,-0.85],[0.99,-1.00],[0.97,-1.07],[0.76,-1.04],[0.55,-0.90],[0.63,-0.74]],
@@ -12888,10 +12906,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       wireA:[[0.72,0.90],[2.02,-0.50]],
       wireB:[[2.10,-0.50],[2.55,-1.62],[2.30,-1.99]],
       discs:[[0.46,0.78,0.33],[0.46,-0.88,0.33]],
-      bossL:[[0.53,0.34],[0.90,0.06],[0.49,1.09],[0.21,0.82]],
-      bossR:[[0.41,-0.95],[0.58,-0.90],[0.75,-1.14],[0.76,-1.23],[0.66,-1.29],[0.55,-1.25],[0.55,-1.15]],
+      bossL:[[0.53,0.34],[0.56,0.33],[0.72,0.11],[0.76,0.06],[0.80,0.02],[0.90,0.06],[0.86,0.15],[0.83,0.23],[0.57,0.79],[0.54,0.95],[0.53,0.99],[0.52,1.03],[0.49,1.09],[0.39,1.00],[0.29,0.91],[0.21,0.82],[0.40,0.93]],
+      bossR:[[0.54,-0.57],[0.97,-0.97],[0.93,-1.08],[0.59,-0.92],[0.41,-0.96],[0.39,-0.96],[0.37,-0.97],[0.35,-1.02],[0.35,-1.06],[0.35,-1.10],[0.27,-1.14],[0.25,-1.09],[0.23,-1.04],[0.23,-1.01],[0.17,-0.85],[0.40,-0.93]],
       pins:[[0.465,0.775,0.105],[0.475,-0.865,0.105]],
-      boomHead:[[0.00,0.55],[0.56,0.50],[0.58,-1.84],[0.50,-1.95],[0.08,-1.95],[0.00,-1.90]],
+      boomHead:[[0.00,0.58],[0.60,0.58],[0.62,-1.84],[0.52,-1.95],[0.08,-1.95],[0.00,-1.90]],
       boomDisc:[[0.38,0.03,0.30],[0.38,-1.56,0.30]],
       boomSheave:[0.92,0.11,0.22]
     };
@@ -12909,39 +12927,43 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       function CIQ(a,b,r,fill,sw,at){ var p=_hp(a,b); var o=at||{}; o.cx=X(p[0]).toFixed(1); o.cy=Y(p[1]).toFixed(1); o.r=(r*s).toFixed(2); o.fill=fill; if(sw){o.stroke=INK;o['stroke-width']=sw;} return el('circle',o,root); }
       if(!isB){
         /* 지브 머리 — 공식 p.22·p.24: 회색-파랑 헤드 + 흰 띠 + 위 흰 프레임 + 회색 도르래 2 + 노란 핀 보스 */
-        el('polygon',{points:G.collar.map(Qp).join(' '),fill:_H1750WN,stroke:INK,'stroke-width':0.5,'stroke-linejoin':'round','data-h1750-part':'collar'},root);
-        el('polygon',{points:G.head.map(Qp).join(' '),fill:_H1750HD,stroke:INK,'stroke-width':0.6,'stroke-linejoin':'round','data-h1750-part':'head'},root);
-        LNQ(-0.02,0.72,-1.34,-0.44,INK,Math.max(0.55,0.045*s),{'data-h1750-part':'headx'});
-        el('polygon',{points:G.capTop.map(Qp).join(' '),fill:'none',stroke:INK,'stroke-width':0.55,'stroke-linejoin':'round','data-h1750-part':'captop'},root);
-        LNQ(0.45,0.76,0.04,0.04,INK,Math.max(0.5,0.035*s)); LNQ(0.04,-0.09,0.48,-0.87,INK,Math.max(0.5,0.035*s)); LNQ(0.04,0.04,0.04,-0.09,INK,Math.max(0.5,0.035*s));
+        el('polygon',{points:G.collar.map(Qp).join(' '),fill:_H1750WN,stroke:INK,'stroke-width':0.32,'stroke-linejoin':'round','data-h1750-part':'collar'},root);
+        el('polygon',{points:G.head.map(Qp).join(' '),fill:_H1750HD,stroke:INK,'stroke-width':0.38,'stroke-linejoin':'round','data-h1750-part':'head'},root);
+        LNQ(-0.02,0.72,-1.34,-0.44,INK,Math.max(0.34,0.026*s),{'data-h1750-part':'headx'});
+        el('polygon',{points:G.backdrop.map(Qp).join(' '),fill:_H1750WN,stroke:'none','data-h1750-part':'backdrop'},root);
+        el('polygon',{points:G.capTop.map(Qp).join(' '),fill:_H1750WN,stroke:INK,'stroke-width':0.36,'stroke-linejoin':'round','data-h1750-part':'captop'},root);
+        LNQ(0.45,0.76,0.04,0.04,INK,Math.max(0.32,0.022*s),{'data-h1750-part':'brace'}); LNQ(0.04,-0.09,0.48,-0.87,INK,Math.max(0.32,0.022*s),{'data-h1750-part':'brace'}); LNQ(0.04,0.04,0.04,-0.09,INK,Math.max(0.32,0.022*s),{'data-h1750-part':'brace'});
         for(var _di=0;_di<G.discs.length;_di++){ CIQ(G.discs[_di][0],G.discs[_di][1],G.discs[_di][2],_H1750GY,0.5,{'data-h1750-part':'disc'}); }
       } else {
         /* TH·TYH — 붐 머리 노란 헤드 블록 + 회색 도르래 2개 (붐 축 기준 실측) */
-        el('polygon',{points:G.boomHead.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.55,'stroke-linejoin':'round','data-h1750-part':'boomhead'},root);
+        el('polygon',{points:G.boomHead.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.36,'stroke-linejoin':'round','data-h1750-part':'boomhead'},root);
         for(var _bi=0;_bi<G.boomDisc.length;_bi++){ CIQ(G.boomDisc[_bi][0],G.boomDisc[_bi][1],G.boomDisc[_bi][2],_H1750GY,0.5,{'data-h1750-part':'disc'}); CIQ(G.boomDisc[_bi][0],G.boomDisc[_bi][1],0.11,_H1750YW,0.4,{'data-h1750-part':'pin'}); }
         CIQ(G.boomSheave[0],G.boomSheave[1],G.boomSheave[2],_H1750GY,0.5,{'data-h1750-part':'disc'});
       }
       /* 초록 H 단위 */
-      el('polygon',{points:G.fit.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.45,'stroke-linejoin':'round','data-h1750-part':'fit'},root);
+      el('polygon',{points:G.fit.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.3,'stroke-linejoin':'round','data-h1750-part':'fit'},root);
       CI(G.sm[0],G.sm[1],G.sm[2],_H1750C,0.5,{'data-h1750-part':'sm'});
-      el('polygon',{points:G.strut.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.45,'stroke-linejoin':'round','data-h1750-part':'strut'},root);
-      el('polygon',{points:G.body.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.5,'stroke-linejoin':'round','data-h1750-part':'body'},root);
-      for(var _li=0;_li<G.lines.length;_li++){ var _ln=G.lines[_li]; for(var _lk=0;_lk<_ln.length-1;_lk++){ LN(_ln[_lk][0],_ln[_lk][1],_ln[_lk+1][0],_ln[_lk+1][1],INK,Math.max(0.45,0.028*s),{'data-h1750-part':'lattice'}); } }
+      el('polygon',{points:G.strut.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.3,'stroke-linejoin':'round','data-h1750-part':'strut'},root);
+      el('polygon',{points:G.body.map(P).join(' '),fill:_H1750C,stroke:INK,'stroke-width':0.32,'stroke-linejoin':'round','data-h1750-part':'body'},root);
+      for(var _li=0;_li<G.lines.length;_li++){ var _ln=G.lines[_li]; for(var _lk=0;_lk<_ln.length-1;_lk++){ LN(_ln[_lk][0],_ln[_lk][1],_ln[_lk+1][0],_ln[_lk+1][1],'#eaf6f0',Math.max(0.3,0.022*s),{'data-h1750-part':'lattice'}); } }
       if(!isB){
         /* 노란 핀 보스·핀 — 초록 H 몸통 앞(공식 p.22·p.24 순서) */
-        el('polygon',{points:G.bossL.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.45,'stroke-linejoin':'round','data-h1750-part':'boss'},root);
-        el('polygon',{points:G.bossR.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.45,'stroke-linejoin':'round','data-h1750-part':'boss'},root);
+        el('polygon',{points:G.bossL.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.3,'stroke-linejoin':'round','data-h1750-part':'boss'},root);
+        el('polygon',{points:G.bossR.map(Qp).join(' '),fill:_H1750YW,stroke:INK,'stroke-width':0.3,'stroke-linejoin':'round','data-h1750-part':'boss'},root);
         for(var _pi=0;_pi<G.pins.length;_pi++){ CIQ(G.pins[_pi][0],G.pins[_pi][1],G.pins[_pi][2],_H1750YW,0.4,{'data-h1750-part':'pin'}); }
       }
       var q2=_hp(G.big[0]+ox,G.big[1]+oy); var sx=X(q2[0]), sy=Y(q2[1]), rr=G.big[2]*s;
-      el('circle',{cx:sx.toFixed(1),cy:sy.toFixed(1),r:rr.toFixed(2),fill:_H1750C,stroke:INK,'stroke-width':0.55,'data-h1750-part':'sheave'},root);
+      el('circle',{cx:sx.toFixed(1),cy:sy.toFixed(1),r:rr.toFixed(2),fill:_H1750C,stroke:INK,'stroke-width':0.36,'data-h1750-part':'sheave'},root);
       el('circle',{cx:sx.toFixed(1),cy:sy.toFixed(1),r:Math.max(0.55,G.hub*s).toFixed(2),fill:INK,'data-h1750-part':'hub'},root);
       /* 와이어 — 공식 4단 직선: 머리 왼쪽 도르래 → 작은 셰이브 → 큰 셰이브 오른쪽 림 → 수직 */
-      var ww=Math.max(0.55,0.020*s);
-      LN(G.wireA[0][0],G.wireA[0][1],G.wireA[1][0],G.wireA[1][1],'#dfe6ec',ww,{'data-h1750-part':'wire'});
-      LN(G.wireB[0][0],G.wireB[0][1],G.wireB[1][0],G.wireB[1][1],'#dfe6ec',ww,{'data-h1750-part':'wire'});
-      LN(G.wireB[1][0],G.wireB[1][1],G.wireB[2][0],G.wireB[2][1],'#dfe6ec',ww,{'data-h1750-part':'wire'});
-      el('line',{x1:(sx+rr).toFixed(1),y1:(sy+rr*0.15).toFixed(1),x2:(sx+rr).toFixed(1),y2:(sy+1.66*s).toFixed(1),stroke:'#dfe6ec','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
+      var ww=Math.max(0.42,0.016*s);
+      var _hwc=isB?'#dfe6ec':'#0d1014';   /* 지브 8종은 흰 머리 틀 위라 검은 선(공식과 같음), 붐 2종은 어두운 바탕 위라 밝은 선 */
+      LN(G.wireA[0][0],G.wireA[0][1],G.wireA[1][0],G.wireA[1][1],_hwc,ww,{'data-h1750-part':'wire'});
+      LN(G.wireB[0][0],G.wireB[0][1],G.wireB[1][0],G.wireB[1][1],_hwc,ww,{'data-h1750-part':'wire'});
+      LN(G.wireB[1][0],G.wireB[1][1],G.wireB[2][0],G.wireB[2][1],_hwc,ww,{'data-h1750-part':'wire'});
+      /* 공식처럼 후크 블록까지 와이어 2가닥(셰이브 아래에서 갈라져 블록 윗면 좌우 두 점) */
+      el('line',{x1:(sx+rr).toFixed(1),y1:(sy+rr*0.15).toFixed(1),x2:(sx+rr-0.16*s).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#dfe6ec','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
+      el('line',{x1:(sx+rr).toFixed(1),y1:(sy+rr*0.15).toFixed(1),x2:(sx+rr+0.16*s).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#dfe6ec','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
       window.__h1750HSh={x:sx, y:sy, r:rr};
       root=_hroot;
     }
