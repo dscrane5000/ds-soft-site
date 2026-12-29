@@ -924,6 +924,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
 <script src="kato_v2_data3.js"></script>
 <script src="kato_v2_data4.js"></script>
 <script>
+/* v2.4.2 (2026-12-29 정호 님 18:29 "1750도 보조 붐대 모든 옵션, 지브 종류를 똑같이 도면도" — 딱 이 10가지 옵션만):
+   LTM 1750-9.1 H 보조 붐(Hilfsspitze) 옵션 6종(TH·TYH·TNZFH·TNH·TYVENH·TYV2ENH) — 기존 공식 표(T·TY35·TNZF·TN·TYVEN·TYV2EN)를
+   tableAlias/주 붐 표로 쓰고, 도해는 공식 Auslegersysteme p.22·p.24 실측 H 조각을 지브(붐) 끝에 그린다.
+   ltm_vec.js 는 손대지 않는다(그 파일 md5 불변). */
+(function(){try{var D=window.CRANE_APP_DATA&&window.CRANE_APP_DATA["liebherr-ltm-1750-9-1"];if(!D)return;var J=D.charts&&D.charts.jibBoom;if(!J)return;var HD={"types":[{"id":"tnzfh","jibType":"TNZFH","short":{"ko":"TNZFH","en":"TNZFH"},"name":{"ko":"TNZFH / TFH 고정 지브 + H 보조 붐 (고정각 0°·10°·20°·38°, H 1,7 m, 붐 +2,7 m 어댑터, 붐 16,3~49,1 m) — 지브 6~62 m · 표는 TNZF 와 같음","en":"TNZFH / TFH 고정 지브 + H 보조 붐 (고정각 0°·10°·20°·38°, H 1,7 m, 붐 +2,7 m 어댑터, 붐 16,3~49,1 m) — 지브 6~62 m · 표는 TNZF 와 같음"},"mainTypeId":"t","angleKind":"fold","printedAngles":true,"jibLengthsM":[6,9.5,13,16.5,20,23.5,27,30.5,34,37.5,41,44.5,48,51.5,55,58.5,62],"jibAnglesDeg":[0,10,20,38],"boomLengthsM":[16.3,32.7,38.2,43.7,49.1,50.1,51,52],"extraM":2.7,"tableAlias":"tnzf"},{"id":"tnh","jibType":"TNH","short":{"ko":"TNH","en":"TNH"},"name":{"ko":"TNH 루핑 지브 + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +4 m 어댑터, 붐 16,3~49,1 m) — 지브 21~91 m · 표는 TN 과 같음","en":"TNH 루핑 지브 + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +4 m 어댑터, 붐 16,3~49,1 m) — 지브 21~91 m · 표는 TN 과 같음"},"mainTypeId":"t","angleKind":"luff","printedAngles":true,"jibLengthsM":[21,24.5,28,31.5,35,38.5,42,45.5,49,52.5,56,59.5,63,66.5,70,73.5,77,80.5,84,87.5,91],"jibAnglesDeg":[66,76,84],"boomLengthsM":[16.3,21.8,27.2,32.7,38.2,43.7,49.1],"extraM":4,"tableAlias":"tn"},{"id":"tyvenh","jibType":"TYVENH","short":{"ko":"TYVENH","en":"TYVENH"},"name":{"ko":"TYVENH Y 가이딩(35°) 루핑 지브 VE + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +9 m 어댑터, 붐 27,2~49,1 m) — 지브 21~91 m · 표는 TYVEN 과 같음","en":"TYVENH Y 가이딩(35°) 루핑 지브 VE + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +9 m 어댑터, 붐 27,2~49,1 m) — 지브 21~91 m · 표는 TYVEN 과 같음"},"mainTypeId":"ty35","angleKind":"luff","printedAngles":true,"jibLengthsM":[21,24.5,28,31.5,35,38.5,42,45.5,49,52.5,56,59.5,63,66.5,70,73.5,77,80.5,84,87.5,91],"jibAnglesDeg":[66,76,84],"boomLengthsM":[27.2,32.7,38.2,43.7,49.1],"extraM":9,"tableAlias":"tyven"},{"id":"tyv2enh","jibType":"TYV2ENH","short":{"ko":"TYV2ENH","en":"TYV2ENH"},"name":{"ko":"TYV2ENH Y 가이딩(35°) 루핑 지브 V2+VE + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +19 m 어댑터, 붐 27,2~49,1 m) — 지브 21~91 m · 표는 TYV2EN 과 같음","en":"TYV2ENH Y 가이딩(35°) 루핑 지브 V2+VE + H 보조 붐 (최대 권상각 66/76/84°, H 1,7 m, 붐 +19 m 어댑터, 붐 27,2~49,1 m) — 지브 21~91 m · 표는 TYV2EN 과 같음"},"mainTypeId":"ty35","angleKind":"luff","printedAngles":true,"jibLengthsM":[21,24.5,28,31.5,35,38.5,42,45.5,49,52.5,56,59.5,63,66.5,70,73.5,77,80.5,84,87.5,91],"jibAnglesDeg":[66,76,84],"boomLengthsM":[27.2,32.7,38.2,43.7,49.1],"extraM":19,"tableAlias":"tyv2en"},{"id":"th","jibType":"TH","short":{"ko":"TH","en":"TH"},"name":{"ko":"TH 주 붐 + H 보조 붐 (붐 16,3~52 m, H 1,7 m · Y 가이딩 없음, 204 t, 360°) — 표는 T 와 같음","en":"TH main boom + H auxiliary jib (16.3~52 m, H 1.7 m) — chart as T"},"mainTypeId":"t","mainOnly":true,"jibLengthsM":[],"jibAnglesDeg":[],"boomLengthsM":[16.3,21.8,27.2,32.7,38.2,43.7,49.1,50.1,51,52]},{"id":"tyh","jibType":"TYH","short":{"ko":"TYH","en":"TYH"},"name":{"ko":"TYH 주 붐 + Y 가이딩(35°) + H 보조 붐 (붐 27,2~52 m, H 1,7 m, 204 t, 360°) — 표는 TY 35° 와 같음","en":"TYH main boom + Y guying (35°) + H auxiliary jib — chart as TY 35°"},"mainTypeId":"ty35","mainOnly":true,"jibLengthsM":[],"jibAnglesDeg":[],"boomLengthsM":[27.2,32.7,38.2,43.7,49.1,50.1,51,52]}],"tables":[]};HD.types.forEach(function(t){J.types.push(t);});Array.prototype.push.apply(J.tables,HD.tables);J.jibLengthsM=J.jibLengthsM||[];}catch(e){}})();
+</script>
+<script>
 (function(){
   'use strict';
   var MODELS = window.CRANE_APP_MODELS || {models:[]};
@@ -4203,6 +4210,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     if(!JIB_TYPES.length) return jibTables;
     var id=state.jibType, out=[];
     for(var i=0;i<jibTables.length;i++) if(jibTables[i].typeId===id) out.push(jibTables[i]);
+    /* v2.4.2: LTM 1750-9.1 H 보조 붐 종류(TNZFH·TNH·TYVENH·TYV2ENH) — 같은 공식 표를 typeId 만 빌려 쓴다(표 중복 없이) */
+    if(!out.length){ var _ty0=curJibType(); if(_ty0 && _ty0.tableAlias){ for(var k0=0;k0<jibTables.length;k0++) if(jibTables[k0].typeId===_ty0.tableAlias) out.push(jibTables[k0]); } }
     return out;
   }
   /* v155: 주 붐 표도 '종류'(붐 시스템 조합)별로 나눈 기종용 — chartT.types 가 있으면 지금 고른 종류의 mainTypeId 주 붐 표만 tables 로 쓴다. */
@@ -12781,10 +12790,46 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     var _sh1x=0, _sh1y=0, _sh2x=0, _sh2y=0, _shRs=_shR*s;
     var _YHead=BOOM_FLAT||'#faa002';
     /* v199: 지브 달린 상태 — 지브 머리 도르래(셰이브) 원 하나 (붐 머리 도해 없음) */
-    var _jibShRs=_shRj*s, _jibShC=_hp(-0.12,0.0), _jibShX=X(_jibShC[0]), _jibShY=Y(_jibShC[1]);
+    /* ---------- v2.4.2 (정호 님 2026-12-29 18:29 "1750도 보조 붐대 모든 옵션, 지브 종류를 똑같이 도면도") LTM 1750-9.1 H 보조 붐(Hilfsspitze) 10옵션 ----------
+       공식 Technical Data 2026 Auslegersysteme p.22~24 벡터 실측(1 m = 3.5 pt · 85° 자세) — 초록 H 조각(#1fa673)·셰이브 2개(중간 0.33 m·끝 0.39~0.42 m)·허브.
+       좌표는 지금 머리(붐 끝 또는 지브 끝) 기준 _hp(du,dv) m. boom: TH·TYH(붐 머리) · nzf: TNZFH·TYVENZFH·TYV2ENZFH·TYV23ENZFH·TYV23E3NZFH(NZF/F 지브 끝) · n: TNH·TYVENH·TYV2ENH(N 루핑 지브 끝). */
+    var _h1750cls='';
+    if(model && model.id==='liebherr-ltm-1750-9-1'){
+      var _h1750ty=(typeof curJibType==='function')?curJibType():null;
+      var _h1750id=String((_h1750ty&&_h1750ty.id)||state.jibType||'');
+      if(_h1750id==='th'||_h1750id==='tyh') _h1750cls='boom';
+      else if(_h1750id==='tnzfh'||_h1750id==='tyvenzfh'||_h1750id==='tyv2enzfh'||_h1750id==='tyv23enzfh'||_h1750id==='tyv23e3nzfh') _h1750cls='nzf';
+      else if(_h1750id==='tnh'||_h1750id==='tyvenh'||_h1750id==='tyv2enh') _h1750cls='n';
+    }
+    var _H1750G={
+      boom:{ body:[[0.52,0.71],[0.56,-0.74],[2.20,-1.66],[2.21,-1.60]], strut:[[1.43,-0.41],[2.08,-0.44],[2.12,-0.46],[2.09,-1.33],[1.99,-1.20],[1.90,-0.80],[1.87,-0.75],[1.54,-0.57]], fit:null, mid:[2.04,-0.65,0.326], sh:[2.34,-1.70,0.389], hub:0.147 },
+      nzf:{ body:[[0.00,0.54],[0.03,-0.91],[1.66,-1.85],[1.67,-1.79]], strut:[[0.83,-0.57],[1.48,-0.61],[1.52,-0.63],[1.49,-1.50],[1.39,-1.37],[1.30,-0.97],[1.27,-0.92],[0.94,-0.73]], fit:[[0.39,-1.00],[0.53,-1.16],[0.50,-1.23],[0.29,-1.20],[0.07,-1.05],[0.16,-0.89]], mid:[1.44,-0.81,0.327], sh:[1.74,-1.87,0.390], hub:0.133 },
+      n:{ body:[[0.00,0.08],[-0.26,-1.35],[1.18,-2.53],[1.16,-2.59]], strut:[[0.59,-1.17],[1.23,-1.33],[1.26,-1.36],[1.06,-2.21],[0.99,-2.06],[0.98,-1.65],[0.96,-1.60],[0.67,-1.35]], fit:[[0.08,-1.51],[0.19,-1.69],[0.15,-1.76],[-0.06,-1.69],[-0.24,-1.50],[-0.13,-1.35]], mid:[1.15,-1.53,0.355], sh:[1.23,-2.62,0.424], hub:0.145 }
+    };
+    var _H1750C='#1fa673';
+    var _h1750OnJib=!!(_h1750cls && _h1750cls!=='boom' && _JIBON199);
+    var _h1750OnBoom=!!(_h1750cls==='boom' && !_JIBON199);
+    function _h1750Draw(){
+      var _hg=_H1750G[_h1750cls]; if(!_hg) return;
+      var _hroot=root, _hgrp=el('g',{'data-h1750':'1','data-h1750-cls':_h1750cls},root); root=_hgrp;
+      function _hpt(q){ var p=_hp(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }
+      if(_hg.fit) el('polygon',{points:_hg.fit.map(_hpt).join(' '),fill:_H1750C,stroke:'#0d1014','stroke-width':0.4,'stroke-linejoin':'round','data-h1750-part':'fit'},root);
+      if(_hg.strut) el('polygon',{points:_hg.strut.map(_hpt).join(' '),fill:_H1750C,stroke:'#0d1014','stroke-width':0.4,'stroke-linejoin':'round','data-h1750-part':'strut'},root);
+      el('polygon',{points:_hg.body.map(_hpt).join(' '),fill:_H1750C,stroke:'#0d1014','stroke-width':0.45,'stroke-linejoin':'round','data-h1750-part':'body'},root);
+      var q1=_hp(_hg.mid[0],_hg.mid[1]);
+      el('circle',{cx:X(q1[0]).toFixed(1),cy:Y(q1[1]).toFixed(1),r:(_hg.mid[2]*s).toFixed(2),fill:_H1750C,stroke:'#0d1014','stroke-width':0.45,'data-h1750-part':'mid'},root);
+      var q2=_hp(_hg.sh[0],_hg.sh[1]); var sx=X(q2[0]), sy=Y(q2[1]), rr=_hg.sh[2]*s;
+      el('circle',{cx:sx.toFixed(1),cy:sy.toFixed(1),r:rr.toFixed(2),fill:_H1750C,stroke:'#0d1014','stroke-width':0.5,'data-h1750-part':'sheave'},root);
+      el('circle',{cx:sx.toFixed(1),cy:sy.toFixed(1),r:Math.max(0.6,_hg.hub*s).toFixed(2),fill:'#0d1014','data-h1750-part':'hub'},root);
+      if(_h1750OnJib){ window.__v242H={x:sx, y:sy, r:rr}; } else { window.__v242H={x:sx, y:sy, r:rr}; }
+      root=_hroot;
+    }
+    var _jibShRs=_shRj*s, _jibShC=_hp(-0.12,0.0);
+    if(_h1750OnJib){ _jibShC=_hp(_H1750G[_h1750cls].sh[0],_H1750G[_h1750cls].sh[1]); _jibShRs=_H1750G[_h1750cls].sh[2]*s; _h1750Draw(); }
+    var _jibShX=X(_jibShC[0]), _jibShY=Y(_jibShC[1]);
     var _jibCol199=_YHead;
     try{ if(typeof _jibHead197!=='undefined' && _jibHead197) _jibCol199=_jibHead197; else if(typeof JP!=='undefined' && JP && JP.main) _jibCol199=JP.main; }catch(e){}
-    if(_JIBON199 && !_v234HeadNI && !_v235T7H){
+    if(_JIBON199 && !_v234HeadNI && !_v235T7H && !_h1750OnJib){
       el('circle',{'data-head-sheave':'1','data-head-sheave-k':'jibtip',cx:_jibShX.toFixed(1),cy:_jibShY.toFixed(1),r:_jibShRs.toFixed(2),fill:_jibCol199,stroke:'#0d1014','stroke-width':0.5},root);
       el('circle',{'data-head-sheave-hub':'1',cx:_jibShX.toFixed(1),cy:_jibShY.toFixed(1),r:Math.max(0.6,_jibShRs*0.26).toFixed(2),fill:'#0d1014'},root);
     }
@@ -12792,6 +12837,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       _sh1x=X(_sh1[0]); _sh1y=Y(_sh1[1]); _sh2x=X(_sh2[0]); _sh2y=Y(_sh2[1]);
       /* v215 (정호 님 22:21 "붐끝 머리, 동그라미 2개 없애. 그거 다."): 붐 머리의 노란 보조 셰이브 원 2개(위·아래)와 그 중심 점을 그리지 않는다 — 전 기종.
          자리 값(_sh1·_sh2)은 후크를 매다는 기준으로 그대로 둔다. */
+      /* v2.4.2: LTM 1750-9.1 TH·TYH — 붐 머리에 H 보조 붐(공식 p.22 실측)을 그리고 후크는 H 끝 셰이브에 매단다 */
+      if(_h1750OnBoom){ _h1750Draw(); var _hqB=_hp(_H1750G.boom.sh[0],_H1750G.boom.sh[1]); _sh2x=X(_hqB[0]); _sh2y=Y(_hqB[1]); }
     }
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     /* v199: 지브 상태 후크는 지브 머리 도르래 바깥쪽(오른쪽) 접선에서 한 가닥 내려온 자리 — 살짝 떠서 매달린 모양 */
