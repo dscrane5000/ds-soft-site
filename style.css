@@ -540,6 +540,29 @@ section[id] { scroll-margin-top: 72px; }
   transition: background-color .15s ease;
 }
 .app-link:hover { background: var(--blue-dark); }
+.app-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: auto;
+}
+.app-actions .app-link { margin-top: 0; }
+.app-open {
+  color: var(--blue);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+}
+.app-open:hover { border-bottom-color: var(--blue); }
+.section-note {
+  margin: 10px 0 0;
+  font-size: .95rem;
+  color: var(--ink-2);
+}
+.section-note strong { color: var(--blue); }
 
 /* ==========================================================================
    운영진
