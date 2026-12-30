@@ -12198,9 +12198,12 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
              · 와이어는 각 사양 공식 도면에 실제로 있는 것만: 붐 뒤 카운터웨이트 위 앵커 → 지브 밑동 작은 노란 셰이브 2개 → F/NZF 지브 위 왼쪽 셰이브 1가닥뿐.
                v2.3.6 의 yPulleyA/B(작은 도르래→붐 Y 팔 핀)·yBackstay(지브 셰이브→CW)·yA·yV2P 와이어는 공식 도면에 없어 삭제(Y 틀 꼭짓점→매단 셰이브는 공식처럼 노란 막대). */
           var _SP7=(typeof t7veSpec==='function'&&t7veSpec())||{ad:jibBaseM,p:[-1.34,5.07],rP:0.51,small:[[0.72,1.45],[0.76,2.08]],shT:[6.41,0.77],shF:[6.39,-1.49],rSh:0.315};
-          var _NK='#0d1014', _CY='#faa002', _CTF='#0056a5', _CTF2='#0b3a70', _CGY='#9c9c9c', _CNMH='#bde0e0';
+          var _NK='#0d1014', _CY='#faa002', _CTF='#0062ad', _CTF2='#0b3a70', _CGY='#949693', _CNMH='#b0dede';   /* v2.5.0: TF 진파랑·회색 리듀서·NM 헤드 연한 청록 — 정호 님 공식 캡처(131235)에서 직접 샘플링: TF rgb(0,98,173) · 회색 rgb(148,150,147) · NM rgb(176,222,222) */
           /* v2.3.8 (정호 님 18:11): 격자 면 채움(연두색) 없앰 — 격자 무늬(가새·격자선)만 진한 초록, 더 굵게 */
-          var _CLF='none', _CLD='#27a04a';
+          /* v2.5.0 (정호 님 2026-12-30 13:12~13:14 "6.5 두 개 왜 녹색으로 바뀌었어?" · "도면대로 무조건 가"):
+             T7YVEF 6.5·T7YVEV2F 6.5 는 공식 p.16 fig4·p.17 fig1 그대로 어댑터도 흰 격자(흰 면 #ecedee + 검은 가새 #0d1014 · 노란 칼라).
+             v3v2(정호 님 "잘 됐어")는 v2.4.9 초록 격자 그대로 둔다. */
+          var _CLF=_v3v2?'none':'#ecedee', _CLD=_v3v2?'#27a04a':'#0d1014';
           var _sw=Math.max(0.95,0.065*s), _bw2=Math.max(0.85,0.06*s), _ww=Math.max(0.30,0.013*s);
           var M=jibBaseM;
           var _cT=Math.cos(th), _sT=Math.sin(th);
@@ -12335,24 +12338,37 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* ===== 3) 고정 지브 몸통 (F-6.5 m / NZF 8 m) — 지브 프레임 ===== */
           setJib();
           var _shT=[_SP7.shT[0],_SP7.shT[1]], _shF=[_SP7.shF[0],_SP7.shF[1]], _rsh=_SP7.rSh, _dropH=_v3v2?(_rsh+1.22):1.05;
-          if(false && !_v3v2){   /* v2.4.9 (정호 님 2026-12-30 12:33~12:43): T7YVEF 6.5·T7YVEV2F 6.5 — 파란 TF 쐐기 뾰족 노즈가 어댑터와 지브 사이(가운데)에 박혀 있던 것. 네 T7YVE 옵션 모두 격자 녹색 지브로 통일해 뾰족한 끝단 헤드를 지브 맨 끝에 건다 */
-            /* TF 쐐기(진파랑) — 꼭짓점 (0,±0.08) → (3.42,−1.08)·(3.93,+0.71)·(3.04,+1.05) */
-            tpoly([[0.05,0.08],[-0.05,-0.08],[3.42,-1.08],[3.93,0.71],[3.04,1.05]], _CTF, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'TF'});
-            tline(3.83,0.75,3.36,-1.07,_CTF2,Math.max(0.55,0.035*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            tline(3.43,0.89,2.97,-0.93,_CTF2,Math.max(0.55,0.035*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            tline(3.00,0.98,2.49,-0.80,_CTF2,Math.max(0.55,0.03*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            tline(1.72,0.61,2.37,-0.74,_CTF2,Math.max(0.55,0.035*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            tline(1.71,0.63,1.10,-0.42,_CTF2,Math.max(0.55,0.035*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            tline(0.45,0.20,1.03,-0.36,_CTF2,Math.max(0.45,0.03*s),0.95,{'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
-            /* 회색 리듀서 2 m · NM 머리 1 m (fig5 실측) */
-            tpoly([[3.89,0.76],[5.38,0.12],[4.92,-1.34],[3.34,-1.06]], _CGY, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'NMr'});
-            tpoly([[5.8,-0.01],[6.54,-0.27],[6.13,-1.69],[5.42,-1.44]], _CNMH, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-head':'1','data-jib-kind':'NMH'});
-            tline(6.30,-0.24,5.94,-1.52,_NK,Math.max(0.55,0.035*s),0.9,{'data-jib':'1','data-jib-brace':'1','data-jib-head':'1','data-jib-kind':'NMH'});
-            tline(5.42,-1.44,6.54,-0.27,_NK,Math.max(0.55,0.035*s),0.9,{'data-jib':'1','data-jib-head':'1','data-jib-kind':'NMH'});
-            /* 노란 유압 실린더 (fig5: 배럴 −1.52→0.56 · 로드 → 2.88) + 꼭짓점 노란 핀 */
-            tbar(-1.52,1.27,0.56,1.12,0.20,_CY,_NK,0.5,{'data-jib':'1','data-jib-cyl':'1'});
-            tbar(0.56,1.19,2.88,1.04,0.08,'#e6e6e6',_NK,0.45,{'data-jib':'1','data-jib-cyl':'1','data-jib-cyl-k':'rod'});
-            tcirc(-0.15,0.02,0.20,_CY,_NK,0.30,{'data-jib':'1','data-jib-pin':'1'});
+          if(!_v3v2){
+            /* v2.5.0 (정호 님 2026-12-30 13:12~13:14 "6.5 두 개 왜 녹색으로 바뀌었어?" · "도면대로 무조건 가"):
+               T7YVEF 6.5·T7YVEV2F 6.5 — v2.4.9 에서 걷어낸 공식 p.16 fig4 · p.17 fig1 · p.21 F-6,5 m 색·형상을 그대로 복원.
+               · TF 쐐기(진파랑 #0062ad, 3.5 m): 뾰족한 꼭지가 **지브 끝(어댑터 윗면)의 오른쪽=하단 모서리**에 붙는다(정호 님 "뾰족 꼭지가 지브 끝단 아래쪽에서 시작" — 가운데 박힘 금지).
+               · 회색 리듀서 2 m(#949693) · 흰 띠 · NM 헤드(연한 청록 #b0dede, 공식 캡처 131235 샘플 rgb 176,222,222) · 노란 셰이브 2개 · 꼭지 노란 핀.
+               · 좌표는 공식 p.16 fig4 벡터 실측(1 m = 3.217 pt; 원점 = TF 꼭지 밑점, u = 지브 축, v = 왼쪽 +):
+                 TF 쐐기 (0,0)(3.50,0)(3.49,1.81)(2.57,1.89)(0.05,0.18) · 보강재 (2.53,0.06)-(1.56,1.14)-(1.51,1.10)-(1.26,-0.02) · (1.17,0.04)-(0.49,0.39) · 가로막대 2.65 · 3.08
+                 회색 (3.54,1.86)(5.10,1.67)(5.07,0.18)(3.52,0.01) · 흰 띠 (5.10,1.67)(5.52,1.69)(5.53,0.22)(5.07,0.18)
+                 NM 헤드 (5.52,1.69)(6.30,1.56)(6.31,0.18)(5.53,0.22) · 대각선 (5.54,0.34)-(6.27,1.54)
+                 공식 셰이브 중심 위 (6.31,1.89) · 앞 (6.34,-0.36) → 앱 셰이브(shT·shF)에 맞게 (_du,_dv) 만큼만 이동해 그린다.
+               후크·와이어 센터·R 보정(geoRadius·_v241DimX)은 v2.4.9 그대로. */
+            var _du=((_shT[0]+_shF[0])/2)-6.325, _dv=((_shT[1]+_shF[1])/2)-0.765;
+            var _tbw=Math.max(0.75,0.045*s);
+            /* TF 쐐기 — 꼭지(0,0)가 지브 끝 하단(어댑터 윗면 오른쪽 모서리)에 닿는다 */
+            tpoly([[0.00+_du,0.00+_dv],[3.50+_du,0.00+_dv],[3.49+_du,1.81+_dv],[2.57+_du,1.89+_dv],[0.05+_du,0.18+_dv]], _CTF, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'TF'});
+            /* 쐐기 윗 사면 위 흰 띠(공식 fig4: 로드 끝 → 쐐기 윗 모서리까지 얇은 흰 삼각) — 빼면 구멍처럼 비어 보인다 */
+            tpoly([[0.30+_du,1.43+_dv],[2.50+_du,1.91+_dv],[2.53+_du,1.77+_dv],[0.33+_du,1.28+_dv]], '#ecedee', _NK, 0.40, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'TFw'});
+            /* 쐐기 안 보강재(공식: 꼭지 쪽 지그재그 3선 + 뒤쪽 가로 막대 2개) — 빼면 속이 빈 구멍처럼 보인다 */
+            tline(0.49+_du,0.39+_dv, 1.17+_du,0.04+_dv, _NK, _tbw, 0.95, {'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
+            tline(1.26+_du,-0.02+_dv, 1.51+_du,1.10+_dv, _NK, _tbw, 0.95, {'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
+            tline(1.56+_du,1.14+_dv, 2.53+_du,0.06+_dv, _NK, _tbw, 0.95, {'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
+            tline(2.65+_du,0.03+_dv, 2.65+_du,1.81+_dv, _NK, _tbw, 0.95, {'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
+            tline(3.08+_du,1.84+_dv, 3.12+_du,0.03+_dv, _NK, _tbw, 0.95, {'data-jib':'1','data-jib-brace':'1','data-jib-kind':'TF'});
+            /* 회색 리듀서 2 m · 흰 띠(공식 종이색 → 어두운 바탕에 구멍처럼 비지 않게 흰 면으로 채움) · NM 헤드 1 m */
+            tpoly([[3.54+_du,1.86+_dv],[5.10+_du,1.67+_dv],[5.07+_du,0.18+_dv],[3.52+_du,0.01+_dv]], _CGY, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'NMr'});
+            tpoly([[5.10+_du,1.67+_dv],[5.52+_du,1.69+_dv],[5.53+_du,0.22+_dv],[5.07+_du,0.18+_dv]], '#ecedee', _NK, 0.45, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-kind':'NMw'});
+            tpoly([[5.52+_du,1.69+_dv],[6.30+_du,1.56+_dv],[6.31+_du,0.18+_dv],[5.53+_du,0.22+_dv]], _CNMH, _NK, _sw, {'data-jib':'1','data-jib-sec-color':'1','data-jib-stage':'1','data-jib-head':'1','data-jib-kind':'NMH'});
+            tline(5.54+_du,0.34+_dv, 6.27+_du,1.54+_dv, _NK, Math.max(0.55,0.035*s), 0.9, {'data-jib':'1','data-jib-brace':'1','data-jib-head':'1','data-jib-kind':'NMH'});
+            /* 꼭지 노란 핀 + 노란 유압 로드 (p.16 fig4 실측) */
+            tpoly([[-0.25+_du,0.16+_dv],[0.05+_du,0.29+_dv],[0.14+_du,0.11+_dv],[-0.21+_du,-0.06+_dv]], _CY, _NK, 0.40, {'data-jib':'1','data-jib-pin':'1'});
+            tbar(-1.60+_du,0.95+_dv, 0.30+_du,1.36+_dv, 0.19, _CY, _NK, 0.45, {'data-jib':'1','data-jib-cyl':'1'});
           } else {
             /* T7YVEV3V2F·T7YVEV3V2NZF — 초록 격자 트러스 지브 (p.17 fig1 · p.36 · p.38) */
             var _nP=Math.max(4,Math.round(jl/1.6));
