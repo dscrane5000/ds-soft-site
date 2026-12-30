@@ -12191,9 +12191,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
            38°: 지브가 하단 핀에서 꺾이며 위쪽 V 빈틈은 링크 로드가 잇는다(11200 T7YVEF 식).
          지브 끝(tipX·tipY)·R·높이·하중은 종전 공식 그대로(좌표 u≥uW 불변) — diff 0. */
       var _kn1750=!!(model && model.id==='liebherr-ltm-1750-9-1' && jl>0.5 && jibBaseM>0.3);
-      var _kn1750H=0.775, _kn1750W=5.5, _kn1750S=Math.sin(jr), _kn1750C=Math.cos(jr);
+      var _kn1750H=0.775, _kn1750U=2.6, _kn1750S=Math.sin(jr), _kn1750C=Math.cos(jr);
+      /* v2.5.7 (정호 님 2026-12-30 18:30 "11200 하고 똑 같이 하라고"): v2.5.6 의 jibPt 쐐기 찌그러뜨리기(밑동 0~5.5 m 를 한 점으로 수렴)를 완전히 걷어낸다 —
+         지브는 11200 과 같이 jibPt 직선 회전 그대로 그리고, 밑동 0~_kn1750U(2.6 m)만 어댑터 끝 하단 힌지 핀(꼭지)에서 (2.6 m, ±폭)으로 곧게 벌어지는
+         직선 쐐기 도형(아래 _TRUSS195 블록)으로 그린 뒤, 그 뒤 격자는 1.55 m 일정 폭으로 곧게 이어 간다. */
       function jibPt(u,v){
-        if(_kn1750 && u<_kn1750W){ var _kt=Math.max(0,u)/_kn1750W, _kk=1-_kt; u=_kn1750H*_kn1750S*_kk+u; v=-_kn1750H*_kn1750C*_kk+v*_kt; }
         var vv=v+_t3yVShift; return [headX+jibBaseM*Math.cos(th)+u*ca2-vv*sa2, headY+jibBaseM*Math.sin(th)+u*sa2+vv*ca2];
       }
       function jibQuad(a,b,d0,d1,fill,stroke,attrs){
@@ -12708,15 +12710,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           var _tW=_h1750J?Math.max(0.42,0.03*s):Math.max(0.95,0.085*s), _tB=_h1750J?Math.max(0.3,0.02*s):Math.max(0.55,0.05*s), _tJ=_h1750J?Math.max(0.26,0.016*s):Math.max(0.9,0.05*s);
           var _nf=Math.max(0, jl-_trTop195), _wt=_nf-_trTran195;
           var _ups;
+          var _knU=_kn1750?_kn1750U:0;   /* v2.5.7: 1750 꺾이는 지브(14옵션) 밑동 쐐기 길이 2.6 m — 그 앞은 별도 쐐기 도형, 격자는 2.6 m 부터 */
           if(_h1750J){
             /* v2.4.4: H 지브 8종 — 파랑(0.775) → 띠(0.575) → 빨강(0.595) 계단 폭 (공식 p.22~24 실측) */
-            _ups=[[0,trHalf195(0)]];
+            _ups=[[_knU,trHalf195(_knU)]];
             if(_h1750IsN && jl>7.25) _ups.push([7.2,0.775]);
             if(_h1750uBlue>0.05 && _h1750uBlue<jl-0.05){ _ups.push([_h1750uBlue,trHalf195(_h1750uBlue-0.01)]); _ups.push([_h1750uBlue,trHalf195(_h1750uBlue+0.01)]); }
             if(_h1750uRed>0.05 && _h1750uRed<jl-0.05){ _ups.push([_h1750uRed,trHalf195(_h1750uRed-0.01)]); _ups.push([_h1750uRed,trHalf195(_h1750uRed+0.01)]); }
             _ups.push([jl,trHalf195(jl)]);
           } else {
-            _ups=[[0,trHalf195(0)]];
+            _ups=[[_knU,trHalf195(_knU)]];
             if(_wt>0.05){ _ups.push([_wt,trHalf195(_wt)]); }
             if(_nf>0.05 && _nf<jl-0.05){ _ups.push([_nf,trHalf195(_nf)]); }
             _ups.push([jl,trHalf195(jl)]);
@@ -12731,15 +12734,24 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             if(_h1750uBlue>0.05){
               var _ubB=Math.min(_h1750uBlue,jl);
               if(_h1750IsN && _ubB>7.2){
-                var _wpB=[[0,0.11],[7.2,0.775],[_ubB,0.775],[_ubB,-0.775],[7.2,-0.775],[0,-0.11]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
+                var _wpH250=trHalf195(_knU);
+                var _wpB=[[_knU,_wpH250],[7.2,0.775],[_ubB,0.775],[_ubB,-0.775],[7.2,-0.775],[_knU,-_wpH250]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
                 el('polygon',{points:_wpB,fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1','data-1750-nwedge':'1'},root);
-              } else el('polygon',{points:_hfPts(0,_ubB,0.775),fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+              } else el('polygon',{points:_hfPts(_knU,_ubB,0.775),fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
             }
             var _bEnd=Math.min(_h1750uRed, jl-1.4);
             if(_bEnd>_h1750uBlue+0.15) el('polygon',{points:_hfPts(_h1750uBlue,_bEnd,0.575),fill:_H1750_BAND,'fill-opacity':0.92,stroke:'#0d1014','stroke-width':Math.max(0.3,0.022*s),'data-jib':'1','data-jib-collar':'1','data-jib-stage':'1'},root);
             if(_h1750uRed<jl-0.05) el('polygon',{points:_hfPts(_h1750uRed,jl,0.595),fill:_H1750_RED,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
           } else {
             el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:'none',stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+          }
+          /* v2.5.7: 1750 꺾이는 지브 밑동 직선 쐐기 — 꼭지 = 어댑터 끝 하단 힌지 핀(붐 축 좌표 (M,−0.775)) · 밑변 = (2.6 m, ±trHalf195(2.6))
+             (11200 N-Anlenkstück/TF 쐐기와 같은 방식: 쐐기를 고정 도형으로 그리고 그 뒤 격자를 2.6 m 부터 곧게 잇는다. 좌표 왜곡 없음.) */
+          if(_knU>0){
+            var _knA=boomPt(L+jibBaseM, -_kn1750H), _knT=jibPt(_knU, trHalf195(_knU)), _knB=jibPt(_knU, -trHalf195(_knU));
+            var _knPts=[X(_knA[0]).toFixed(1)+','+Y(_knA[1]).toFixed(1), X(_knT[0]).toFixed(1)+','+Y(_knT[1]).toFixed(1), X(_knB[0]).toFixed(1)+','+Y(_knB[1]).toFixed(1)].join(' ');
+            if(_h1750J) el('polygon',{points:_knPts,fill:_H1750_BLUE,'fill-opacity':0.85,stroke:_H1750_BLUE,'stroke-width':_tW.toFixed(2),'stroke-linejoin':'round','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1','data-1750-knbase':'1'},root);
+            else el('polygon',{points:_knPts,fill:'none',stroke:_G252,'stroke-width':_tW.toFixed(2),'stroke-linejoin':'round','data-jib':'1','data-jib-chord':'1','data-jib-stage':'1','data-1750-knbase':'1'},root);
           }
           /* 위·아래 현 — 단 사이 이행 구간에서 폭이 바뀐다 */
           for(var _ci=0; _ci<_ups.length-1; _ci++){
@@ -12749,9 +12761,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             jibLine(_c0[0],-_c0[1],_c1[0],-_c1[1],_hcc,_tW,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
           }
           /* 대각재(공식처럼 칸마다 하나, 지그재그) */
-          var _nBays=Math.max(2,Math.round(jl/_trBay195));
+          var _bL=Math.max(0,jl-_knU), _nBays=Math.max(2,Math.round(_bL/_trBay195));
           for(var bi=0; bi<_nBays; bi++){
-            var u0=jl*bi/_nBays, u1=jl*(bi+1)/_nBays, t0=trHalf195(u0), t1=trHalf195(u1), up=(bi%2===0);
+            var u0=_knU+_bL*bi/_nBays, u1=_knU+_bL*(bi+1)/_nBays, t0=trHalf195(u0), t1=trHalf195(u1), up=(bi%2===0);
             var _hbc=_h1750J?(u0>=_h1750uRed?_H1750_RED:_H1750_BLUE):_G252;
             jibLine(u0,up?t0:-t0,u1,up?-t1:t1,_hbc,_tB,0.9,{'data-jib-brace':'1','data-jib-stage':'1'});
           }
@@ -12934,7 +12946,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             apoly([[M-0.72,-hT+0.08],[M+0.06,-hT+0.03],[M+0.06,-hT-0.24],[M-0.72,-hT-0.20]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'plate'});
             acirc(M,-hT,0.26,_YEL,_INK,0.45,{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pin'});
             acirc(M,-hT,0.09,_INK,null,0,{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pinhole'});
-            var _lkU=O.ve?2.6:1.6, _lkV=(typeof trHalf195==='function')?trHalf195(_lkU):0.775;
+            var _lkU=_kn1750U, _lkV=(typeof trHalf195==='function')?trHalf195(_lkU):0.775;   /* v2.5.7: 링크 핀 = 쐐기 밑변 윗 모서리 (2.6 m, 실제 윗현 위) — 쐐기 꼭지(하단 힌지 핀)에서 곧게 벌어지는 윗변 끝 */
             var _Kp=bp2(M-0.18, O.ve?1.02:0.88), _Jp=jibPt(_lkU,_lkV);
             var _kx=X(_Kp[0]), _ky=Y(_Kp[1]), _jx=X(_Jp[0]), _jy=Y(_Jp[1]);
             el('line',{'data-jib':'1','data-1750-link':'1','data-1750-link-k':'edge',x1:_kx.toFixed(1),y1:_ky.toFixed(1),x2:_jx.toFixed(1),y2:_jy.toFixed(1),stroke:_INK,'stroke-width':Math.max(2.0,0.30*s).toFixed(2),'stroke-linecap':'round'},root);
