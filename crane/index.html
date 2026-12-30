@@ -8758,6 +8758,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
        · 아웃트리거는 패드가 지면에 닿게 따로 그린다(p.5 평면도 실측 앞 −5.497 · 뒤 +6.502 · 지지 기저 12.009 m). */
     function drawLTM1750Vec(){
       var GV=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null; if(!GV) return;
+      if(typeof window!=='undefined') window.__v271YS1750=null;   /* v2.7.1: 이번 실행 Y 도르래 자리 (아래 yguide/VE 블록이 채운다) */
       var PAL=GV.palette, W=GV.wheel;
       var S0u=slewAxisX();
       var INK='#0d1014', OW=0.55, DW=0.30;
@@ -8860,7 +8861,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
               var Lb2=state.boom||0, anD=[-1.33,3.72], an=((_ytId1750b==='tynzf')?[-1.08,4.21]:[-1.48,4.88]);
               var w2=Math.max(0.55,0.020*s).toFixed(2), col2=(GV.palette&&GV.palette.LG)||'#d0cece';
               var sA=boomPt(Lb2+whd2[0][0], whd2[0][1]);   /* v176 (정호 님 13:53): 붐 등 따라 올라가는 선은 한 가닥만 */
-              try{ var _oiD=h1750OptInfo(); if(_oiD&&_oiD.ve){ var _ssD=h1750VeSheave(_oiD); if(_ssD) sA=boomPt(Lb2+_ssD[0], _ssD[1]); } }catch(e){}   /* v2.4.8: VE 계열은 VE 편심 셰이브에서 시작 */
+              try{ var _oiD=h1750OptInfo(); if(_oiD&&_oiD.ve){ var _ssD=h1750VeSheave(_oiD); if(_ssD){
+                /* v2.7.1: VE 계열 Y 도르래 = 편심 꼭짓점에서 Y 눈 방향 직선 위 (작은 노란 도르래, 반지름 _shR) */
+                var _Jv2=[(_oiD.M||0)-3.1, 3.55], _ev2=[16.652-Lb2-_Jv2[0], 9.879-_Jv2[1]], _lv2=Math.sqrt(_ev2[0]*_ev2[0]+_ev2[1]*_ev2[1])||1;
+                var _kv2=Math.sqrt((_ssD[0]-_Jv2[0])*(_ssD[0]-_Jv2[0])+(_ssD[1]-_Jv2[1])*(_ssD[1]-_Jv2[1]));
+                var _kv2c=Math.min(_kv2, 0.80*_lv2); sA=boomPt(Lb2+_Jv2[0]+_ev2[0]/_lv2*_kv2c, _Jv2[1]+_ev2[1]/_lv2*_kv2c);
+              } } }catch(e){}
+              try{ var _ysw1=(typeof window!=='undefined')?window.__v271YS1750:null; if(_ysw1){ var _sc1=boomPt(_ysw1.u,_ysw1.v); var _dx1=anD[0]-_sc1[0], _dy1=anD[1]-_sc1[1], _dl1=Math.sqrt(_dx1*_dx1+_dy1*_dy1)||1; sA=[_sc1[0]+_dx1/_dl1*_ysw1.r, _sc1[1]+_dy1/_dl1*_ysw1.r]; } }catch(e){}
               el('line',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':'downA',x1:X(sA[0]).toFixed(1),y1:Y(sA[1]).toFixed(1),x2:X(anD[0]).toFixed(1),y2:Y(anD[1]).toFixed(1),stroke:col2,'stroke-width':w2,opacity:0.95,'stroke-linecap':'round'},root);
               /* v176 (정호 님 13:51 흰 펜): Y 프레임 왼쪽 끝(머리 아랫쪽) → 상부 뒤 앵커 — 똑같은 가는 선 1가닥 */
               var wbr2=yg2.wireRear||[];
@@ -12093,24 +12100,30 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             el('path',ho1,root);
           }
           var hsh1=YG.headSheaves||[];
-          for(var si1=0; !_ve1750y && si1<hsh1.length; si1++){
-            var sq1=boomPt(Lb+hsh1[si1][0], hsh1[si1][1]);
-            el('circle',{'data-y-sheave':'1',cx:X(sq1[0]).toFixed(1),cy:Y(sq1[1]).toFixed(1),r:Math.max(1.6,hsh1[si1][2]*s).toFixed(1),fill:(PALY.G||'#8b8a89'),stroke:INK,'stroke-width':0.55},root);
-            el('circle',{'data-y-sheave-pin':'1',cx:X(sq1[0]).toFixed(1),cy:Y(sq1[1]).toFixed(1),r:Math.max(0.6,0.07*s).toFixed(1),fill:INK},root);
-          }
+          /* v2.7.1 (정호 님 2026-12-31 07:0x): 1750 Y 가이딩 머리 도르래 — 작은 노란 도르래(반지름 _shR = 붐 끝 셰이브와 동일) + 붐 머리 뒤 셰이브 중심에서 Y 도르래까지 노란 유동 지지대 한 줄(Y 와이어와 항상 일직선) */
+          var _sd1750=(typeof segD!=='undefined' && segD.length)?segD[segD.length-1]:((typeof depths!=='undefined'&&depths.length)?depths[depths.length-1]:1.0);
+          var _dHd1750=_sd1750*1.16;
+          var _yR1750=Math.max(0.24*_dHd1750, Math.min(0.9/s, 0.5*_dHd1750));
           var whd=YG.wireHead||[];
           if(!_ve1750y && whd.length>=3){
-            var h0=boomPt(Lb+whd[0][0], whd[0][1]);                      /* 붐 머리 가이드 셰이브 */
-            var h1=boomPt(whd[1][0], whd[1][1]), h2=boomPt(whd[2][0], whd[2][1]);
-            var h0b=boomPt(Lb+whd[0][0], whd[0][1]-0.16);               /* 돌아오는 가닥 — 셰이브 아래쪽 */
-            yln(h0,h1,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
-            yln(h0b,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headB'});
+            var _Ah1750=[Lb-0.16*_dHd1750, 0.94*_dHd1750];          /* 지지대 시작 = 붐 머리 뒤(위) 셰이브 중심 (붐 축 좌표) */
+            var _e1h=whd[1], _e2h=whd[2];
+            var _dxh=_e1h[0]-_Ah1750[0], _dyh=_e1h[1]-_Ah1750[1], _dlh=Math.sqrt(_dxh*_dxh+_dyh*_dyh)||1;
+            var _kh1750=Math.min(1.70*_sd1750, 0.80*_dlh);   /* 짧은 붐에서 눈을 넘지 않게 */
+            var _Suv1750=[_Ah1750[0]+_dxh/_dlh*_kh1750, _Ah1750[1]+_dyh/_dlh*_kh1750];   /* Y 도르래 중심 — Y 눈→붐 머리 직선 위, 뒤 셰이브 1.70W 아래 */
+            var _As1750=boomPt(_Ah1750[0],_Ah1750[1]), _Ss1750=boomPt(_Suv1750[0],_Suv1750[1]);
+            var h1=boomPt(_e1h[0], _e1h[1]), h2=boomPt(_e2h[0], _e2h[1]);
+            var _r1x=h1[0]-_Ss1750[0], _r1y=h1[1]-_Ss1750[1], _r1l=Math.sqrt(_r1x*_r1x+_r1y*_r1y)||1;
+            var _r1p=[_Ss1750[0]+_r1x/_r1l*_yR1750, _Ss1750[1]+_r1y/_r1l*_yR1750];
+            var _r2x=h2[0]-_Ss1750[0], _r2y=h2[1]-_Ss1750[1], _r2l=Math.sqrt(_r2x*_r2x+_r2y*_r2y)||1;
+            var _r2p=[_Ss1750[0]+_r2x/_r2l*_yR1750, _Ss1750[1]+_r2y/_r2l*_yR1750];
+            el('line',{'data-y-strut-head':'1',x1:X(_As1750[0]).toFixed(1),y1:Y(_As1750[1]).toFixed(1),x2:X(_Ss1750[0]).toFixed(1),y2:Y(_Ss1750[1]).toFixed(1),stroke:YCOL,'stroke-width':Math.max(0.9,0.055*s).toFixed(2),'stroke-linecap':'round'},root);
+            yln(_r1p,h1,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headA'});
+            yln(_r2p,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headB'});
             yln(h1,h2,WCOL,wh.toFixed(2),0.95,{'data-y-wire':'1','data-y-wire-k':'headEye'});
-            if(!hsh1.length){
-              el('circle',{'data-y-sheave':'1',cx:X(h0[0]).toFixed(1),cy:Y(h0[1]).toFixed(1),r:Math.max(2.0,0.24*s).toFixed(1),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
-              var h0m=boomPt(Lb+whd[0][0], whd[0][1]-0.08);
-              el('circle',{cx:X(h0m[0]).toFixed(1),cy:Y(h0m[1]).toFixed(1),r:Math.max(0.7,0.07*s).toFixed(1),fill:INK},root);
-            }
+            el('circle',{'data-y-sheave':'1',cx:X(_Ss1750[0]).toFixed(1),cy:Y(_Ss1750[1]).toFixed(1),r:Math.max(1.4,_yR1750*s).toFixed(2),fill:YCOL,stroke:INK,'stroke-width':0.55},root);
+            el('circle',{'data-y-sheave-pin':'1',cx:X(_Ss1750[0]).toFixed(1),cy:Y(_Ss1750[1]).toFixed(1),r:Math.max(0.5,Math.min(_yR1750*0.30*s,1.2)).toFixed(2),fill:INK},root);
+            if(typeof window!=='undefined') window.__v271YS1750={u:_Suv1750[0], v:_Suv1750[1], r:_yR1750};
           }
           /* v230: TYVEN(p.78) · TYV2EN(p.93, +10.07) · TYV23EN(p.108, +15.05) — 하부 Y(p.27) + 머리 Y */
           /* v2.4.3: H 보조 붐 지브(H 옵션)는 jibBaseM(어댑터 extra) — 머리 Y 가이딩 틀도 지브 밑동을 따라 옮긴다: 1750 머리 Y 실측(sh 0) = 붐 + 8.93 m 지브 밑동(TYVEN 9 m) → sh = extra − 8.93 (TYVENZFH −1.23 · TYV2ENZFH 8.77 · TYV23ENZFH 13.77 · TYV23E3NZFH 18.77 · TYVENH 0.07 · TYV2ENH 10.07). 기존 비-H 종류는 종전 그대로. */
@@ -13004,14 +13017,24 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             acirc(A0[0],A0[1],0.22,_YEL,_INK,0.4,{'data-1750-ve':'1'});
             acirc(A1[0],A1[1],0.22,_YEL,_INK,0.4,{'data-1750-ve':'1'});
             acirc(J[0],J[1],0.30,_YEL,_INK,0.4,{'data-1750-ve':'1'});
-            var sp=bp2(SS[0],SS[1]), jp=bp2(J[0],J[1]);
-            el('line',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':'veDrop','data-1750-ve':'1',x1:X(jp[0]).toFixed(1),y1:Y(jp[1]).toFixed(1),x2:X(sp[0]).toFixed(1),y2:Y(sp[1]).toFixed(1),stroke:_WC,'stroke-width':_wh.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
-            acirc(SS[0],SS[1],SS[2],_YEL,_INK,0.5,{'data-y-sheave':'1','data-1750-ve':'1','data-yguide-keep':'1'});
-            acirc(SS[0],SS[1],Math.max(0.10,SS[2]*0.30),_INK,null,0,{'data-y-sheave-pin':'1','data-1750-ve':'1','data-yguide-keep':'1'});
-            var ey1=bp2(SS[0],SS[1]+0.14), ey2=bp2(SS[0],SS[1]-0.14);
+            /* v2.7.1 (정호 님 2026-12-31 07:16): Y 가이딩 끝 노란 도르래 = 붐 끝 셰이브와 같은 크기(_shR) · 노란 유동 지지대 한 줄(편심 꼭짓점 → 도르래, Y 와이어와 일직선) */
+            var _sdv=(typeof segD!=='undefined'&&segD.length)?segD[segD.length-1]:1.0, _dhv=_sdv*1.16;
+            var _shRv=Math.max(0.24*_dhv, Math.min(0.9/s, 0.5*_dhv));
+            var _e1v=[16.652-(Lb+J[0]), 9.879-J[1]], _lv=Math.sqrt(_e1v[0]*_e1v[0]+_e1v[1]*_e1v[1])||1;
+            var _kv=Math.sqrt((SS[0]-J[0])*(SS[0]-J[0])+(SS[1]-J[1])*(SS[1]-J[1]));
+            var _kvC=Math.min(_kv, 0.80*_lv);   /* 짧은 붐에서 눈을 넘지 않게 */
+            var _Sv=[J[0]+_e1v[0]/_lv*_kvC, J[1]+_e1v[1]/_lv*_kvC];   /* Y 도르래 중심 — Y 눈→편심 꼭짓점 직선 위(공식 실측 거리 유지) */
+            var sp=bp2(_Sv[0],_Sv[1]), jp=bp2(J[0],J[1]);
+            el('line',{'data-y-strut-head':'1','data-1750-ve':'1',x1:X(jp[0]).toFixed(1),y1:Y(jp[1]).toFixed(1),x2:X(sp[0]).toFixed(1),y2:Y(sp[1]).toFixed(1),stroke:_YEL,'stroke-width':Math.max(0.9,0.055*s).toFixed(2),'stroke-linecap':'round'},root);
+            acirc(_Sv[0],_Sv[1],_shRv,_YEL,_INK,0.5,{'data-y-sheave':'1','data-1750-ve':'1','data-yguide-keep':'1'});
+            acirc(_Sv[0],_Sv[1],Math.max(0.10,Math.min(_shRv*0.30,1.2/s)),_INK,null,0,{'data-y-sheave-pin':'1','data-1750-ve':'1','data-yguide-keep':'1'});
             var h1=boomPt(16.652,9.879), h2=boomPt(16.719,10.949);
+            var _v1x=h1[0]-sp[0], _v1y=h1[1]-sp[1], _v1l=Math.sqrt(_v1x*_v1x+_v1y*_v1y)||1;
+            var _v2x=h2[0]-sp[0], _v2y=h2[1]-sp[1], _v2l=Math.sqrt(_v2x*_v2x+_v2y*_v2y)||1;
+            var ey1=[sp[0]+_v1x/_v1l*_shRv, sp[1]+_v1y/_v1l*_shRv], ey2=[sp[0]+_v2x/_v2l*_shRv, sp[1]+_v2y/_v2l*_shRv];
             function yw(p,q,k){ el('line',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':k,'data-1750-ve-wire':'1',x1:X(p[0]).toFixed(1),y1:Y(p[1]).toFixed(1),x2:X(q[0]).toFixed(1),y2:Y(q[1]).toFixed(1),stroke:_WC,'stroke-width':_wh.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root); }
             yw(ey1,h1,'headA'); yw(ey2,h2,'headB'); yw(h1,h2,'headEye');
+            if(typeof window!=='undefined') window.__v271YS1750={u:Lb+_Sv[0], v:_Sv[1], r:_shRv};
           }
           /* 3b) v2.5.6 하단 힌지 핀·브래킷 + 꺾임 링크 로드 — 11200 식: 지브 밑동 쐐기 끝이 어댑터 끝 오른쪽 아래(하단) 핀에 딱 맞물린다.
              링크 로드는 어댑터 위쪽(왼쪽) 핀(K)에서 지브 윗현 핀(J)까지 이어져, 38° 처럼 크게 꺾어도 위쪽 V 빈틈을 메운다(11200 T7YVEF 노란 로드와 같은 역할). */
@@ -13189,6 +13212,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         _sh1u=-0.16*_dHead; _sh1v= 0.94*_dHead; _sh2u=-0.16*_dHead; _sh2v=-0.94*_dHead;
       }
     }
+    var _is1750H=!!(model && model.id==='liebherr-ltm-1750-9-1');
+    if(_is1750H && _HEAD190 && !_h1750H){
+      /* v2.7.1 (정호 님 2026-12-31): LTM 1750-9.1 붐 머리도 11200 T7식 통일 — 노란 셰이브 2개가 붐 끝 뒤·앞 ±0.94·_dHead 로 밖으로 튀어나온다(반지름 _shR). 후크는 앞 셰이브 바로 밑(_sh2x). */
+      _sh1u=-0.16*_dHead; _sh1v= 0.94*_dHead; _sh2u=-0.16*_dHead; _sh2v=-0.94*_dHead;
+    }
     /* v195: LTM 1750-9.1·1500-8.1 지브 끝 셰이브 — 공식 p.31(1750)·p.44(1500) 실측: 지브 좁은 단(반폭 0.61/0.59 m) 위 좌·우 모서리에 셰이브 2개,
        반지름 ≈ 0.46×반폭(0.28/0.27 m). 붐 끝 단면(_dHead 0.64/1.33 m) 기준이던 종전 자리(지브 안쪽으로 들어감)를 지브 끝 폭에 맞춘다. */
     /* v199: 지브 상태 — 지브 머리 도르래 하나의 반지름(지브 끝 폭 안: 0.46×지브 끝 반폭, 바깥 끝 0.48×반폭 안. 트러스 지브는 trHalf195(jl)) */
@@ -13296,7 +13324,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       function line(a,b,st,w,at){ var o=at||{}; var p=boomPt(L+a[0],a[1]), q=boomPt(L+b[0],b[1]); o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1); o.stroke=st; o['stroke-width']=w; o['stroke-linecap']='round'; return el('line',o,root); }
       function circ(du,dv,r,fill,stroke,w,at){ var o=at||{}; var p=boomPt(L+du,dv); o.cx=X(p[0]).toFixed(1); o.cy=Y(p[1]).toFixed(1); o.r=(r*s).toFixed(2); o.fill=fill; if(stroke){o.stroke=stroke;o['stroke-width']=w;} return el('circle',o,root); }
       var _tid=String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'');
-      var _isT3Y=(_tid.indexOf('t3y')===0);
+      var _isT3Y=!!(_is11200H && _tid.indexOf('t3y')===0);   /* v2.7.1: 1750·11200 T7식 머리 틀 */
       var _sw=Math.max(0.32,0.020*s);
       /* 1) 머리 칼라 + 머리 틀 */
       poly([[-0.74*B,0.58*B],[-0.58*B,0.58*B],[-0.58*B,-0.58*B],[-0.74*B,-0.58*B]], YEL2, INK2, _sw);
@@ -13345,7 +13373,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
          자리 값(_sh1·_sh2)은 후크를 매다는 기준으로 그대로 둔다. */
       /* v2.4.2: LTM 1750-9.1 TH·TYH — 붐 머리에 H 보조 붐(공식 p.22 실측)을 그리고 후크는 H 끝 셰이브에 매단다 */
       if(_h1750OnBoom){ _h1750Draw(); var _hqB=_hp(_H1750G.big[0]+_H1750G.off[0],_H1750G.big[1]+_H1750G.off[1]); _sh2x=X(_hqB[0]); _sh2y=Y(_hqB[1]); }
-      if(_is11200H) _v25911200HeadDraw();
+      if(_is11200H || (_is1750H && !_h1750H)) _v25911200HeadDraw();   /* v2.7.1: 1750 붐 머리도 11200 T7식 머리 틀 통일 */
     }
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     /* v199: 지브 상태 후크는 지브 머리 도르래 바깥쪽(오른쪽) 접선에서 한 가닥 내려온 자리 — 살짝 떠서 매달린 모양 */
@@ -13403,9 +13431,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     (function(){
       try{
         var _is112=(model && model.id==='liebherr-ltm-11200-9-1');
+        var _is175w=!!(model && model.id==='liebherr-ltm-1750-9-1');
         if(!_is112){
           if(_h1750H || _v235T7H || _v234HeadNI) return;
-          if(svgEl && svgEl.querySelector('[data-yguiding-keep]')) return;
+          if(!_is175w && svgEl && svgEl.querySelector('[data-yguiding-keep]')) return;   /* v2.7.1: 1750 Y 가이딩 펼침에도 권상 와이어(Y 선과 분리)를 그린다 */
         } else {
           /* LTM 11200-9.1 v2.5.9: Y 가이딩(T3Y·T7Y) 상태에서도 다 그린다 — T7YVE*(2가닥 있음)·T3Y NI 머리(2가닥 있음)만 그쪽에 맡긴다 */
           if(_v235T7H) return;
@@ -13520,8 +13549,14 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           var _tu=Math.max(0.5, jl-0.55); P.push(_jpt2(_tu, _jh2(_tu)+HOF));
           var _rimA=[_cx-0.7071*_rS, _cy-0.7071*_rS]; P.push(_rimA);
           var _rimR=[_cx+_rS, _cy];
-          var _dstr=_hpath(P, ' A '+_rS.toFixed(2)+' '+_rS.toFixed(2)+' 0 0 1 '+_rimR[0].toFixed(1)+' '+_rimR[1].toFixed(1)+' L '+(hbx0).toFixed(1)+' '+(_wireEndY).toFixed(1));
+          var _hxr175=_is175w?(hbx0+_bw199*0.42):hbx0;
+          var _dstr=_hpath(P, ' A '+_rS.toFixed(2)+' '+_rS.toFixed(2)+' 0 0 1 '+_rimR[0].toFixed(1)+' '+_rimR[1].toFixed(1)+' L '+_hxr175.toFixed(1)+' '+(_wireEndY).toFixed(1));
           el('path',{'data-hoist-wire':'1','data-hoist-k':'jib',d:_dstr,fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          if(_is175w){
+            /* v2.7.1 (정호 님): 1750 Y 펼침 상태 권상 와이어 — 후크 2가닥 루프 (오른쪽 가닥 내려옴 + 왼쪽 가닥 셰이브 왼아래 림으로 되돌아 올라감) */
+            var _hxl175=hbx0-_bw199*0.42, _angL175=2.10, _pL175=[_cx+_rS*Math.cos(_angL175), _cy+_rS*Math.sin(_angL175)];
+            el('line',{'data-hoist-wire':'1','data-hoist-k':'jibret',x1:_hxl175.toFixed(1),y1:_wireEndY.toFixed(1),x2:_pL175[0].toFixed(1),y2:_pL175[1].toFixed(1),stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round'},root);
+          }
         } else {
           /* 지브 없음 — 붐 머리 위/뒤 모서리까지 올라온 한 가닥 + 붐 머리 아래 셰이브 → 후크 블록 수직 한 가닥 */
           el('path',{'data-hoist-wire':'1','data-hoist-k':'boom',d:_hpath(P),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
