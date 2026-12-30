@@ -8757,7 +8757,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var INK='#0d1014', OW=0.55, DW=0.30;
       function swpx(px){ return (px/s).toFixed(5); }
       var pKeep=root;
-      function drawList(list){ for(var i=0;i<list.length;i++){ var it=list[i];
+      /* v2.5.3 (정호 님 2026-12-30 14:12~14:15 "1750이 너무 잔잡스럽게 그 선들이 많아" · "그 두꺼운 몸체 검정 선들 50% 정도는 없애도 돼" · "11,200이 표본"):
+         1750 차대·상부 벡터의 검정 테두리 선(면 없는 stroke 경로) 중 가장 짧은 절반을 뺀다 — 굵은 실루엣·큰 윤곽은 남기고 볼트·손잡이·작은 칸 같은 작은 선을 정리(개수 50% 감소, 선 길이의 89%/83%는 유지).
+         색·형상·좌표는 그대로, 그리는 경로만 생략. */
+      function _ln173(d){ var toks=String(d).match(/[MLCZ]|-?\d+\.?\d*/g)||[], x=0, y=0, L=0, cmd='', i=0;
+        while(i<toks.length){ var t=toks[i]; if(t==='M'||t==='L'||t==='C'||t==='Z'){ cmd=t; i++; continue; }
+          if(cmd==='M'||cmd==='L'){ var nx=parseFloat(toks[i]), ny=parseFloat(toks[i+1]); i+=2; if(cmd==='L'){ var dx=nx-x, dy=ny-y; L+=Math.sqrt(dx*dx+dy*dy); } x=nx; y=ny; } else i++; }
+        return L; }
+      function _skip173(list){ if(!list.__skip173){ var arr=[]; for(var i=0;i<list.length;i++){ var it=list[i]; if(it && it[0]==null) arr.push([_ln173(it[3]), i]); }
+          arr.sort(function(p,q){return p[0]-q[0];}); var sk={}; for(var k=0;k<Math.floor(arr.length/2);k++) sk[arr[k][1]]=1; list.__skip173=sk; } return list.__skip173; }
+      function drawList(list){ var sk173=_skip173(list); for(var i=0;i<list.length;i++){ if(sk173[i]) continue; var it=list[i];
           var o={d:it[3], fill:(it[0]?PAL[it[0]]:'none'), stroke:(it[1]?INK:'none'), 'stroke-width':swpx(it[2]===1?DW:OW), 'stroke-linejoin':'round', 'stroke-linecap':'round'};
           if(it[0]) o['fill-rule']='evenodd';
           el('path',o,root); } }
@@ -8833,7 +8842,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       try{
         var _yt1750b=(typeof curJibType==='function')?curJibType():null;
         var _ytId1750b=String((_yt1750b&&_yt1750b.id)||state.jibType||'');
-        if(_ytId1750b.indexOf('ty')===0 && GV.yguide){
+        if(_ytId1750b.indexOf('ty')===0 && GV.yguide && (state.jib||0)>0){   /* v2.5.3: 지브 접힘(접힘) — 지브 없이 Y 가이딩 와이어만 꿈틀거리던 것. 지브 펼친 상태에서만 그린다 */
           UP_DEF.push(function(){
             /* v174 (정호 님 13:58~14:0x): 같은 노란 가이드 셰이브에서 붐 등 쪽으로 내려오는 2줄 → 붐 옆 동그란 피벗 원 근처까지 */
             var yg2=GV.yguide, whd2=yg2.wireHead||[];
@@ -11311,17 +11320,14 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       if(si>0 && b>a+0.02){
         if(fine){
           /* 앞 단이 나오는 자리의 칼라(보강 링) — 얇게 */
-          var _col1750=(model&&model.id==='liebherr-ltm-1750-9-1');
-          boomQuad(a-0.012,Math.min(a+0.033,b),d*(_col1750?1.08:1.045),d*(_col1750?1.06:1.03),_col1750?'#ffc21a':(BOOM_FLAT||'#ffb42a'),'#5f6b78',{'stroke-width':(_col1750?0.55:0.55),'opacity':0.98});   /* v2.4.8: 1750 붐 단 경계 노란 칼라 띠(11200 와 같은 자리·같은 선굵기, 색만 밝은 노랑 #ffc21a 로 보이게) */
+          /* v2.5.3 (정호 님 2026-12-30 14:12 "붐대 #ffc21a 칼라 색 제거 — 11200과 같은 색 팔레트로"): 1750 도 11200 과 같은 색·폭 그대로 (#faa002 띠 + #5f6b78 선) */
+          boomQuad(a-0.012,Math.min(a+0.033,b),d*1.045,d*1.03,(BOOM_FLAT||'#ffb42a'),'#5f6b78',{'stroke-width':0.55,'opacity':0.98});
         }
         boomQuad(a-0.022,Math.min(a+0.023,b),d*0.99,d*0.98,'#4a3c00','none',{'opacity':0.92,'data-boom-band':'1','pointer-events':'none'});
         var ex=OFFD+a*Math.cos(th), ey=PIVH+a*Math.sin(th), nx3=-Math.sin(th), ny3=Math.cos(th);
         el('line',{x1:X(ex+nx3*d*0.50).toFixed(1),y1:Y(ey+ny3*d*0.50).toFixed(1),x2:X(ex-nx3*d*0.50).toFixed(1),y2:Y(ey-ny3*d*0.50).toFixed(1),
           stroke:'#3d3100','stroke-width':0.55,opacity:.85,'data-boom-sec':'1'},root);
-        /* v2.4.8 (정호 님 11:36 "붐 때 모양도 11,200처럼 똑같이 … 칼라가 들어가잖아"): LTM 1750-9.1 — 붐 단 경계마다 보이는 노란 칼라 띠(11200 칼라와 같은 자리·선 굵기) */
-        if(model && model.id==='liebherr-ltm-1750-9-1'){
-          if(b-a>0.45) boomQuad(a+0.05,Math.min(a+0.38,b-0.02),d*1.10,d*1.0,'#ffc21a','#8a6a00',{'stroke-width':0.35,'opacity':0.98,'data-1750-collar':'1','pointer-events':'none'});
-        }
+        /* v2.4.8: 1750 붐 단 경계 넓은 #ffc21a 칼라 띠 — v2.5.3 에서 제거(11200 붐대에는 없는 것, 색 팔레트 통일) */
       }
     }
     /* v106 (2026-12-25 09:37 정호 님 "붐, 태우는 1번 붐 때에다가도, 각 회사 명칭하고 기종명 … 확 보이게 크게 진하게 새겨") :
@@ -11971,7 +11977,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _yty1=(typeof curJibType==='function')?curJibType():null;
       var _ytId1=String((_yty1&&_yty1.id)||state.jibType||'');
       var _GV1=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null;
-      if(_GV1 && _GV1.yguide && _ytId1.indexOf('ty')===0){
+      if(_GV1 && _GV1.yguide && _ytId1.indexOf('ty')===0 && (state.jib||0)>0){   /* v2.5.3 (정호 님 2026-12-30 12:30 "지브를 다 접으면 와이어가 하늘로 날아가"): 지브 접힘(접힘)일 때 Y 가이딩 틀(104조각)과 와이어가 붐 위 허공에 남았으므로 지브 펙친 때만 */
         (function(){
           var YG=_GV1.yguide, PALY=_GV1.palette||{};
           var YCOL=PALY.Y||'#faa002', WCOL=PALY.LG||'#d0cece', INK='#0d1014';
