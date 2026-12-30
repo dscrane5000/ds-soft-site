@@ -13410,11 +13410,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         var HCOL='#dfe6ec', HW=Math.max(0.42,0.016*s).toFixed(2), HOF=0.10;
         var P=[];   /* 화면 좌표 */
         /* v2.5.9 (정호 님 21:41~21:44): 11200 공식 p.16 T7 실측 — 와이어는 상부 구조물 뒤 카운터웨이트 윗면 윈치에서 출발(붐 피벗 뒤 6.37 m · 높이 5.71 m = PIVH+2.56) */
-        P.push(_is112?[X(OFFD-6.37), Y(PIVH+2.56)]:[X(OFFD-1.00), Y(PIVH+0.40)]);
+        var _is175=(model && model.id==='liebherr-ltm-1750-9-1');
+        P.push(_is112?[X(OFFD-6.37), Y(PIVH+2.56)]:(_is175?[X(OFFD-5.37), Y(PIVH+2.74)]:[X(OFFD-1.00), Y(PIVH+0.40)]));
         var _endU=Math.max(0.5, L-0.72);                            /* 붐 머리 블록 뒤 모서리까지 */
         /* v2.6.0 (정호 님 2026-12-30 22:42~22:47): LTM 11200-9.1 은 붐 윗 모서리 경유점을 넣지 않는다 — 윈치(카운터웨이트 윗면)에서 붐 머리 셰이브(또는 지브 뿌리 연결점)까지 곧장 직선 한 가닥.
            (정호 님: "웨이트에서 다이렉트로 맨 위에 노랑까지 가야지. 붐대 따라 올라갔네. 뭐, 꺾어져서." · T3YVEN 접힘 화면이 기준) */
-        if(!_is112){
+        if(_is175){
+          /* v2.6.1 (정호 님 23:00): LTM 1750-9.1 도 같은 원칙 — 윈치(카운터웨이트 윗면 OFFD−5.37, PIVH+2.74)에서 붐 머리까지 붐을 타지 않고 곧장 직선 한 가닥 */
+          var _d3e=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)]);
+          var _q1e=boomPt(Math.min(_endU,L), _d3e*0.50+HOF); P.push([X(_q1e[0]),Y(_q1e[1])]);
+        } else if(!_is112){
         for(var _si3=0; _si3<segs.length; _si3++){
           var _a3=segs[_si3][0], _b3=segs[_si3][1], _d3=(segD[_si3]!=null?segD[_si3]:depths[Math.min(_si3,nsec-1)]);
           if(_a3>=_endU) break;
@@ -14086,7 +14091,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         var tX0=X(ti.tipX), tY0=Y(ti.tipY);
         /* v2.6.0a (정호 님 23:26 긴급 검수): 11200 은 반경 점선이 후크 블록 중심(_v241DimX=hbx0)으로 내려오므로, 붐대 끝 높이 상자 후보도 그 점선 기준으로 잡는다 —
            종전엔 X(tipX) 기준이라 확대 화면에서 점선이 상자 자리 안으로 들어와 후보가 전부 막히고 상자가 화면 위로 튀었다. */
-        var tLineX=(model && model.id==='liebherr-ltm-11200-9-1')?_v241DimX:tX0;
+        var tLineX=_v241DimX;   /* v2.6.1: 반경 점선이 내려오는 실제 x(11200·1750 H 등은 후크 중심 hbx0, 그 외는 X(tipX)) 기준으로 상자 후보를 잡는다 — 1750 H/TYH 접힘에서도 점선이 후보 안을 지나 상자가 화면 위로 튀던 것 수정 */
         var tExR=0, tExB=0;
         if(elReadout && svgEl && svgEl.clientWidth>0 && svgEl.clientHeight>0){
           tExR=(elReadout.offsetWidth||150)*W/svgEl.clientWidth;
