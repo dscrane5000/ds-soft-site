@@ -5846,6 +5846,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     if(model && model.id==='liebherr-ltm-11200-9-1'){ JP={main:'#00a651', deep:'#0a6b3d', text:'#7ee6a4'}; }
     /* v2.4.3 (정호 님 2026-12-30 06:16 "음, 다 올려 줘. 지금은 잘못돼 있어, 다. 1750."): LTM 1750-9.1 H 보조 붐 지브 8종 — 공식 p.22~24 지브 색(아래 파랑·위 빨강) */
     if(model && model.id==='liebherr-ltm-1750-9-1'){ var _hp0=(typeof curJibType==='function')?curJibType():null; var _hid0=String((_hp0&&_hp0.id)||state.jibType||''); if(_hid0 && _hid0!=='th' && _hid0!=='tyh' && typeof H1750_TYPES!=='undefined' && H1750_TYPES[_hid0]){ JP={main:'#548aa3', deep:'#2f5a6e', text:'#9fd0e0'}; } }
+    /* v2.5.2 (정호 님 2026-12-30 14:11~14:15 "1500, 1750 모든 옵션 격자집은 다 초록으로" · "격자집은 무조건 초록색으로 일관되게 통일"): LTM 1500-8.1·1750-9.1 비-H 지브 — 앱 기본 청록(#2ecfe6) 지브를 11200 과 같은 초록 계열로(머리·각도 호·글씨 #00a651/#0a6b3d/#7ee6a4).
+       격자선(현·대각재·단 경계 금·칼라)은 진한 초록 #27a04a (v2.5.1 11200 어댑터 격자와 같은 색), 면 채움 없음. 1750 H 보조 붐(아래 파랑·회색 띠·위 빨강 공식 색 블록)은 그대로. */
+    if(model && model.id==='liebherr-ltm-1500-8-1'){ JP={main:'#00a651', deep:'#0a6b3d', text:'#7ee6a4'}; }
+    else if(model && model.id==='liebherr-ltm-1750-9-1'){ var _hp2=(typeof curJibType==='function')?curJibType():null; var _hid2=String((_hp2&&_hp2.id)||state.jibType||''); if(!(_hid2 && _hid2!=='th' && _hid2!=='tyh' && typeof H1750_TYPES!=='undefined' && H1750_TYPES[_hid2])) JP={main:'#00a651', deep:'#0a6b3d', text:'#7ee6a4'}; }
     var root=$('svgRoot'); root.innerHTML='';
     var BG=(G&&G.boom)||{sectionCount:5,baseDepthM:1.05,tipDepthM:0.55};
     /* v138: LTM 1055-3.1 붐 두께 — 공식 작업반경도 p.5 실측(루트 0.81 · 끝 0.83 m, 거의 일정) → BOOM_D 1.13 곱하기 전 0.726 / 0.60. 그림 전용. */
@@ -12689,6 +12693,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* 면 채움(현 모양 그대로) */
           var _fillPts=_ups.map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
           var _fillPts2=_ups.slice().reverse().map(function(q){ var p=jibPt(q[0],-q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); });
+          var _G252='#27a04a';   /* v2.5.2: 1500·1750 비-H 지브 격자 — 진한 초록 격자선, 면 채움 없음 */
           if(_h1750J){
             /* v2.4.4: H 지브 8종 — 공식 색 블록(아래 파랑 · 회색 띠 · 위 빨강)을 구간별 단순 사각형으로 채운다(계단 겹침 없음) */
             function _hfPts(a,b,h){ return [[a,h],[b,h],[b,-h],[a,-h]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); }
@@ -12697,12 +12702,12 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             if(_bEnd>_h1750uBlue+0.15) el('polygon',{points:_hfPts(_h1750uBlue,_bEnd,0.575),fill:_H1750_BAND,'fill-opacity':0.92,stroke:'#0d1014','stroke-width':Math.max(0.3,0.022*s),'data-jib':'1','data-jib-collar':'1','data-jib-stage':'1'},root);
             if(_h1750uRed<jl-0.05) el('polygon',{points:_hfPts(_h1750uRed,jl,0.595),fill:_H1750_RED,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
           } else {
-            el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:JP.main,'fill-opacity':0.12,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+            el('polygon',{points:_fillPts.concat(_fillPts2).join(' '),fill:'none',stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
           }
           /* 위·아래 현 — 단 사이 이행 구간에서 폭이 바뀐다 */
           for(var _ci=0; _ci<_ups.length-1; _ci++){
             var _c0=_ups[_ci], _c1=_ups[_ci+1];
-            var _hcc=_h1750J?(((_c0[0]+_c1[0])*0.5>=_h1750uRed)?_H1750_RED:_H1750_BLUE):JP.main;
+            var _hcc=_h1750J?(((_c0[0]+_c1[0])*0.5>=_h1750uRed)?_H1750_RED:_H1750_BLUE):_G252;
             jibLine(_c0[0],_c0[1],_c1[0],_c1[1],_hcc,_tW,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
             jibLine(_c0[0],-_c0[1],_c1[0],-_c1[1],_hcc,_tW,0.98,{'data-jib-chord':'1','data-jib-stage':'1'});
           }
@@ -12710,14 +12715,14 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           var _nBays=Math.max(2,Math.round(jl/_trBay195));
           for(var bi=0; bi<_nBays; bi++){
             var u0=jl*bi/_nBays, u1=jl*(bi+1)/_nBays, t0=trHalf195(u0), t1=trHalf195(u1), up=(bi%2===0);
-            var _hbc=_h1750J?(u0>=_h1750uRed?_H1750_RED:_H1750_BLUE):JP.main;
+            var _hbc=_h1750J?(u0>=_h1750uRed?_H1750_RED:_H1750_BLUE):_G252;
             jibLine(u0,up?t0:-t0,u1,up?-t1:t1,_hbc,_tB,0.9,{'data-jib-brace':'1','data-jib-stage':'1'});
           }
           /* 단 경계 금(data-jib-sec) — 3.5 m(1750) / 7 m(1500) 마다 */
           for(var su=_trSec195; su<jl-0.3; su+=_trSec195){
             var th2=trHalf195(su);
-            jibLine(su,th2,su,-th2,(_h1750J?'#0d1014':JP.deep),_tJ,0.95,{'data-jib-sec':'1','data-jib-stage':'1'});
-            if(fine && !_h1750J) jibLine(su-0.06,th2+0.03,su-0.06,-th2-0.03,JP.deep,_tJ,0.85,{'data-jib-sec':'1','data-jib-collar':'1','data-jib-stage':'1'});
+            jibLine(su,th2,su,-th2,(_h1750J?'#0d1014':_G252),_tJ,0.95,{'data-jib-sec':'1','data-jib-stage':'1'});
+            if(fine && !_h1750J) jibLine(su-0.06,th2+0.03,su-0.06,-th2-0.03,_G252,_tJ,0.85,{'data-jib-sec':'1','data-jib-collar':'1','data-jib-stage':'1'});
           }
           jV69.stages.push({i:1, a:0, b:jl, h0:trHalf195(0), h1:trHalf195(jl), kind:'lattice'});
         }
@@ -12815,7 +12820,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(!O || !O.hasJib || !(O.M>0.3)) return;
           var _pl=(window.LTM1750_VEC_DRAW&&window.LTM1750_VEC_DRAW.palette)||{};
           var _WC=_pl.LG||'#d0cece', _YEL=_pl.Y||'#faa002', _INK='#0d1014';
-          var _GF='#a9dca4', _GL='#237040', _MF='#1b2229', _ME='#8f9cab';
+          var _GF='none', _GL='#27a04a', _MF='#1b2229', _ME='#8f9cab';
           var _wh=Math.max(0.55,0.020*s);
           var sec=O.sec||[], M=O.M, Lb=L;
           var hB=0.86, hT=0.72, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
@@ -12825,7 +12830,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           function apoly(pts,fill,stroke,sw,attrs){ var o={points:pts.map(function(q){return P(q[0],q[1]);}).join(' '),fill:fill,stroke:stroke||'none','stroke-width':(sw==null?0.5:sw),'stroke-linejoin':'round'}; if(attrs) for(var k in attrs) o[k]=attrs[k]; return el('polygon',o,root); }
           function aline(u1,v1,u2,v2,stroke,w,op,attrs){ var p=bp2(u1,v1), q=bp2(u2,v2), o=attrs||{}; o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1); o.stroke=stroke; o['stroke-width']=(w==null?0.55:w); o.opacity=(op==null?1:op); o['stroke-linecap']='round'; return el('line',o,root); }
           function acirc(u,v,r,fill,stroke,sw,attrs){ var q=bp2(u,v), o=attrs||{}; o.cx=X(q[0]).toFixed(1); o.cy=Y(q[1]).toFixed(1); o.r=Math.max(1.0,r*s).toFixed(2); o.fill=fill; if(stroke){ o.stroke=stroke; o['stroke-width']=(sw==null?0.5:sw); } return el('circle',o,root); }
-          /* 1) 초록 격자 어댑터 (11200 기준) */
+          /* 1) 초록 격자 어댑터 (11200 기준) — v2.5.2: 연한 초록 면(#a9dca4) 걷어내고 면 없음 + 진한 초록 격자선 #27a04a */
           apoly([[0,hB],[M,hT],[M,-hT],[0,-hB]], _GF, _GL, 0.5, {'data-jib':'1','data-jib-adapter':'1'});
           aline(0,hB,M,hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
           aline(0,-hB,M,-hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
