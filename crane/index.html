@@ -12183,7 +12183,19 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _t3yVShift=(model && model.id==='liebherr-ltm-11200-9-1' && String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').indexOf('t3y')===0)?-1.52:0;
       /* v2.5.4: 지브 밑동 원점 = 붐 머리 + 어댑터 길이(jibBaseM)를 **붐 축(th)** 방향으로 — 어댑터(붐 축) 끝과 지브 밑동이 정확히 맞물린다.
          종전엔 jibBaseM 을 지브 각도(th−jr) 방향으로 더해, 지브 각도≠0(1750 전 옵션)에서 지브 몸통이 어댑터에서 떨어져 허공에 떴다. */
-      function jibPt(u,v){ var vv=v+_t3yVShift; return [headX+jibBaseM*Math.cos(th)+u*ca2-vv*sa2, headY+jibBaseM*Math.sin(th)+u*sa2+vv*ca2]; }
+      /* v2.5.6 (정호 님 2026-12-30 17:33 "꺽이는 부분이 11200. 과 다르잖아"): LTM 1750-9.1 꺾이는 지브 — 11200 처럼 **어댑터 끝 하단(오른쪽 아래) 힌지 핀**을 중심으로 꺾는다.
+         지브 몸통은 종전 좌표(원점 = 어댑터 끝 중심, 지브 축) 그대로 두고, 밑동 0~_kn1750W(5.5 m) 구간만
+         힌지 핀(어댑터 원점에서 v −0.775 m = 하단 모서리; 각도 jr 만큼 돈 지브 좌표로는 (0.775·sin jr, −0.775·cos jr))에서
+         시작하는 쐐기로 접는다: (u,v) → apex + (u/uW)·[(uW,v) − apex]. u≥uW 는 그대로.
+         → 0°: 쐐기 밑동이 하단 모서리에 닿고 윗변은 어댑터 왼쪽 모서리로 퍼진다(공식 p.31·p.48).
+           38°: 지브가 하단 핀에서 꺾이며 위쪽 V 빈틈은 링크 로드가 잇는다(11200 T7YVEF 식).
+         지브 끝(tipX·tipY)·R·높이·하중은 종전 공식 그대로(좌표 u≥uW 불변) — diff 0. */
+      var _kn1750=!!(model && model.id==='liebherr-ltm-1750-9-1' && jl>0.5 && jibBaseM>0.3);
+      var _kn1750H=0.775, _kn1750W=5.5, _kn1750S=Math.sin(jr), _kn1750C=Math.cos(jr);
+      function jibPt(u,v){
+        if(_kn1750 && u<_kn1750W){ var _kt=Math.max(0,u)/_kn1750W, _kk=1-_kt; u=_kn1750H*_kn1750S*_kk+u; v=-_kn1750H*_kn1750C*_kk+v*_kt; }
+        var vv=v+_t3yVShift; return [headX+jibBaseM*Math.cos(th)+u*ca2-vv*sa2, headY+jibBaseM*Math.sin(th)+u*sa2+vv*ca2];
+      }
       function jibQuad(a,b,d0,d1,fill,stroke,attrs){
         var pts=[[a,d0/2],[b,d1/2],[b,-d1/2],[a,-d0/2]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
         var o=attrs||{}; o.points=pts; o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=o['stroke-width']||0.9; o['stroke-linejoin']='round';
@@ -12799,7 +12811,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       window.__v69Jib=jV69;
       window.__v65JibSecs=jlens.length; window.__v65JibStages=jStageEnds.length;
       /* 밑동 칼라(핀 연결부) */
-      if(jl>0.3 && !_h1750J){ var _cHalf195=_TRUSS195?trHalf195(0.10):jd*0.56; jibLine(0.10, _cHalf195, 0.10, -_cHalf195, JP.deep, Math.max(0.9,0.06*s), 0.95, {'data-jib-collar':'1'}); }
+      if(jl>0.3 && !_h1750J && !_kn1750){ var _cHalf195=_TRUSS195?trHalf195(0.10):jd*0.56; jibLine(0.10, _cHalf195, 0.10, -_cHalf195, JP.deep, Math.max(0.9,0.06*s), 0.95, {'data-jib-collar':'1'}); }
       /* ---------- v2.4.7 (정호 님 2026-12-30 10:11~10:19 "전체 다 정리"): LTM 1750-9.1 지브 머리 ----------
          v2.4.6 의 비-H 6종 블록(78조각·65조각 벡터와 주황 핀 원)은 지운다 — 지브 블록 뒤(어댑터 다음)의 새 1750 머리 그리기가
          러핑 마스트·셰이브·와이어를 공식 실측 직선으로 옵션마다 그린다. 여기에는 TNZF(고정 지브, Y 가이딩 없음)의 뒤 고정점 와이어만 남긴다. */
@@ -12916,6 +12928,20 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             function yw(p,q,k){ el('line',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':k,'data-1750-ve-wire':'1',x1:X(p[0]).toFixed(1),y1:Y(p[1]).toFixed(1),x2:X(q[0]).toFixed(1),y2:Y(q[1]).toFixed(1),stroke:_WC,'stroke-width':_wh.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root); }
             yw(ey1,h1,'headA'); yw(ey2,h2,'headB'); yw(h1,h2,'headEye');
           }
+          /* 3b) v2.5.6 하단 힌지 핀·브래킷 + 꺾임 링크 로드 — 11200 식: 지브 밑동 쐐기 끝이 어댑터 끝 오른쪽 아래(하단) 핀에 딱 맞물린다.
+             링크 로드는 어댑터 위쪽(왼쪽) 핀(K)에서 지브 윗현 핀(J)까지 이어져, 38° 처럼 크게 꺾어도 위쪽 V 빈틈을 메운다(11200 T7YVEF 노란 로드와 같은 역할). */
+          (function(){
+            apoly([[M-0.72,-hT+0.08],[M+0.06,-hT+0.03],[M+0.06,-hT-0.24],[M-0.72,-hT-0.20]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'plate'});
+            acirc(M,-hT,0.26,_YEL,_INK,0.45,{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pin'});
+            acirc(M,-hT,0.09,_INK,null,0,{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pinhole'});
+            var _lkU=O.ve?2.6:1.6, _lkV=(typeof trHalf195==='function')?trHalf195(_lkU):0.775;
+            var _Kp=bp2(M-0.18, O.ve?1.02:0.88), _Jp=jibPt(_lkU,_lkV);
+            var _kx=X(_Kp[0]), _ky=Y(_Kp[1]), _jx=X(_Jp[0]), _jy=Y(_Jp[1]);
+            el('line',{'data-jib':'1','data-1750-link':'1','data-1750-link-k':'edge',x1:_kx.toFixed(1),y1:_ky.toFixed(1),x2:_jx.toFixed(1),y2:_jy.toFixed(1),stroke:_INK,'stroke-width':Math.max(2.0,0.30*s).toFixed(2),'stroke-linecap':'round'},root);
+            el('line',{'data-jib':'1','data-1750-link':'1','data-1750-link-k':'rod',x1:_kx.toFixed(1),y1:_ky.toFixed(1),x2:_jx.toFixed(1),y2:_jy.toFixed(1),stroke:_YEL,'stroke-width':Math.max(1.4,0.20*s).toFixed(2),'stroke-linecap':'round'},root);
+            el('circle',{'data-jib':'1','data-1750-link':'1','data-1750-link-k':'pinA',cx:_kx.toFixed(1),cy:_ky.toFixed(1),r:Math.max(2.2,0.17*s).toFixed(2),fill:_YEL,stroke:_INK,'stroke-width':0.45},root);
+            el('circle',{'data-jib':'1','data-1750-link':'1','data-1750-link-k':'pinB',cx:_jx.toFixed(1),cy:_jy.toFixed(1),r:Math.max(2.2,0.17*s).toFixed(2),fill:_YEL,stroke:_INK,'stroke-width':0.45},root);
+          })();
           /* 4) 루핑 지브 러핑 마스트 + 루핑 와이어 + 백스테이 */
           if(O.luff){
             function mbar(p,q,wm){ var dx=q[0]-p[0], dy=q[1]-p[1], ln3=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/ln3*wm*0.5, ny=dx/ln3*wm*0.5;
