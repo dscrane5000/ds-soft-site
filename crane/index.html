@@ -12175,7 +12175,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var jStageIdx=(JIB_LENS&&JIB_LENS.length)?JIB_LENS.indexOf(state.jib):-1;
       /* v2.4.0 (공식 p.18·p.51 실측): T3Y 지브 힌지(파란 쐐기 뿌리)는 붐 축·격자 어댑터 중심에서 오른쪽(−v)으로 1.52 m 비켜 있다 — 다른 기종·다른 지브는 0 */
       var _t3yVShift=(model && model.id==='liebherr-ltm-11200-9-1' && String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').indexOf('t3y')===0)?-1.52:0;
-      function jibPt(u,v){ var uu=jibBaseM+u, vv=v+_t3yVShift; return [headX+uu*ca2-vv*sa2, headY+uu*sa2+vv*ca2]; }   /* v191: T3Y 는 어댑터 끝(jibBaseM)에서 지브 시작 */
+      /* v2.5.4: 지브 밑동 원점 = 붐 머리 + 어댑터 길이(jibBaseM)를 **붐 축(th)** 방향으로 — 어댑터(붐 축) 끝과 지브 밑동이 정확히 맞물린다.
+         종전엔 jibBaseM 을 지브 각도(th−jr) 방향으로 더해, 지브 각도≠0(1750 전 옵션)에서 지브 몸통이 어댑터에서 떨어져 허공에 떴다. */
+      function jibPt(u,v){ var vv=v+_t3yVShift; return [headX+jibBaseM*Math.cos(th)+u*ca2-vv*sa2, headY+jibBaseM*Math.sin(th)+u*sa2+vv*ca2]; }
       function jibQuad(a,b,d0,d1,fill,stroke,attrs){
         var pts=[[a,d0/2],[b,d1/2],[b,-d1/2],[a,-d0/2]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
         var o=attrs||{}; o.points=pts; o.fill=fill; o.stroke=stroke||'none'; o['stroke-width']=o['stroke-width']||0.9; o['stroke-linejoin']='round';
@@ -12624,7 +12626,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(u < _h1750uRed-1e-9) return 0.575;
           return 0.595;
         }
-        if(model && model.id==='liebherr-ltm-1750-9-1') return jibHalfAt(u);
+        /* v2.5.4 (정호 님 "보조 지브가 가늘게 올라가서 넓어지는데" · 공식 p20·p21·p48 실측): 1750 비-H 지브 격자 폭 = 1.55 m(반 0.775) 일정 — 밑동의 쐐기(가늘게 시작→넓어짐)는 어댑터 격자(0.20→0.775)가 그린다.
+           종전 v228 연속 테이퍼(0.72→0.29 m)는 공식 폭(1.55 m)의 절반도 안 됐다. */
+        if(model && model.id==='liebherr-ltm-1750-9-1') return 0.775;
         var narrowFrom=Math.max(0, jl-_trTop195), wideTo=narrowFrom-_trTran195;
         if(wideTo<=0) return _trNar195;
         if(u>=narrowFrom) return _trNar195;
@@ -12804,7 +12808,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       }
       /* 지브 헤드(시브) */
       if(jl>0.25 && !_h1750J){   /* v2.4.3: 1750 H 지브 8종은 머리를 공식 회색-파랑 헤드로 H 그룹에서 그린다 */
-        var jhd=_TRUSS195?(_trNar195*2.16):(jd*JIB_TIP_RATIO*1.55);   /* v195: 1750/1500 은 위 좁은 단 폭(1.22/1.18 m)에 맞춘 헤드 */
+        var jhd=_TRUSS195?((model.id==='liebherr-ltm-1750-9-1')?1.55:(_trNar195*2.16)):(jd*JIB_TIP_RATIO*1.55);   /* v195: 1500 은 위 좁은 단 폭(1.18 m) 헤드 · v2.5.4: 1750 비-H 격자 폭 1.55 m 에 맞춘 헤드 */
         var jh=[[-0.34,jhd*0.5],[0.06,jhd*0.5],[0.10,jhd*0.3],[0.10,-jhd*0.3],[0.06,-jhd*0.5],[-0.34,-jhd*0.5]]
           .map(function(q){ var p=jibPt(jl+q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
         el('polygon',{points:jh,fill:(_jibHead197||JP.main),stroke:JP.deep,'stroke-width':0.8,'stroke-linejoin':'round','data-jib':'head'},root);
@@ -12829,7 +12833,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           var _GF='none', _GL='#27a04a', _MF='#1b2229', _ME='#8f9cab';
           var _wh=Math.max(0.55,0.020*s);
           var sec=O.sec||[], M=O.M, Lb=L;
-          var hB=0.86, hT=0.72, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
+          /* v2.5.4 (정호 님 "보조 지브가 올라갈 때 처음에는 가늘게 올라가서 넓어지는데"): 공식 실측 — p24 TNH·TYVENH·TYV2ENH 밑동 0.10→0.745 · p48 TYNZF 점→0.78 · p22 TNZFH 0.65→0.785.
+             어댑터 격자는 **밑(붐 머리)이 가늘고 위(지브 밑동)가 1.55 m(반 0.775)로 넓어지는 쐐기**. 종전 0.86→0.72 는 반대(넓→가늘)였다. */
+          var hB=0.20, hT=0.775, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
           function rAt(u){ return hB+(hT-hB)*(u/M); }
           function bp2(u,v){ return boomPt(Lb+u, v); }   /* 붐 머리 기준 붐 축 좌표 */
           function P(u,v){ var q=bp2(u,v); return X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1); }
@@ -12848,16 +12854,28 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
               aline(ua, up?ra:-ra, ub, up?-rb:rb, _GL, wB, 0.95, {'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1'});
             }
             uC=u1;
-            if(si<sec.length-1){ var rj=rAt(uC)+0.05;
-              apoly([[uC-0.10,rj],[uC+0.10,rj],[uC+0.10,-rj],[uC-0.10,-rj]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
+            if(si<sec.length-1){ var rj=rAt(uC);   /* v2.5.4: 공식 p.23 — 단 경계의 띠는 노란 칼라가 아니라 흰 띠 */
+              apoly([[uC-0.09,rj],[uC+0.09,rj],[uC+0.09,-rj],[uC-0.09,-rj]], '#eef1f4', _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
             }
           }
-          apoly([[0,hB+0.10],[0.55,hB+0.04],[0.55,-(hB+0.04)],[0,-(hB+0.10)]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
-          apoly([[M-0.55,hT+0.10],[M,hT+0.10],[M,-(hT+0.10)],[M-0.55,-(hT+0.10)]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
-          /* 2) NZF 계열 — 꼭대기 왼쪽 노란 유압 실린더 */
+          /* 밑동 노란 칼라(붐 머리) — 공식 p.22·p.23 실측(밑동 폭을 따라간다) */
+          apoly([[0,rAt(0)+0.10],[0.55,rAt(0.55)+0.06],[0.55,-(rAt(0.55)+0.06)],[0,-(rAt(0)+0.10)]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
+          /* v2.5.4: 공식 p.22·p.23 — 지브 밑동(어댑터 꼭대기)에는 노란 칼라가 아니라 흰 띠(0.34 m)다. H 8종은 지브의 흰 띠, 비-H 6종은 띠 없음 */
+          if(_h1750J) apoly([[M-0.34,rAt(M-0.34)],[M,hT],[M,-hT],[M-0.34,-rAt(M-0.34)]], '#eef1f4', _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
+          /* 2) NZF 계열 — 공식 p.22(TFH)·p.23(TYVENZFH~) 실측: 유압 실린더는 격자 **왼쪽 현을 따라 세로로** 붙어 있다
+             (폭 0.36 m · 길이 1.15 m, 지브 밑동 아래 1.06~2.22 m). 위로 회색 로드가 밑동까지, 왼쪽에 회색 스풀 원(r 0.20 m)+노란 레버, 오른쪽 현에 노란 브래킷 핀.
+             v2.4.8 의 '가로 막대 + 끝 원'은 공식에 없는 모양이라 걷어낸다(정호 님 "원 부분 끝에 없던 게 생겼어"). */
           if(O.nzf){
-            apoly([[M-2.30,1.30],[M-0.30,1.30],[M-0.30,1.68],[M-2.30,1.68]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1'});
-            acirc(M-2.38,1.49,0.20,_YEL,_INK,0.4,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1'});
+            var _nzU0=M-2.22, _nzU1=M-1.06, _nzH=0.18;
+            aline(_nzU1,rAt(_nzU1)+_nzH,M-0.06,rAt(M-0.06)+_nzH,_WC,Math.max(0.55,0.022*s),0.95,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'rod'});
+            apoly([[_nzU0,rAt(_nzU0)+2*_nzH],[_nzU1,rAt(_nzU1)+2*_nzH],[_nzU1,rAt(_nzU1)],[_nzU0,rAt(_nzU0)]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'cyl'});
+            apoly([[_nzU1-0.05,rAt(_nzU1-0.05)+2*_nzH+0.04],[_nzU1+0.15,rAt(_nzU1+0.15)+2*_nzH+0.04],[_nzU1+0.15,rAt(_nzU1+0.15)-0.04],[_nzU1-0.05,rAt(_nzU1-0.05)-0.04]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'cap'});
+            var _spU=M-1.58, _spV=rAt(_spU)+1.08;
+            aline(_spU,_spV,_nzU0+0.35,rAt(_nzU0+0.35)+_nzH,_YEL,Math.max(0.8,0.07*s),1,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'lever'});
+            acirc(_spU,_spV,0.20,_pl.G||'#8b8a89',_INK,0.4,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'spool'});
+            acirc(_spU,_spV,0.07,_INK,null,0,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'spoolpin'});
+            apoly([[M-1.82,-rAt(M-1.82)-0.34],[M-1.25,-rAt(M-1.25)-0.34],[M-1.25,-rAt(M-1.25)+0.20],[M-1.82,-rAt(M-1.82)+0.20]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'brk'});
+            aline(M-1.90,-rAt(M-1.90)-0.10,_spU,_spV+0.10,_INK,Math.max(0.4,0.016*s),0.9,{'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'cable'});
           }
           /* 3) VE 5 m 꼭대기 왼쪽 편심 팔 + 작은 노란 셰이브 + 와이어 */
           var SS=(typeof h1750VeSheave==='function')?h1750VeSheave(O):null;
@@ -13116,9 +13134,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       LN(G.wireA[0][0],G.wireA[0][1],G.wireA[1][0],G.wireA[1][1],_hwc,ww,{'data-h1750-part':'wire'});
       LN(G.wireB[0][0],G.wireB[0][1],G.wireB[1][0],G.wireB[1][1],_hwc,ww,{'data-h1750-part':'wire'});
       LN(G.wireB[1][0],G.wireB[1][1],G.wireB[2][0],G.wireB[2][1],_hwc,ww,{'data-h1750-part':'wire'});
-      /* 공식처럼 후크 블록까지 와이어 2가닥(셰이브 아래에서 갈라져 블록 윗면 좌우 두 점) */
-      el('line',{x1:(sx+rr).toFixed(1),y1:(sy+rr*0.15).toFixed(1),x2:(sx+rr-0.16*s).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#dfe6ec','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
-      el('line',{x1:(sx+rr).toFixed(1),y1:(sy+rr*0.15).toFixed(1),x2:(sx+rr+0.16*s).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#dfe6ec','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
+      /* v2.5.4: 공식 p.22~24 실측 — 큰 셰이브 오른쪽 림에서 후크 블록 윗면까지 **검정 한 가닥** 수직 강선 (2가닥·연한색 와이어는 공식에 없다) */
+      el('line',{x1:(sx+rr).toFixed(1),y1:sy.toFixed(1),x2:(sx+rr).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#0d1014','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
       window.__h1750HSh={x:sx, y:sy, r:rr};
       root=_hroot;
     }
@@ -13343,7 +13360,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
        R 치수선 오른쪽 끝·노란 점선은 지브 끝 X(tipX) 가 아니라 후크 블록이 실제로 매달린 후크 중심 x(hbx0: NI 머리 _hc234, 아니면 지브 끝 셰이브 바깥 접선 _jibShX+_jibShRs)
        에서 내려온다. R 숫자(state.radius)·하중표는 바꾸지 않는다. 다른 기종·다른 지브 종류는 종전 그대로 X(tipX). */
     var _v241DimX=(model && model.id==='liebherr-ltm-11200-9-1' && jl>0 && (String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').indexOf('t3y')===0 || String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').indexOf('t7yve')===0))?hbx0:X(tipX);   /* v2.4.9: 11200 T7YVE* 4옵션 — R 점선·치수선 끝을 실제 후크 블록 중심 x(hbx0: 앞 셰이브 중심 아래)에 맞춘다 */
-    if(_h1750H) _v241DimX=hbx0;   /* v2.4.3: 1750 H 옵션 10종 — R 수직 점선·치수선 끝을 실제 후크 블록 중심 x(hbx0: H 큰 셰이브 오른 접선)에 맞춘다. R 숫자·하중표는 그대로 */
+    if(_h1750H || (model && model.id==='liebherr-ltm-1750-9-1' && jl>0)) _v241DimX=hbx0;   /* v2.4.3: 1750 H 옵션 10종 — R 수직 점선·치수선 끝을 실제 후크 블록 중심 x(hbx0)에 맞춘다(v2.5.4: 비-H 6종도 지브 팁 셰이브가 커져(반지름 0.36 m) 후크가 팁에서 0.48 m 오른쪽으로 내려오므로 같게 맞춤). R 숫자·하중표는 그대로 */
     if(!FOLD_DRAW){
     el('line',{x1:X(SLEWX),y1:Y(PIVH),x2:X(SLEWX),y2:yDim+3,stroke:'#ffd400','stroke-width':0.9,'stroke-dasharray':'2.5 2',opacity:.8,'data-dim-guide':'r','data-slew-axis':'1'},root);
     el('line',{x1:_v241DimX,y1:Y(tipY),x2:_v241DimX,y2:yDim+3,stroke:'#ffd400','stroke-width':0.9,'stroke-dasharray':'2.5 2',opacity:.8,'data-dim-guide':'r-tip'},root);
