@@ -8848,7 +8848,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       try{
         var _yt1750b=(typeof curJibType==='function')?curJibType():null;
         var _ytId1750b=String((_yt1750b&&_yt1750b.id)||state.jibType||'');
-        if(_ytId1750b.indexOf('ty')===0 && GV.yguide && (state.jib||0)>0){   /* v2.5.3: 지브 접힘(접힘) — 지브 없이 Y 가이딩 와이어만 꿈틀거리던 것. 지브 펼친 상태에서만 그린다 */
+        if(_ytId1750b.indexOf('ty')===0 && GV.yguide && ((state.jib||0)>0 || _ytId1750b==='tyh')){   /* v2.5.3: 지브 접힘(접힘) — 지브 없이 Y 가이딩 와이어만 꿈틀거리던 것. 지브 펼친 상태에서만 그린다. v2.5.8: TYH(주 붐 + Y 가이딩 35° + H 보조 붐, 지브 없음 jl=0)는 예외 — 공식 p.22 TYH 그림처럼 하부 Y 가이딩(p.27 TY 35°)과 와이어를 붐 머리부터 그린다 */
           UP_DEF.push(function(){
             /* v174 (정호 님 13:58~14:0x): 같은 노란 가이드 셰이브에서 붐 등 쪽으로 내려오는 2줄 → 붐 옆 동그란 피벗 원 근처까지 */
             var yg2=GV.yguide, whd2=yg2.wireHead||[];
@@ -11983,7 +11983,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _yty1=(typeof curJibType==='function')?curJibType():null;
       var _ytId1=String((_yty1&&_yty1.id)||state.jibType||'');
       var _GV1=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW:null;
-      if(_GV1 && _GV1.yguide && _ytId1.indexOf('ty')===0 && (state.jib||0)>0){   /* v2.5.3 (정호 님 2026-12-30 12:30 "지브를 다 접으면 와이어가 하늘로 날아가"): 지브 접힘(접힘)일 때 Y 가이딩 틀(104조각)과 와이어가 붐 위 허공에 남았으므로 지브 펙친 때만 */
+      if(_GV1 && _GV1.yguide && _ytId1.indexOf('ty')===0 && ((state.jib||0)>0 || _ytId1==='tyh')){   /* v2.5.3 (정호 님 2026-12-30 12:30 "지브를 다 접으면 와이어가 하늘로 날아가"): 지브 접힘(접힘)일 때 Y 가이딩 틀(104조각)과 와이어가 붐 위 허공에 남았으므로 지브 펙친 때만. v2.5.8 (정호 님 2026-12-30 20:37 "TYH에 Y 가이딩이 없잖아. 와이어가. 붐대를 따라 와이어가 올라가 주는 거든"): TYH 는 지브 없음(jl=0)이지만 Y 가이딩(35°) 옵션 — 공식 p.22 TYH 그림·p.27 TY 35° 실측 그대로 하부 Y 틀과 와이어(붐 머리 Y 셰이브 → Y 끝 핀, Y 끝 → 상부 뒤 앵커)를 그린다 */
         (function(){
           var YG=_GV1.yguide, PALY=_GV1.palette||{};
           var YCOL=PALY.Y||'#faa002', WCOL=PALY.LG||'#d0cece', INK='#0d1014';
@@ -13259,6 +13259,57 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       /* v204: 지브 머리 도르래 → 보조 후크 한 가닥(jibaux)도 전 제조사 제거 — 도르래·작은 보조 후크만. */
       window.__v69Hook={s:s, hbw:hbw, hbh:hbh, hk:hk, fit:hkScale, oldHbw:Math.max(8.0,Math.min(11.5,0.95*s)), x:hbx0, tipX:X(tipX), top:hbTop, bot:yBlkBot, ropeW:rw};
     }
+    /* ---------- v2.5.8 (정호 님 2026-12-30 20:43~20:47) Y 가이딩이 없는 모든 기종·옵션에 권상 와이어 한 가닥 되살림 ----------
+       "Y 가이드가 없는 것들은 한 선이라도 올라가야 되는 게 맞을 것 같아, 그지? 후크가 있는 이상." · "원붐 1단 붐대에 도르래가 있고, 보조 붐대에 하나,
+       맨 끝에 하나 있지. Y 가이딩 없는 차들은 이거를 꼭 해 줘야 돼." — 기준은 공식 LTM 1055-3.1 Hubhöhen p.5 그림: ① 상부 구조물(붐 뿌리 뒤 윈치)에서 출발 →
+       ② 붐 왼쪽(위) 모서리 바깥을 따라(1단 머리·붐 머리 셰 자리) → ③ 지브를 펼쳤으면 지브 윗현을 따라 지브 몸통 셰 → 지브 끝 셰이브 → ④ 후크 블록 꼭대기까지 한 가닥.
+       v204 이후 철거됐던 선이며 색 #dfe6ec · 굵기 max(0.42,0.016*s) (v190~v204 이전 규칙). data-hoist-wire (v204 정리 대상 [data-rope] 아님).
+       건드리지 않는 상태: 1750 H 보조 붐(TH·TYH·H 8종 — v2.5.4 검정 강선이 이미 있음) · 11200 T3Y NI 머리 · 11200 T7YVE*(2가닥 있음) · Y 가이딩(5기종 ty*, data-yguiding-keep) 상태. */
+    (function(){
+      try{
+        if(_h1750H || _v235T7H || _v234HeadNI) return;
+        if(svgEl && svgEl.querySelector('[data-yguiding-keep]')) return;
+        var HCOL='#dfe6ec', HW=Math.max(0.42,0.016*s).toFixed(2), HOF=0.10;
+        var P=[];   /* 화면 좌표 */
+        P.push([X(OFFD-1.00), Y(PIVH+0.40)]);                      /* ① 상부 구조물(붐 뿌리 뒤 윈치·데크 위) */
+        var _endU=Math.max(0.5, L-0.72);                            /* 붐 머리 블록 뒤 모서리까지 */
+        for(var _si3=0; _si3<segs.length; _si3++){
+          var _a3=segs[_si3][0], _b3=segs[_si3][1], _d3=(segD[_si3]!=null?segD[_si3]:depths[Math.min(_si3,nsec-1)]);
+          if(_a3>=_endU) break;
+          var _b3c=Math.min(_b3,_endU), _d3b=_d3*(1-0.05*(_b3c-_a3)/Math.max(0.001,_b3-_a3));
+          if(_si3===0){ var _q0=boomPt(_a3,_d3*0.50+HOF); P.push([X(_q0[0]),Y(_q0[1])]); }
+          var _q1=boomPt(_b3c,_d3b*0.50+HOF); P.push([X(_q1[0]),Y(_q1[1])]);
+        }
+        function _hpath(pts, extra){
+          var d3='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+          for(var i=1;i<pts.length;i++) d3+=' L '+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1);
+          return d3+(extra||'');
+        }
+        if(_JIBON199 && jl>0){
+          /* 지브가 펼쳐진 상태 — 붐 머리 → 지브 윗현(지브 몸통 셰 자리) → 지브 끝 셰이브 → 후크 블록 */
+          function _jpt2(u,v){ var p=[headX+jibBaseM*Math.cos(th)+u*_caH-v*_saH, headY+jibBaseM*Math.sin(th)+u*_saH+v*_caH]; return [X(p[0]),Y(p[1])]; }
+          function _jh2(u){
+            try{ if(typeof trHalf195==='function') return trHalf195(u); }catch(e){}
+            var jhd2=(typeof jd==='number'&&jd>0)?jd:(0.62*_dHead);
+            var t2=Math.max(0,Math.min(1,u/Math.max(0.001,jl)));
+            return jhd2*0.5*(1-0.60*t2);
+          }
+          var _rS=_jibShRs, _cx=_jibShX, _cy=_jibShY;
+          P.push(_jpt2(0.25, _jh2(0.25)+HOF));
+          if(jl>3){ var _mu=jl*0.5; P.push(_jpt2(_mu, _jh2(_mu)+HOF)); }
+          var _tu=Math.max(0.5, jl-0.55); P.push(_jpt2(_tu, _jh2(_tu)+HOF));
+          var _rimA=[_cx-0.7071*_rS, _cy-0.7071*_rS]; P.push(_rimA);
+          var _rimR=[_cx+_rS, _cy];
+          var _dstr=_hpath(P, ' A '+_rS.toFixed(2)+' '+_rS.toFixed(2)+' 0 0 1 '+_rimR[0].toFixed(1)+' '+_rimR[1].toFixed(1)+' L '+(hbx0).toFixed(1)+' '+(_wireEndY).toFixed(1));
+          el('path',{'data-hoist-wire':'1','data-hoist-k':'jib',d:_dstr,fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+        } else {
+          /* 지브 없음 — 붐 머리 위/뒤 모서리까지 올라온 한 가닥 + 붐 머리 아래 셰이브 → 후크 블록 수직 한 가닥 */
+          el('path',{'data-hoist-wire':'1','data-hoist-k':'boom',d:_hpath(P),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          var _sx0=_sh2x, _sy0=_sh2y+_shRs;   /* 붐 머리 아래(앞) 셰이브 아래 접선 */
+          if(_wireEndY>_sy0){ el('line',{'data-hoist-wire':'1','data-hoist-k':'drop',x1:_sx0.toFixed(1),y1:_sy0.toFixed(1),x2:(hbx0).toFixed(1),y2:(_wireEndY).toFixed(1),stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round'},root); }
+        }
+      }catch(e){}
+    })();
     /* 훅 블록 — 모두 중심선 대칭 */
     var hkg=el('g',{'data-hook':'1'},root); var pvh=root; root=hkg;
     /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
