@@ -14084,6 +14084,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         var tAX=Math.cos(tJibD?(ti.th-ti.jr):ti.th), tAY=-Math.sin(tJibD?(ti.th-ti.jr):ti.th);
         var tPX=-tAY, tPY=tAX;
         var tX0=X(ti.tipX), tY0=Y(ti.tipY);
+        /* v2.6.0a (정호 님 23:26 긴급 검수): 11200 은 반경 점선이 후크 블록 중심(_v241DimX=hbx0)으로 내려오므로, 붐대 끝 높이 상자 후보도 그 점선 기준으로 잡는다 —
+           종전엔 X(tipX) 기준이라 확대 화면에서 점선이 상자 자리 안으로 들어와 후보가 전부 막히고 상자가 화면 위로 튀었다. */
+        var tLineX=(model && model.id==='liebherr-ltm-11200-9-1')?_v241DimX:tX0;
         var tExR=0, tExB=0;
         if(elReadout && svgEl && svgEl.clientWidth>0 && svgEl.clientHeight>0){
           tExR=(elReadout.offsetWidth||150)*W/svgEl.clientWidth;
@@ -14117,8 +14120,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         var tFr=[0.50,0.42,0.58,0.34,0.66,0.26,0.74,0.18,0.82,0.10,0.90];
         for(var tfi=0; tfi<tFr.length; tfi++){
           var cyLine=tLineTop+(tLineBot-tLineTop)*tFr[tfi];
-          tC.push({cx:tX0+4+tHW/2, cy:cyLine, d:tfi*10+0});
-          tC.push({cx:tX0-4-tHW/2, cy:cyLine, d:tfi*10+1});
+          tC.push({cx:tLineX+4+tHW/2, cy:cyLine, d:tfi*10+0});
+          tC.push({cx:tLineX-4-tHW/2, cy:cyLine, d:tfi*10+1});
         }
         /* 점선 자리가 다 막히면(점선이 아주 짧을 때 등) 붐 끝 둘레 후보 */
         var tD=[8,13,19,26,34,44,56,70], tP=[0,1,-1,2,-2,3,-3];
@@ -14135,7 +14138,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(box3.l<tRail+1 || box3.r>W-3 || box3.t<3 || box3.b>groundY-2) continue;
           if(tExR>0 && box3.r>W-tExR && box3.t<tExB) continue;
           /* 붐 끝에서 지면으로 내려가는 안내선(로프·R 점선)과 겹치면 제외 */
-          if(box3.l<tX0+2 && box3.r>tX0-2 && box3.b>tY0+2) continue;
+          if(box3.l<tLineX+2 && box3.r>tLineX-2 && box3.b>tY0+2) continue;
           var tBad=false;
           for(var thi=0; thi<tHits.length; thi++){ if(_ovT({l:box3.l-1.5,t:box3.t-1.5,r:box3.r+1.5,b:box3.b+1.5}, tHits[thi])){ tBad=true; break; } }
           if(tBad) continue;
