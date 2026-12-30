@@ -4433,6 +4433,12 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     tnzfh:[[2.7,'H']], tnh:[[4,'V']], tyvenh:[[4,'V'],[5,'VE']], tyv2enh:[[4,'V'],[10,'V2'],[5,'VE']],
     tyvenzfh:[[2.7,'H'],[5,'VE']], tyv2enzfh:[[2.7,'H'],[10,'V2'],[5,'VE']], tyv23enzfh:[[2.7,'H'],[10,'V2'],[5,'V3'],[5,'VE']], tyv23e3nzfh:[[2.7,'H'],[10,'V2'],[5,'V3'],[5,'E3'],[5,'VE']]
   };
+  /* v2.5.5 (정호 님 2026-12-30 16:49): LTM 1750-9.1 어댑터 격자 단면 실측 — [h0(밑동 반폭 m), uR(반 0.775 로 넓어지는 거리 m)].
+     공식 PDF p.22·p.23·p.24·p.31·p.48·p.62·p.78·p.93·p.108 1:1 벡터·raster 실측. 밑동이 가늘게 시작해 짧은 구간에서 1.55 m(반 0.775)로 넓어지고 끝까지 1.55 m 일정(11200 t3y 와 같은 꼭짓점 구조).
+     p23 ZF 4종 0.635/1.6~2.0 · p31 TNZF 0.62/1.7 · p48 TYNZF 0.62/1.9 · p62 TN 0.59/2.3 · p78 TYVEN 0.66/1.8 · p93 TYV2EN 0.65/1.8 · p108 TYV23EN 0.63/1.6 · p22 TNZFH·TYNZFH 0.62/1.9 · p24 TNH·TYVENH·TYV2ENH 0.62~0.66/1.9 */
+  var H1750_ADP={tnzf:[0.62,1.7], tynzf:[0.62,1.9], tn:[0.59,2.3], tyven:[0.66,1.8], tyv2en:[0.65,1.8], tyv23en:[0.63,1.6],
+    tnzfh:[0.62,1.9], tynzfh:[0.62,1.9], tnh:[0.62,1.9], tyvenh:[0.66,1.9], tyv2enh:[0.66,1.9],
+    tyvenzfh:[0.635,1.6], tyv2enzfh:[0.635,1.6], tyv23enzfh:[0.635,1.6], tyv23e3nzfh:[0.61,2.0]};
   var H1750_VE={tyven:1,tyv2en:1,tyv23en:1,tyvenh:1,tyv2enh:1,tyvenzfh:1,tyv2enzfh:1,tyv23enzfh:1,tyv23e3nzfh:1};
   var H1750_NZF={tnzf:1,tynzf:1,tnzfh:1,tyvenzfh:1,tyv2enzfh:1,tyv23enzfh:1,tyv23e3nzfh:1};
   function h1750OptInfo(){ try{ if(!(model && model.id==='liebherr-ltm-1750-9-1')) return null; var t=(typeof curJibType==='function')?curJibType():null; var id=String((t&&t.id)||(state&&state.jibType)||''); if(!id) return null; var sec=H1750_SEC[id]||null; if(!sec) return {id:id, ty:t, sec:null, M:0, ve:false, nzf:false, isH:!!H1750_TYPES[id], luff:!!(t&&t.angleKind==='luff'), hasJib:false}; var M=0; for(var i=0;i<sec.length;i++) M+=sec[i][0];
@@ -12622,6 +12628,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         /* v2.4.4: 1750 H 보조 붐 지브 8종 — 공식 p.22~24 실측 단면 폭: 아래 파랑 1.55 m(반 0.775) · 회색 띠 1.15 m(0.575) · 위 빨강 1.19 m(0.595) — 머리(아래 1.19 → 위 1.52 m)와 폭이 맞물린다.
            (비-H 1750 지브는 v228 정호 님 지시대로 연속 테이퍼 그대로) */
         if(_h1750J){
+          /* v2.5.5: H 루핑 3종(TNH·TYVENH·TYV2ENH) 공식 p.24 — 파랑 몸통은 지브 밑동(어댑터 끝)에서 반 0.11 m 로 시작해 7.2 m 동안 0.775(1.55 m)로 넓어진다 */
+          if(_h1750IsN && u < 7.2-1e-9) return 0.11+(0.775-0.11)*Math.max(0,u)/7.2;
           if(u < _h1750uBlue-1e-9) return 0.775;
           if(u < _h1750uRed-1e-9) return 0.575;
           return 0.595;
@@ -12691,6 +12699,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(_h1750J){
             /* v2.4.4: H 지브 8종 — 파랑(0.775) → 띠(0.575) → 빨강(0.595) 계단 폭 (공식 p.22~24 실측) */
             _ups=[[0,trHalf195(0)]];
+            if(_h1750IsN && jl>7.25) _ups.push([7.2,0.775]);
             if(_h1750uBlue>0.05 && _h1750uBlue<jl-0.05){ _ups.push([_h1750uBlue,trHalf195(_h1750uBlue-0.01)]); _ups.push([_h1750uBlue,trHalf195(_h1750uBlue+0.01)]); }
             if(_h1750uRed>0.05 && _h1750uRed<jl-0.05){ _ups.push([_h1750uRed,trHalf195(_h1750uRed-0.01)]); _ups.push([_h1750uRed,trHalf195(_h1750uRed+0.01)]); }
             _ups.push([jl,trHalf195(jl)]);
@@ -12707,7 +12716,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(_h1750J){
             /* v2.4.4: H 지브 8종 — 공식 색 블록(아래 파랑 · 회색 띠 · 위 빨강)을 구간별 단순 사각형으로 채운다(계단 겹침 없음) */
             function _hfPts(a,b,h){ return [[a,h],[b,h],[b,-h],[a,-h]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' '); }
-            if(_h1750uBlue>0.05) el('polygon',{points:_hfPts(0,Math.min(_h1750uBlue,jl),0.775),fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+            if(_h1750uBlue>0.05){
+              var _ubB=Math.min(_h1750uBlue,jl);
+              if(_h1750IsN && _ubB>7.2){
+                var _wpB=[[0,0.11],[7.2,0.775],[_ubB,0.775],[_ubB,-0.775],[7.2,-0.775],[0,-0.11]].map(function(q){ var p=jibPt(q[0],q[1]); return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
+                el('polygon',{points:_wpB,fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1','data-1750-nwedge':'1'},root);
+              } else el('polygon',{points:_hfPts(0,_ubB,0.775),fill:_H1750_BLUE,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
+            }
             var _bEnd=Math.min(_h1750uRed, jl-1.4);
             if(_bEnd>_h1750uBlue+0.15) el('polygon',{points:_hfPts(_h1750uBlue,_bEnd,0.575),fill:_H1750_BAND,'fill-opacity':0.92,stroke:'#0d1014','stroke-width':Math.max(0.3,0.022*s),'data-jib':'1','data-jib-collar':'1','data-jib-stage':'1'},root);
             if(_h1750uRed<jl-0.05) el('polygon',{points:_hfPts(_h1750uRed,jl,0.595),fill:_H1750_RED,'fill-opacity':0.85,stroke:'none','data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1'},root);
@@ -12833,19 +12848,23 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           var _GF='none', _GL='#27a04a', _MF='#1b2229', _ME='#8f9cab';
           var _wh=Math.max(0.55,0.020*s);
           var sec=O.sec||[], M=O.M, Lb=L;
-          /* v2.5.4 (정호 님 "보조 지브가 올라갈 때 처음에는 가늘게 올라가서 넓어지는데"): 공식 실측 — p24 TNH·TYVENH·TYV2ENH 밑동 0.10→0.745 · p48 TYNZF 점→0.78 · p22 TNZFH 0.65→0.785.
-             어댑터 격자는 **밑(붐 머리)이 가늘고 위(지브 밑동)가 1.55 m(반 0.775)로 넓어지는 쐐기**. 종전 0.86→0.72 는 반대(넓→가늘)였다. */
-          var hB=0.20, hT=0.775, wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
-          function rAt(u){ return hB+(hT-hB)*(u/M); }
+          /* v2.5.5 (정호 님 2026-12-30 16:49 "처음에 가늘고 살짝 넓어졌다가 넓은 데로 가잖아. 근데 이번 거는 끝에서부터 쭉 가늘어졌어"):
+             공식 어댑터 격자는 밑동(붐 머리)이 가늘게(h0) 시작해 짧은 구간 uR 안에 반 0.775(1.55 m)로 넓어지고 그 위 끝까지 1.55 m 일정 — 11200 t3y(1.60→2.2 m 위 1.90→1.94 일정)와 같은 꼭짓점 구조.
+             v2.5.4 의 밑 0.20→위 0.775 전체 선형 쐐기는 정호 님 말을 오해한 것(화면에서 끝까지 쭉 가늘어져 보였다). 옵션별 실측 h0·uR 은 H1750_ADP. */
+          var _adp=H1750_ADP[O.id]||[0.62,1.9];
+          var hB=_adp[0], hT=0.775, uR=Math.max(0.4,Math.min(_adp[1], M*0.9)), wA=Math.max(0.9,0.075*s), wB=Math.max(0.55,0.045*s);
+          function rAt(u){ return (u<uR)?(hB+(hT-hB)*(Math.max(0,u)/uR)):hT; }
           function bp2(u,v){ return boomPt(Lb+u, v); }   /* 붐 머리 기준 붐 축 좌표 */
           function P(u,v){ var q=bp2(u,v); return X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1); }
           function apoly(pts,fill,stroke,sw,attrs){ var o={points:pts.map(function(q){return P(q[0],q[1]);}).join(' '),fill:fill,stroke:stroke||'none','stroke-width':(sw==null?0.5:sw),'stroke-linejoin':'round'}; if(attrs) for(var k in attrs) o[k]=attrs[k]; return el('polygon',o,root); }
           function aline(u1,v1,u2,v2,stroke,w,op,attrs){ var p=bp2(u1,v1), q=bp2(u2,v2), o=attrs||{}; o.x1=X(p[0]).toFixed(1); o.y1=Y(p[1]).toFixed(1); o.x2=X(q[0]).toFixed(1); o.y2=Y(q[1]).toFixed(1); o.stroke=stroke; o['stroke-width']=(w==null?0.55:w); o.opacity=(op==null?1:op); o['stroke-linecap']='round'; return el('line',o,root); }
           function acirc(u,v,r,fill,stroke,sw,attrs){ var q=bp2(u,v), o=attrs||{}; o.cx=X(q[0]).toFixed(1); o.cy=Y(q[1]).toFixed(1); o.r=Math.max(1.0,r*s).toFixed(2); o.fill=fill; if(stroke){ o.stroke=stroke; o['stroke-width']=(sw==null?0.5:sw); } return el('circle',o,root); }
           /* 1) 초록 격자 어댑터 (11200 기준) — v2.5.2: 연한 초록 면(#a9dca4) 걷어내고 면 없음 + 진한 초록 격자선 #27a04a */
-          apoly([[0,hB],[M,hT],[M,-hT],[0,-hB]], _GF, _GL, 0.5, {'data-jib':'1','data-jib-adapter':'1'});
-          aline(0,hB,M,hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
-          aline(0,-hB,M,-hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
+          apoly([[0,hB],[uR,hT],[M,hT],[M,-hT],[uR,-hT],[0,-hB]], _GF, _GL, 0.5, {'data-jib':'1','data-jib-adapter':'1'});
+          aline(0,hB,uR,hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
+          aline(uR,hT,M,hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
+          aline(0,-hB,uR,-hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
+          aline(uR,-hT,M,-hT,_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1'});
           var uC=0;
           for(var si=0; si<sec.length; si++){
             var sl=sec[si][0], u0=uC, u1=uC+sl, nH=Math.max(2, Math.round(sl/1.15));
