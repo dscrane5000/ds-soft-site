@@ -11595,8 +11595,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                    · 노란 V 스트럿 꼭짓점 핀 Vp (−7.30,6.15) → 격자 왼쪽 현 (−2.94,2.39)·(−8.43,1.37) · 실린더 (−1.85,2.35)→(−0.4,4.2) + 로드 (1.3,6.4)
                    · 셰이브 S1 (−12.78,6.95) r .44 · S2 (−25.01,10.41) V2N3 / (−15.34,10.94) V1N3 / (−12.70,11.80) V2N / (−13.57,10.82) V1N */
                 var _tg=(typeof t3yGeo==='function')?t3yGeo():null;
+                var _s1anc=(_tidY==='t3yven')?[-7.35,6.0]:(_tidY==='t3yven3')?[-7.55,6.05]:(_tidY==='t3yv2ven')?[-7.17,5.8]:[-7.10,6.02];   /* v2.7.7: 공식 p.18 fig2·3·4·5 노란 V 스트럿 꼭짓점 핀 실측 — 노란 지지대(S1) 시작점 */
                 var _yu = _tg
-                  ? {armU:_tg.pins.armU, midU:_tg.pins.midU, armL:_tg.pins.armL, midL:_tg.pins.Vp, S1:_tg.pins.S1, S2:_tg.pins.S2,
+                  ? {armU:_tg.pins.armU, midU:_tg.pins.midU, armL:_tg.pins.armL, midL:_tg.pins.Vp, S1:_tg.pins.S1, S2:_tg.pins.S2, s1anc:_s1anc,
                      arm0:_tg.up[0], armL0:_tg.lo[0], kinkDu:(_v2Y?-0.5:1.7), kinkV:(_v2Y?6.45:5.35), endDu:0.92, endV:1.09, thDu:-1.51, thV:1.20}
                   : (_v2Y
                     ? {armU:[1.60,12.42], midU:[0.50,7.08], armL:[-11.62,9.76], midL:[-8.92,7.36], S1:[-13.24,4.36], S2:[-14.17,9.16],
@@ -11615,20 +11616,12 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 var _shR3=Math.max(0.24*_dHd3, Math.min(0.9/s, 0.5*_dHd3));
                 var _rS3px=Math.max(1.4, _shR3*s), _rS=_rS3px/s;
                 var _S1old=S1, _S2old=S2;
-                var _t1j=[LSH[0]-(Lb+jibBaseM), LSH[1]+1.52];
-                var _k1g=Math.sqrt((_S1old[0]-_pML[0])*(_S1old[0]-_pML[0])+(_S1old[1]-_pML[1])*(_S1old[1]-_pML[1]));
-                var _d1x=_t1j[0]-_pML[0], _d1y=_t1j[1]-_pML[1], _d1l=Math.sqrt(_d1x*_d1x+_d1y*_d1y)||1;
-                var _k1c=Math.min(_k1g, 0.80*_d1l);
-                S1=[_pML[0]+_d1x/_d1l*_k1c, _pML[1]+_d1y/_d1l*_k1c];
-                var _cwPts=_n3Y?[[-6.85,4.40],[-7.72,4.56],[-7.26,4.96]]:[[-6.85,4.40],[-7.72,4.56],[-7.26,4.96],[-8.30,4.10]];
-                var _cwCx=0, _cwCy=0; for(var _ci3=0;_ci3<_cwPts.length;_ci3++){ _cwCx+=_cwPts[_ci3][0]; _cwCy+=_cwPts[_ci3][1]; } _cwCx/=_cwPts.length; _cwCy/=_cwPts.length;
-                var _armLw=boomPt(Lb+jibBaseM+_pAL[0], _pAL[1]-1.52);
-                var _k2g=Math.sqrt((_S2old[0]-_pAL[0])*(_S2old[0]-_pAL[0])+(_S2old[1]-_pAL[1])*(_S2old[1]-_pAL[1]));
-                var _d2x=_cwCx-_armLw[0], _d2y=_cwCy-_armLw[1], _d2l=Math.sqrt(_d2x*_d2x+_d2y*_d2y)||1;
-                var _k2c=Math.min(_k2g, 0.80*_d2l);
-                var _s2W=[_armLw[0]+_d2x/_d2l*_k2c, _armLw[1]+_d2y/_d2l*_k2c];
-                (function(){ var _ca3=Math.cos(th), _sa3=Math.sin(th), _dx3=_s2W[0]-OFFD, _dy3=_s2W[1]-PIVH;
-                  S2=[_dx3*_ca3+_dy3*_sa3-(Lb+jibBaseM), -_dx3*_sa3+_dy3*_ca3+1.52]; })();
+                /* v2.7.7 (정호 님 2026-12-31 12:47 "아래 팔 각도가 다르고 노란 지지대가 붐 쪽으로 길게 뻗어 있다" · 14:18 동그라미 "실측해 똑같이"):
+                   Y 브라켓은 붐에 고정된 강체다 — 두 노란 도르래(오른쪽 S1·왼쪽 S2)를 공식 p.18 실측 핀 그대로(Y 좌표계 고정) 둔다.
+                   · S1(오른쪽, 위 점선 지지대 끝): fig2 (−12.65,7.25) · fig3 (−13.33,6.90) · fig4 (−12.63,6.78) ← v2.7.2 동적 계산(Vp 에서 LSH 쪽 4.41 m)은 S1 을 1.6~2 m 붐 쪽으로 밀어 놓았다.
+                   · S2(왼쪽, 아래 팔 끝 armL 에 매달림): fig2 (−13.59,10.85) · fig3 (−15.38,10.81) · fig4 (−12.71,11.80) — armL (−11.09,11.05) 에서 (−2.50,−0.20) (붐 축 따라) 2.51 m.
+                   v2.7.2 의 동적 지지대(_k1g/_k2g/_cwPts) 계산은 쓰지 않는다. */
+                S1=_S1old; S2=_S2old;
                 if(_tg){
                   J.poly(_tg.up, Y4, INK, 0.55, {'data-y-arm':'1','data-y-arm-k':'upper'});
                   J.poly(_tg.lo, Y4, INK, 0.55, {'data-y-arm':'1','data-y-arm-k':'lower'});
@@ -11651,7 +11644,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 J.circ(_pAL[0],_pAL[1], Math.max(1.2,0.30*s), Y4, INK, 0.5, {'data-y-pin':'1','data-y-pin-k':'armL'});
                 J.circ(_pML[0],_pML[1], Math.max(1.0,0.24*s), Y4, INK, 0.5, {'data-y-pin':'1','data-y-pin-k':'midL'});
                 /* v2.7.2: 유동 지지대(노란 한 줄, 핀 → 도르래 중심 — 와이어와 일직선) + 도르래 원(반지름 _shR, 붐 끝 셰이브와 같게 · 검은 핀은 그보다 작게) */
-                J.line(_pML[0],_pML[1], S1[0],S1[1], Y4, Math.max(0.9,0.055*s), 0.98, {'data-y-strut-head':'1','data-y-strut-k':'S1'});
+                J.line(_s1anc[0],_s1anc[1], S1[0],S1[1], Y4, Math.max(0.9,0.055*s), 0.98, {'data-y-strut-head':'1','data-y-strut-k':'S1'});
+                J.circ(_s1anc[0],_s1anc[1], Math.max(0.8,0.16*s), Y4, INK, 0.5, {'data-y-pin':'1','data-y-pin-k':'strV'});
                 J.line(_pAL[0],_pAL[1], S2[0],S2[1], Y4, Math.max(0.9,0.055*s), 0.98, {'data-y-strut-head':'1','data-y-strut-k':'S2'});
                 J.circ(S1[0],S1[1], _rS3px, Y4, INK, 0.55, {'data-y-sheave':'1','data-y-sheave-k':'topA'});
                 J.circ(S1[0],S1[1], Math.max(0.5,Math.min(_shR3*0.30*s,1.2)), INK, null, 0, {'data-y-sheave-pin':'1'});
@@ -11700,13 +11694,15 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                    · T3YVEN3 p.18 fig3 · T3YV2VEN3 fig5 = 카운터웨이트로 4가닥: S2(topB) 림 3가닥(왼 림 2 · 오른 림 1) + Vp 1가닥
                      · S2 왼 림 → x −8.71(1494.8 px) · −7.64(1516.8) / S2 오른 림 → −7.22(1525.5) / Vp → −6.75(1535.2)
                    예전처럼 한 점에 모으지 않고 가닥마다 제 정위치(적층 위 x)로 따로 내려보낸다. */
+                /* v2.7.7 (정호 님 2026-12-31 14:28~14:30 "그게 노란에서 한 가닥으로 내려오다가 두 가닥으로 갈라지잖아. 그게 필요가 없어. 한 가닥만 내려오면 되는 거야" — p.18 fig2 동그라미 = 왼쪽 노란 셰이브 왼 림의 짝 cw1·cw2):
+                   왼 림의 짝 중 안쪽 cw2(−7.67 / N3 −7.64) 삭제 — 안쪽을 남기면 오른 림 cw3(−7.65 / −7.22)와 웨이트에서 한 점으로 겹쳐 보이므로 바깥 cw1 을 남긴다.
+                   · T3YVEN·T3YV2VEN: cw1(−8.82)·cw3(−7.65)·cw4(−7.11)·vpCW(−6.71)·권상 = 5가닥
+                   · T3YVEN3·T3YV2VEN3: cw1(−8.71)·cw3(−7.22)·vpCW(−6.75) = 3가닥 */
                 if(_n3Y){
                   _cwLine(s2w, [-8.71,4.10], 'cw1');
-                  _cwLine(s2w, [-7.64,4.56], 'cw2');
                   _cwLine(s2w, [-7.22,4.96], 'cw3');
                 } else {
                   _cwLine(s2w, [-8.82,4.10], 'cw1');
-                  _cwLine(s2w, [-7.67,4.56], 'cw2');
                   _cwLine(s2w, [-7.65,4.40], 'cw3');
                   _cwLine(s2w, [-7.11,4.96], 'cw4');
                 }
@@ -12707,8 +12703,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             /* v2.7.5 (정호 님 2026-12-31 10:52 캡처 흰 X — "그거 필요 없는 선이고 내가 흰선으로 해 놓은 거 있잖아. 거까지만 닦아 놓은 거고"):
                v2.5.9 의 ridge0(붐 머리 L+0.10,0.85 → 지브 뿌리 0.25,jd*0.5+0.10 — 초록 T3 어댑터 격자를 가로질러 파란 지브 뿌리로 넘어가던 선)만 삭제.
                지브 위 윗현을 따라 머리까지 가는 ridgeA·ridgeB 는 그대로 둔다. */
-            var u0=0.25, v0=jd*0.5+0.10;
-            nWire(u0, v0, T1[0], T1[1], 'ridgeA');
+            /* v2.7.7 (정호 님 14:20~14:30): ridgeA(지브 뿌리 0.25 → NM 머리 셰이브) 삭제 — 권상 한 가닥(hoist 'boom' = 웨이트 → 지브 뿌리)은 지브 뿌리에서 끝나고,
+               지브 위로는 toHead·topLeg 두 가닥만 올라간다. NM 머리 셰이브 위 ridgeB → headA/headB → hookR 후크 선은 그대로. */
             nWire(T1[0], T1[1], T2[0], T2[1], 'ridgeB');
           })();
           nWire(_g0+2.64,1.31, _g0+3.95,-0.33, 'headA');
@@ -13579,10 +13575,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           if(!_tsW){ return; }
           var _nmL=_tsW.nmL, _nmR=_tsW.nmR; _rn=_tsW.r;
           P.push(_jpl(0.25, _jh2(0.25)+HOF));
-          if(jl>3){ var _mu2=jl*0.5; P.push(_jpl(_mu2, _jh2(_mu2)+HOF)); }
-          var _aL=Math.atan2(P[P.length-1][1]-_nmL[1], P[P.length-1][0]-_nmL[0]);
-          var _rimL=[_nmL[0]+_rn*Math.cos(_aL), _nmL[1]+_rn*Math.sin(_aL)]; P.push(_rimL);
+          /* v2.7.7 (정호 님 2026-12-31 14:20~14:30 "그 래티스 지브에서 끝나는 거야. Y 브라켓하고 그 속 들어가는데 거기서 끝난다고" · "지브까지는 2가닥" · "붐대에 바짝 붙여 올라가는 건 없는 거야"):
+             공식 p.18 fig2·fig4 — 웨이트에서 올라온 권상 한 가닥은 래티스 지브 유입부(지브 뿌리, Y 브라켓 두 팔이 모이는 점)에서 끝난다.
+             v2.7.6 처럼 지브 윗현을 따라 중간(×) → 머리 셰이브 rim 까지 이어 붙여 세 번째 가닥처럼 보이게 하지 않는다. */
           el('path',{'data-hoist-wire':'1','data-hoist-k':'jib',d:_hpath(P),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          var _midP=(jl>3)?_jpl(jl*0.5, _jh2(jl*0.5)+HOF):P[P.length-1];
+          var _aL=Math.atan2(_midP[1]-_nmL[1], _midP[0]-_nmL[0]);
+          var _rimL=[_nmL[0]+_rn*Math.cos(_aL), _nmL[1]+_rn*Math.sin(_aL)];
           var _wj=[]; _wj.push(_rimL); var n5=Math.max(3,Math.ceil(Math.PI/0.35));
           for(var i=1;i<=n5;i++){ var a=_aL + (Math.PI*(i/n5)); _wj.push([_nmL[0]+_rn*Math.cos(a), _nmL[1]+_rn*Math.sin(a)]); }
           var _rimL2=_wj[_wj.length-1];
