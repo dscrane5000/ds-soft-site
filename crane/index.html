@@ -11693,11 +11693,26 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 var s1w=boomPt(Lb+jibBaseM+S1[0], S1[1]-1.52), s2w=boomPt(Lb+jibBaseM+S2[0], S2[1]-1.52);
                 function _cwLine(sw, an, k){ var cdx=an[0]-sw[0], cdy=an[1]-sw[1], cd=Math.sqrt(cdx*cdx+cdy*cdy)||1;
                   wln(sw[0]+cdx/cd*_rS, sw[1]+cdy/cd*_rS, an[0], an[1], {'data-y-wire':'1','data-y-wire-k':k}); }
-                /* v2.3.4: 공식 p.18 은 카운터웨이트 4가닥 모두 S2(왼쪽 셰이브) 림에서 내려온다 — S1 에서 내려가던 cw1 을 S2 로 */
-                _cwLine(s2w, [-6.85,4.40], 'cw1');
-                _cwLine(s2w, [-7.72,4.56], 'cw2');
-                _cwLine(s2w, [-7.26,4.96], 'cw3');
-                if(!_n3Y) _cwLine(s2w, [-8.30,4.10], 'cw4');   /* v2.3.9: 공식 p.18 N3(T3YVEN3·T3YV2VEN3)는 S2 → 카운터웨이트 3가닥 */
+                /* v2.7.6 (정호 님 2026-12-31 12:40~13:09 "웨이트로만 6가닥이야" · "그 한 가닥, 한 가닥을 정위치를 잡아서 가라고"):
+                   공식 p.18 벡터 실측(1 m = 20.66 px, 카운터웨이트 적층 x −8.86~−5.06 기준) 그대로 —
+                   · T3YVEN p.18 fig2 · T3YV2VEN fig4 = 카운터웨이트로 6가닥: S2(topB) 림 4가닥(왼 림 2 · 오른 림 2) + Vp 1가닥(vpCW) + 권상 와이어(붐 머리 → 윈치) 1가닥
+                     · S2 왼 림 → x −8.82(891.2 px) · −7.67(913.3) / S2 오른 림 → −7.65(913.7) · −7.11(924.1) / Vp → −6.71(931.7) / 권상 윈치 → −6.66(932.7)
+                   · T3YVEN3 p.18 fig3 · T3YV2VEN3 fig5 = 카운터웨이트로 4가닥: S2(topB) 림 3가닥(왼 림 2 · 오른 림 1) + Vp 1가닥
+                     · S2 왼 림 → x −8.71(1494.8 px) · −7.64(1516.8) / S2 오른 림 → −7.22(1525.5) / Vp → −6.75(1535.2)
+                   예전처럼 한 점에 모으지 않고 가닥마다 제 정위치(적층 위 x)로 따로 내려보낸다. */
+                if(_n3Y){
+                  _cwLine(s2w, [-8.71,4.10], 'cw1');
+                  _cwLine(s2w, [-7.64,4.56], 'cw2');
+                  _cwLine(s2w, [-7.22,4.96], 'cw3');
+                } else {
+                  _cwLine(s2w, [-8.82,4.10], 'cw1');
+                  _cwLine(s2w, [-7.67,4.56], 'cw2');
+                  _cwLine(s2w, [-7.65,4.40], 'cw3');
+                  _cwLine(s2w, [-7.11,4.96], 'cw4');
+                }
+                /* v2.7.6: leg(midU → Vp)의 아래 끝 Vp 에서 카운터웨이트 적층 위로 곧장 내려가는 한 가닥 — 공식 p.18 fig2 (986.1,3876.1)→(931.7,4988.1) · fig3 (1585.0,3844.8)→(1535.2,4989.4) */
+                var _vpw=boomPt(Lb+jibBaseM+_pML[0], _pML[1]-1.52);
+                wln(_vpw[0], _vpw[1], (_n3Y?-6.75:-6.71), 4.40, {'data-y-wire':'1','data-y-wire-k':'vpCW'});
               } else {
                 /* 지브 접힘(T3Y 주 붐) — v2.3.3 (공식 p.42 실측 · 1 m=6.94 pt · 붐 86°) · v2.4.5 아래 두 와이어의 아래 끝을 상부 고정점으로:
                    · 붐 머리 왼쪽에 노란 Y 가이딩 머리 셰이브(HS) 하나
@@ -13475,11 +13490,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* LTM 11200-9.1 v2.5.9: Y 가이딩(T3Y·T7Y) 상태에서도 다 그린다 — T7YVE*(2가닥 있음)·T3Y NI 머리(2가닥 있음)만 그쪽에 맡긴다 */
           if(_v235T7H) return;
           if(_v234HeadNI){
-            /* T3Y*3·jl>=95.5 NI 머리 상태: 붐 쪽 권상 경로만 그린다 — 지브 윗현은 T3Y 블록의 ridge0·ridgeA 가 이어 받는다 */
+            /* T3Y*3·jl>=95.5 NI 머리 상태: 붐 쪽 권상 경로만 그린다 — 지브 윗현은 T3Y 블록의 ridgeA 가 이어 받는다 */
             var HCOL0='#dfe6ec', HW0=Math.max(0.42,0.016*s).toFixed(2);
-            /* v2.6.0 (정호 님 22:42·22:47): 권상 와이어는 윈치에서 붐 머리(어댑터 꼭대기 연결점)까지 붐을 타지 않고 곧장 직선 한 가닥 */
+            /* v2.7.6 (정호 님 2026-12-31 12:40 "후크에서 권상 와이어가 바로 내려가야지. 그 웨이트까지 쭉 내려가야 돼" · "붐 머리에서 끊기지 않고"):
+               v2.6.0 의 끝점 boomPt(L+0.10, 0.85)(붐 머리)까지에서 끊지 않고 지브 뿌리 ridgeA 시작점 jibPt(0.25, jd*0.5+0.10) 까지 한 직선으로 잇는다 —
+               윈치 → 지브 뿌리(ridgeA) → ridgeB → headA/headB → hookR 후크 한 가닥이 끊김 없이 이어진다(공식 p.18 fig2 권상 (1123.0,3755.2)→(932.7,4987.1)). */
             var P0=[[X(OFFD-6.37), Y(PIVH+2.56)]];
-            var _qA0=boomPt(L+0.10,0.85); P0.push([X(_qA0[0]),Y(_qA0[1])]);
+            var _qA0=boomPt(L+jibBaseM+0.25, jd*0.5+0.10-1.52); P0.push([X(_qA0[0]),Y(_qA0[1])]);
             var _dstr0='M '+P0[0][0].toFixed(1)+' '+P0[0][1].toFixed(1);
             for(var i=1;i<P0.length;i++) _dstr0+=' L '+P0[i][0].toFixed(1)+' '+P0[i][1].toFixed(1);
             el('path',{'data-hoist-wire':'1','data-hoist-k':'boom',d:_dstr0,fill:'none',stroke:HCOL0,'stroke-width':HW0,'stroke-linecap':'round','stroke-linejoin':'round'},root);
