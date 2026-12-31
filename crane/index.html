@@ -11661,15 +11661,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                    · toHead  : midU 핀 → 지브 머리 (T3YVEN3 실측 69.84,1.84 @ jl 71 → jl−1.10 · V2 119.46,1.29 @ 119 → jl−0.45)
                    · topLeg  : armU 핀 → 회색 리듀서 위 꺾임 → NM 끝 (T3YVEN3 34.74,5.35→59.21,1.45 / V2 48.98,6.46→85.99,1.05)
                    · leg     : midU ↔ midL · rearLeg : armL ↔ armU (p.18 실측) */
-                J.line(_pMU[0],_pMU[1], _jlY+_yu.thDu, _yu.thV, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toHead'});
+                /* v2.7.4 (정호 님 2026-12-31 10:08~10:13 "Y 가이드 위 팔 노란 핀들에서 와이어가 끝나고, 파란 지브 위로 올라가는 선은 없다" · "보조 지브 위로 올라가는 건 필요 없는 선"):
+                   toHead(midU 핀 → 지브 머리) 삭제 — 공식 p.18 확대 캡처에 파란 지브 위로 올라가는 가이딩 선이 없다. 와이어는 Y 가이드에서 끝난다. */
                 var _kx=uGrey+_yu.kinkDu, _kxv=_yu.kinkV;
                 /* v2.3.9: topLegB 끝을 NM 머리 왼쪽 셰이브(nmL) rim 위로 정확히 (공식 p.18: kink→nmL rim) */
                 var _nmC=[(_n3Y? uGrey+2+yNM+1.20 : uGrey+2+yNM+0.55), (_n3Y? 0.92 : 0.66)], _nmR=(_n3Y? 0.36 : 0.27);
                 var _ndu=_nmC[0]-_kx, _ndv=_nmC[1]-_kxv, _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
                 var _ex=_nmC[0]-_ndu/_ndl*_nmR, _exv=_nmC[1]-_ndv/_ndl*_nmR;
-                J.line(_pAU[0],_pAU[1], _kx,_kxv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
-                J.line(_kx,_kxv, _ex,_exv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegB'});
-                J.line(_kx,_kxv, _kx,-0.92, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegC'});   /* v2.3.9: 공식 p.18 — kink→지브 오른쪽 현 */
+                /* v2.7.4 (정호 님 2026-12-31 10:10~10:13 "거기서 꺾여서 붙고 있는 데까지 쭉 올라갔잖아" · "Y 가이드 맨 밑둥, 격자 보조 지브 거기까지만 딱 가는 거야"):
+                   topLeg(armU 핀 → 지브 위 꺾임점) · topLegB(꺾임점 → NM 셰이브 rim) · topLegC(꺾임점 → 지브 오른쪽 현) 삭제 —
+                   공식 p.18(2026-12-31 10:08 캡처)에서는 Y 가이드 위 팔 핀들에서 와이어가 끝나고 파란 지브 위로 올라가는 선이 없다(midU 핀에는 짧은 실린더 로드만). 펼침·접힘 모두. */
                 J.line(_pMU[0],_pMU[1], _pML[0],_pML[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'leg'});
                 J.line(_pAL[0],_pAL[1], _pAU[0],_pAU[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'rearLeg'});
                 /* v2.7.2: armL→S2 · Vp→S1 흰 와이어(midLeg·armS2)는 위 노란 유동 지지대(data-y-strut-head)로 바뀌었다 — Y 프레임 부품은 그대로, 도르래에 닿는 두 줄만 유동 지지대 */
@@ -11819,11 +11820,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* 앵커 받침 */
           el('line',{'data-y-anchor':'1',x1:X(anc[0]).toFixed(1),y1:Y(anc[1]).toFixed(1),x2:X(anc[0]).toFixed(1),y2:Y(anc[1]-0.40).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
           el('circle',{'data-y-anchor':'1',cx:X(anc[0]).toFixed(1),cy:Y(anc[1]).toFixed(1),r:Math.max(1.0,0.06*s),fill:WCOL},root);
-          /* 앵커→붐 머리 셰이브 — 붐 등 따라 올라가는 선 1가닥(상부·붐 위 레이어) · T7YVE* 는 공식 도면에 없어 뺀다(v2.3.7) */
-          if(!isT7VE) UP_DEF.push(function(){
-            var sq=boomPt(shuv[0], shuv[1]-0.22);
-            el('line',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':'downA',x1:X(ancD[0]).toFixed(1),y1:Y(ancD[1]).toFixed(1),x2:X(sq[0]).toFixed(1),y2:Y(sq[1]).toFixed(1),stroke:WCOL,'stroke-width':wh,opacity:0.95,'stroke-linecap':'round'},root);
-          });
+          /* v2.7.4 (정호 님 2026-12-31 10:01 "그 카운트웨이트에서 한 가닥만 끼고 올라가야 되는데 두 가닥이 같잖아. 그게 잘못됐다는 얘기야."):
+             T7Y 의 Y 가이딩 downA(카운터웨이트 윗면 ancD → Y 도르래) 삭제 — 공식 p.27 T7Y 도면에서 카운터웨이트 윗면에서 올라가는 선은 권상 와이어 한 가닥뿐이고,
+             Y 가이딩은 붐 뿌리 쪽 Y 팔 → 붐 머리 셰이브 두 가닥(headA·headB) + Y 팔 → 붐 피벗 쪽 뒤 앵커 한 가닥(rear) 뿐이다.
+             (T3Y 의 headDown/toWinch · T7YVE* 는 공식 도면 근거가 따로 있어 건드리지 않는다.) */
           }
           if(!isT3 && isT3Jib){
           /* v186 (정호 님 지시): T3Y 계열 — 공식 p.46 T3YVEN3 실측, 붐 머리 L 기준 du(붐축 전방)·v(등 쪽 +) 좌표.
@@ -13508,9 +13508,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           for(var i=1;i<pts.length;i++) d3+=' L '+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1);
           return d3+(extra||'');
         }
-        if((_is112 || _is175) && _HEAD190){   /* v2.7.2: 1750 접힘 머리도 11200 v2.7.0 식 — 셰이브 2개를 감아 후크 블록 2가닥 루프로 내려온다 */
+        if((_is112 || _is175) && _HEAD190){   /* v2.7.4 (정호 님 2026-12-31 09:57·10:01): 1750 접힘 머리도 같은 한 손 후크 구조 — 후크 블록으로는 한 가닥만 내려온다 */
           /* ---------- v2.5.9 (정호 님 21:51): 11200 주 붐 머리 권상 와이어 — 공식 p.16 T7 · p.42 T3Y 실측 ----------
-             붐 왼쪽(위) 모서리 → 뒤(위) 셰이브 왼쪽 림 → 셰이브 위를 감아 앞(아래) 셰이브 → 앞 셰이브 오른쪽 접선에서 수직 하강 → 후크 블록 → 왼쪽 접선으로 올라와 같은 셰이브에 매달림(2가닥 루프) */
+             붐 왼쪽(위) 모서리 → 뒤(위) 셰이브 왼쪽 림 → 셰이브 위를 감아 앞(아래) 셰이브 → 앞 셰이브 오른쪽(바깥) 접선에서 수직 하강 → 후크 블록 꼭대기 (한 가닥)
+             v2.7.4 (정호 님 09:57 "후크로 가는 거는 한 가닥이어야 돼. 왜냐면 리브헤르는 도면에 후크가 하나야. 하나라 한 가닥."): v2.5.9~v2.7.3 의 2가닥 루프에서
+             되돌아 올라가던 return 가닥(후크 블록 왼쪽 → 앞 셰이브 왼쪽 접선)을 삭제 — 후크로 내려오는 권상 와이어는 바깥 접선 → 후크 블록 꼭대기 한 가닥뿐. */
           var _rS2=_shRs, _c1=[_sh1x,_sh1y], _c2=[_sh2x,_sh2y];
           function _angOf(c,p){ return Math.atan2(p[1]-c[1], p[0]-c[0]); }
           function _onC(c,r,a){ return [c[0]+r*Math.cos(a), c[1]+r*Math.sin(a)]; }
@@ -13539,8 +13541,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           _wrap.push(_pH3); var q2=_w2; for(var i=0;i<q2.length;i++) _wrap.push(q2[i]);
           _wrap.push([_hxr, _wireEndY]);
           el('path',{'data-hoist-wire':'1','data-hoist-k':'wrap',d:_hpath(_wrap),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
-          var _pH5=[_c2[0]-_rS2,_c2[1]];   /* 앞 셰이브 왼쪽 접선 — 루프 되돌아 올라오는 가닥의 끝(셰이브 원 위) */
-          el('line',{'data-hoist-wire':'1','data-hoist-k':'return',x1:_hxl.toFixed(1),y1:(_wireEndY).toFixed(1),x2:_pH5[0].toFixed(1),y2:_pH5[1].toFixed(1),stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round'},root);
+          /* v2.7.4 (정호 님 2026-12-31 09:57 "후크로 가는 거는 한 가닥이어야 돼 … 리브헤르는 도면에 후크가 하나야. 하나라 한 가닥."):
+             앞 셰이브 왼쪽 접선으로 되돌아 올라가던 return 가닥은 삭제 — 후크 블록으로 내려오는 권상 와이어는 wrap 끝(앞 셰이브 바깥 접선 → 후크 블록 꼭대기) 한 가닥뿐.
+             v2.7.2~v2.7.3 의 wrap+return 2가닥 루프가 지적받은 "두 줄". 반경 점선(hbx0)·셰이브 2개·머리 틀·윈치→붐 머리 직선은 그대로. */
         } else if(_is112 && _JIBON199 && jl>0){
           /* ---------- v2.5.9: 11200 T3YVEN·T3YV2VEN (NI 없는 N 지브) — 지브 윗현을 따라 NM 머리 왼쪽 셰이브(nmL) → 오른쪽 셰이브(nmR) → 후크 블록 ---------- */
           var _jpl=function(u,v){ var p=[headX+jibBaseM*Math.cos(th)+u*Math.cos(th-jr)-(v-1.52)*Math.sin(th-jr), headY+jibBaseM*Math.sin(th)+u*Math.sin(th-jr)+(v-1.52)*Math.cos(th-jr)]; return [X(p[0]),Y(p[1])]; };
