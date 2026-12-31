@@ -13361,8 +13361,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       LN(G.wireA[0][0],G.wireA[0][1],G.wireA[1][0],G.wireA[1][1],_hwc,ww,{'data-h1750-part':'wire'});
       LN(G.wireB[0][0],G.wireB[0][1],G.wireB[1][0],G.wireB[1][1],_hwc,ww,{'data-h1750-part':'wire'});
       LN(G.wireB[1][0],G.wireB[1][1],G.wireB[2][0],G.wireB[2][1],_hwc,ww,{'data-h1750-part':'wire'});
-      /* v2.5.4: 공식 p.22~24 실측 — 큰 셰이브 오른쪽 림에서 후크 블록 윗면까지 **검정 한 가닥** 수직 강선 (2가닥·연한색 와이어는 공식에 없다) */
-      el('line',{x1:(sx+rr).toFixed(1),y1:sy.toFixed(1),x2:(sx+rr).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:'#0d1014','stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
+      /* v2.5.4: 공식 p.22~24 실측 — 큰 셰이브 오른쪽 림에서 후크 블록 윗면까지 한 가닥 수직 강선 (2가닥은 공식에 없다)
+         v2.8.0: 색은 _hwc — 지브 8종은 흰 머리 위 검정(#0d1014), 붐 2종(TH·TYH)은 어두운 바탕 위 밝은 #dfe6ec */
+      el('line',{x1:(sx+rr).toFixed(1),y1:sy.toFixed(1),x2:(sx+rr).toFixed(1),y2:(sy+1.65*s).toFixed(1),stroke:_hwc,'stroke-width':ww.toFixed(2),'stroke-linecap':'round','data-h1750-part':'wire'},root);
       window.__h1750HSh={x:sx, y:sy, r:rr};
       root=_hroot;
     }
@@ -13499,7 +13500,48 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         var _is112=(model && model.id==='liebherr-ltm-11200-9-1');
         var _is175w=!!(model && model.id==='liebherr-ltm-1750-9-1');
         if(!_is112){
-          if(_h1750H || _v235T7H || _v234HeadNI) return;
+          if(_h1750H){
+            /* v2.8.0 (정호 님 2026-12-31 18:55 H 보조 붐 10옵션): 권상 와이어 한 가닥을 윈치 → H 머리까지 잇는다.
+               공식 p.22~24(TH·TYH·TNZFH / TYVENZFH·TYV2ENZFH·TYV23ENZFH·TYV23E3NZFH / TNH·TYVENH·TYV2ENH): 윈치(카운터웨이트 윗면 OFFD−5.37, PIVH+2.74)에서
+               붐 머리(TH·TYH) 또는 붐 머리 → 초록 어댑터 윗현 → 지브 윗현 → H 머리 왼쪽 도르래(wireA 시작점)까지.
+               H 머리 안쪽 4단(왼쪽 도르래 → 작은 셰이브 → 큰 셰이브 오른쪽 림 → 후크)은 _h1750Draw 가 그대로 이어 그린다. */
+            if(_is175w && window.__h1750HSh && typeof _H1750G!=='undefined'){
+              try{
+                var _h280c='#dfe6ec', _h280w=Math.max(0.42,0.016*s).toFixed(2), _h280of=0.10;
+                var _h280b=(_h1750cls==='boom');
+                var _h280ox=_h280b?_H1750G.off[0]:0, _h280oy=_h280b?_H1750G.off[1]:0;
+                var _h280t=_hp(_H1750G.wireA[0][0]+_h280ox, _H1750G.wireA[0][1]+_h280oy);
+                var _h280w0=[X(OFFD-5.37), Y(PIVH+2.74)];
+                var _h280d=function(pts,k){ var dd='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1); for(var ii=1;ii<pts.length;ii++) dd+=' L '+pts[ii][0].toFixed(1)+' '+pts[ii][1].toFixed(1);
+                  el('path',{'data-hoist-wire':'1','data-hoist-k':k,d:dd,fill:'none',stroke:_h280c,'stroke-width':_h280w,'stroke-linecap':'round','stroke-linejoin':'round'},root); };
+                if(_h280b){
+                  _h280d([_h280w0,[X(_h280t[0]),Y(_h280t[1])]],'boom');
+                } else {
+                  var _h280dh=(segD[segs.length-1]!=null?segD[segs.length-1]:depths[Math.min(segs.length-1,nsec-1)]);
+                  var _h280q=boomPt(Math.max(0.5,L-0.72),_h280dh*0.50+_h280of);
+                  var _h280p0=[X(_h280q[0]),Y(_h280q[1])];
+                  _h280d([_h280w0,_h280p0],'boom');
+                  var _h280jp=function(u,v){ var pp=[headX+jibBaseM*Math.cos(th)+u*Math.cos(th-jr)-v*Math.sin(th-jr), headY+jibBaseM*Math.sin(th)+u*Math.sin(th-jr)+v*Math.cos(th-jr)]; return [X(pp[0]),Y(pp[1])]; };
+                  var _h280hf=function(u){ try{ if(typeof trHalf195==='function') return trHalf195(u); }catch(e){} return 0.775; };
+                  var _h280P=[_h280p0];
+                  if(jibBaseM>0.6){
+                    var _oi280=(typeof h1750OptInfo==='function')?h1750OptInfo():null;
+                    var _adp280=(_oi280 && typeof H1750_ADP!=='undefined' && H1750_ADP[_oi280.id])?H1750_ADP[_oi280.id]:[0.635,1.8];
+                    var _uR280=Math.max(0.4,Math.min(_adp280[1], jibBaseM*0.9));
+                    var _q280a=boomPt(L+Math.min(_uR280,jibBaseM),0.775+_h280of); _h280P.push([X(_q280a[0]),Y(_q280a[1])]);
+                    if(jibBaseM-_uR280>0.3){ var _q280b=boomPt(L+jibBaseM,0.775+_h280of); _h280P.push([X(_q280b[0]),Y(_q280b[1])]); }
+                  }
+                  var _u280a=Math.min(0.25,jl*0.5); _h280P.push(_h280jp(_u280a, _h280hf(_u280a)+_h280of));
+                  if(jl>3){ var _mu280=jl*0.5; _h280P.push(_h280jp(_mu280, _h280hf(_mu280)+_h280of)); }
+                  var _tu280=Math.max(0.5,jl-0.55); _h280P.push(_h280jp(_tu280, _h280hf(_tu280)+_h280of));
+                  _h280P.push([X(_h280t[0]),Y(_h280t[1])]);
+                  _h280d(_h280P,'jib');
+                }
+              }catch(e){ try{ window.__v280err=String(e&&e.stack||e); }catch(x){} }
+            }
+            return;
+          }
+          if(_v235T7H || _v234HeadNI) return;
           if(!_is175w && svgEl && svgEl.querySelector('[data-yguiding-keep]')) return;   /* v2.7.1: 1750 Y 가이딩 펼침에도 권상 와이어(Y 선과 분리)를 그린다 */
         } else {
           /* LTM 11200-9.1 v2.5.9: Y 가이딩(T3Y·T7Y) 상태에서도 다 그린다 — T7YVE*(2가닥 있음)·T3Y NI 머리(2가닥 있음)만 그쪽에 맡긴다 */
@@ -15937,6 +15979,11 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     if(!CW_OPTS.length){ tables.forEach(function(t){ if(CW_OPTS.indexOf(t.counterweightT)<0) CW_OPTS.push(t.counterweightT); }); }
     if(CW_OPTS.length>1) CW_OPTS.sort(function(a,b){return b-a;});
     JIB_TYPES=(chartJ&&chartJ.types)?chartJ.types:[];
+    /* v2.8.0 (정호 님 2026-12-31 18:55 확정): LTM 1750-9.1 은 H 보조 붐(Hilfsspitze) 10옵션만 — 비-H 6종(TN·TNZF·TYNZF·TYVEN·TYV2EN·TYV23EN)은
+       선택 목록(지브 종류 칩·확대 목록)에서 뺀다. 표 데이터(jibTables)와 H 옵션의 tableAlias(tn·tnzf·tyven·tyv2en) 참조는 그대로 둔다. */
+    if(model && model.id==='liebherr-ltm-1750-9-1'){
+      JIB_TYPES=JIB_TYPES.filter(function(t){ return !!(t && H1750_TYPES[String(t.id)]); });
+    }
     /* v69: 기종을 불러올 때 지브 종류는 인제나 첫 번째(기본) 종류 — 이전 기종의 state.jibType 을 물려받지 않는다 */
     state.jibType=JIB_TYPES.length?JIB_TYPES[0].id:'';
     refreshTypeTables();
