@@ -11661,22 +11661,26 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                    · toHead  : midU 핀 → 지브 머리 (T3YVEN3 실측 69.84,1.84 @ jl 71 → jl−1.10 · V2 119.46,1.29 @ 119 → jl−0.45)
                    · topLeg  : armU 핀 → 회색 리듀서 위 꺾임 → NM 끝 (T3YVEN3 34.74,5.35→59.21,1.45 / V2 48.98,6.46→85.99,1.05)
                    · leg     : midU ↔ midL · rearLeg : armL ↔ armU (p.18 실측) */
-                /* v2.7.4 (정호 님 2026-12-31 10:08~10:13 "Y 가이드 위 팔 노란 핀들에서 와이어가 끝나고, 파란 지브 위로 올라가는 선은 없다" · "보조 지브 위로 올라가는 건 필요 없는 선"):
-                   toHead(midU 핀 → 지브 머리) 삭제 — 공식 p.18 확대 캡처에 파란 지브 위로 올라가는 가이딩 선이 없다. 와이어는 Y 가이드에서 끝난다. */
+                /* v2.7.5 (정호 님 2026-12-31 10:52~11:02 "위에 Y 가이딩에서 후크로 맨 위로 가는 거 왜 두 가닥이 다 빠졌어?" · "Y 가이딩에서 올라가다가 두 선이 합쳐졌잖아. 그게 하나가. 상부에 후크로 가는 거야."):
+                   toHead(midU 핀 → 지브 머리) 복원 — v2.7.4 삭제분 되돌림. 공식 p.18 T3YVEN3: 위팔 중간 핀(midU) → 지브 머리 꼭대기 한 가닥. 지브 뿌리·어댑터 격자 위는 지나지 않는다(armU/midU 는 지브 뿌리 u 0.08~0.82 에서 이미 지브 위). */
+                J.line(_pMU[0],_pMU[1], _jlY+_yu.thDu, _yu.thV, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toHead'});
                 var _kx=uGrey+_yu.kinkDu, _kxv=_yu.kinkV;
                 /* v2.3.9: topLegB 끝을 NM 머리 왼쪽 셰이브(nmL) rim 위로 정확히 (공식 p.18: kink→nmL rim) */
                 var _nmC=[(_n3Y? uGrey+2+yNM+1.20 : uGrey+2+yNM+0.55), (_n3Y? 0.92 : 0.66)], _nmR=(_n3Y? 0.36 : 0.27);
                 var _ndu=_nmC[0]-_kx, _ndv=_nmC[1]-_kxv, _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
                 var _ex=_nmC[0]-_ndu/_ndl*_nmR, _exv=_nmC[1]-_ndv/_ndl*_nmR;
-                /* v2.7.4 (정호 님 2026-12-31 10:10~10:13 "거기서 꺾여서 붙고 있는 데까지 쭉 올라갔잖아" · "Y 가이드 맨 밑둥, 격자 보조 지브 거기까지만 딱 가는 거야"):
-                   topLeg(armU 핀 → 지브 위 꺾임점) · topLegB(꺾임점 → NM 셰이브 rim) · topLegC(꺾임점 → 지브 오른쪽 현) 삭제 —
-                   공식 p.18(2026-12-31 10:08 캡처)에서는 Y 가이드 위 팔 핀들에서 와이어가 끝나고 파란 지브 위로 올라가는 선이 없다(midU 핀에는 짧은 실린더 로드만). 펼침·접힘 모두. */
+                /* v2.7.5 (정호 님 2026-12-31 10:52~11:02): topLeg·topLegB·topLegC 복원 — v2.7.4 삭제분 되돌림.
+                   공식 p.18 T3YVEN3: 위팔 끝 핀(armU) → NA/NM 경계 회색 리듀서 위 꺾임점(topLeg) → NM 머리 왼쪽 셰이브(nmL) rim(topLegB) · 꺾임점 → 지브 오른쪽 현(topLegC).
+                   toHead 와 함께 두 가닥이 위에서 만나 하나로 이어진다. armU 는 지브 뿌리 u 0.82 위이므로 어댑터 격자·지브 뿌리를 가로지르지 않는다. */
+                J.line(_pAU[0],_pAU[1], _kx,_kxv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
+                J.line(_kx,_kxv, _ex,_exv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegB'});
+                J.line(_kx,_kxv, _kx,-0.92, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegC'});
                 J.line(_pMU[0],_pMU[1], _pML[0],_pML[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'leg'});
                 J.line(_pAL[0],_pAL[1], _pAU[0],_pAU[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'rearLeg'});
                 /* v2.7.2: armL→S2 · Vp→S1 흰 와이어(midLeg·armS2)는 위 노란 유동 지지대(data-y-strut-head)로 바뀌었다 — Y 프레임 부품은 그대로, 도르래에 닿는 두 줄만 유동 지지대 */
-                /* v2.3.9 (공식 p.18): Vp(midL)에서 카운터웨이트 안 윈치 드럼까지 이어지는 와이어 */
-                var _pMLm=boomPt(Lb+jibBaseM+_pML[0], _pML[1]-1.52);
-                wln(_pMLm[0],_pMLm[1], -6.20, 5.00, {'data-y-wire':'1','data-y-wire-k':'legCW'});
+                /* v2.7.5 (정호 님 2026-12-31 11:00 "웨이트에서 올라간 선 말이야" · "그게 두 가닥으로 안 보여?" — 카운터웨이트 윗면에서 올라가는 선 2가닥 지적):
+                   legCW(Vp/midL → 카운터웨이트 윈치 드럼 −6.20,5.00) 삭제 — v2.7.4 T7Y downA 와 같은 원리. 카운터웨이트에서 올라가는 선은 권상 와이어 boom 한 가닥뿐.
+                   공식 p.18 T3YVEN3 대조: 카운터웨이트 적층 위로 내려오는 선은 S2 셰이브에서 내려오는 cw1~cw4 뿐이고 Vp/midL 에서 웨이트로 직접 내려가는 선은 없다. */
                 /* (4) 아래 팔 셰이브 rim ↔ 위 셰이브 rim 2가닥(꺾임) + 아래 팔 셰이브 rim → 윈치 1가닥 */
                 var _S1b=[Lb+jibBaseM+S1[0], S1[1]-1.52];
                 var _ang=Math.atan2(_S1b[1]-LSH[1], _S1b[0]-LSH[0]);
@@ -11731,9 +11735,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 var _cwG=(window.LTM11200_VEC_DRAW&&window.LTM11200_VEC_DRAW.cw)||{};
                 var _cwTops=_cwG.tops||[], _cwTop=_cwTops.length?_cwTops[_cwTops.length-1]:5.91;
                 var _cwBk=(_cwG.back!=null?_cwG.back:-8.86), _cwFt=(_cwG.front!=null?_cwG.front:-5.06);
-                var _cwA=[_cwBk+0.575*(_cwFt-_cwBk), _cwTop];   /* −6.68 · 카운터웨이트 윗면 5.91 — p.42 (−6.68,5.90) · p.17 (−6.9, 윗면) */
-                var _hd0=_rimJ(_hsw, _hsR, _cwA);
-                wln(_hd0[0],_hd0[1], _cwA[0],_cwA[1], {'data-y-wire':'1','data-y-wire-k':'headDown'});
+                /* v2.7.5 (정호 님 2026-12-31 10:57 "지금 내가 마지막 보내 준 사진. 그게 두 가닥으로 안 보여? … 웨이트에서 올라간 선 말이야" · "후크로 가는 게 한 가닥이었는데 가늘게 두 가닥으로 돼 있잖아" — 10:54 사진 = T3YVEN3 35° 접힘):
+                   headDown(Y 머리 셰이브 rim → 카운터웨이트 윗면 −6.68,5.91) 삭제 — v2.7.4 T7Y downA 와 같은 원리. 접힘 T3Y·T3YVEN·T3YVEN3·T3YV2VEN·T3YV2VEN3 에서
+                   카운터웨이트 윗면에서 올라가는 선은 권상 와이어 boom 한 가닥뿐. toWinch·toHead·toHeadB·Y 틀·머리 셰이브·윈치 직선은 그대로.
+                   (참고: 공식 p.42 접힘 도면에는 이 직선으로 보이는 선이 있으나, 정호 님 지시 "웨이트에서 올라가는 선은 한 가닥"을 우선한다.) */
               }
             })();
           }
@@ -12684,21 +12689,20 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             var nu=sn*eu-cs*ev, nv=sn*ev+cs*eu;
             if(nv<0){ nu=-nu; nv=-nv; }
             var T1=[c1u+r1*nu, c1v+r1*nv], T2=[c2u+r2*nu, c2v+r2*nv];
-            /* v2.5.9 (정호 님 21:39 "지브 중간에 위에서 내려오다가 끊겨 있어"): ridgeA 가 NM 시작(지브 중간)에서 시작되던 것을 지브 뿌리 꼭대기에서 시작하게 — 어댑터 꼭대기 와이어(ridge0)가 붐 머리에서 지브 뿌리까지 잇는다.
-               공식 p.18: 권상 로프는 붐 → T3 어댑터 윗현 → 지브 윗현 → nmL 셰이브. */
-            (function(){ var _jhr=jd*0.5+0.10; var pA=boomPt(L+0.10, 0.85), pB=jibPt(0.25, _jhr);
-              el('line',{x1:X(pA[0]).toFixed(1),y1:Y(pA[1]).toFixed(1),x2:X(pB[0]).toFixed(1),y2:Y(pB[1]).toFixed(1),stroke:'#dfe6ec','stroke-width':Math.max(0.30,0.013*s).toFixed(2),opacity:0.95,'stroke-linecap':'round','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'ridge0','data-yguide-keep':'1'},root); })();
+            /* v2.7.5 (정호 님 2026-12-31 10:52 캡처 흰 X — "그거 필요 없는 선이고 내가 흰선으로 해 놓은 거 있잖아. 거까지만 닦아 놓은 거고"):
+               v2.5.9 의 ridge0(붐 머리 L+0.10,0.85 → 지브 뿌리 0.25,jd*0.5+0.10 — 초록 T3 어댑터 격자를 가로질러 파란 지브 뿌리로 넘어가던 선)만 삭제.
+               지브 위 윗현을 따라 머리까지 가는 ridgeA·ridgeB 는 그대로 둔다. */
             var u0=0.25, v0=jd*0.5+0.10;
             nWire(u0, v0, T1[0], T1[1], 'ridgeA');
             nWire(T1[0], T1[1], T2[0], T2[1], 'ridgeB');
           })();
           nWire(_g0+2.64,1.31, _g0+3.95,-0.33, 'headA');
           nWire(_g0+4.09,-0.77, _g0+4.19,-1.74, 'headB');
-          /* 앞 셰이브 양쪽 rim 에서 수직으로 내려가는 후크 와이어 2가닥 — 후크 블록은 아래 후크 코드가 그린다 */
+          /* v2.7.5 (정호 님 2026-12-31 10:56 "후크로 가는 게 한 가닥이었는데 가늘게 두 가닥으로 돼 있잖아." · "리브헤르는 후크가 하나야. 하나라 한 가닥."):
+             앞 셰이브(_sC=topR) 양쪽 rim 에서 내려가던 hookL·hookR 2가닥 중 바깥(오른쪽, +x) 한 가닥만 남긴다 — v2.7.4 접힘 머리 wrap 과 같은 규칙(셰이브 바깥 접선 → 후크 블록 꼭대기 오른쪽).
+             셰이브 2개(top·topR)·머리 틀·headA/headB·후크 블록·반경 점선·bbox 는 그대로. 후크 블록은 아래 후크 코드가 그린다. */
           var _pC=jibPt(_sC[0],_sC[1]), _cxC=X(_pC[0]), _cyC=Y(_pC[1]), _rCs=0.43*s;
-          for(var _hs=-1;_hs<=1;_hs+=2){
-            el('line',{x1:(_cxC+_hs*_rCs*0.86).toFixed(1),y1:(_cyC+_rCs*0.50).toFixed(1),x2:(_cxC+_hs*_rCs*0.86).toFixed(1),y2:(_cyC+2.00*HOOK_DROP_K*s).toFixed(1),stroke:'#dfe6ec','stroke-width':Math.max(0.30,0.013*s).toFixed(2),opacity:0.95,'stroke-linecap':'round','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':(_hs<0?'hookL':'hookR'),'data-yguide-keep':'1'},root);
-          }
+          el('line',{x1:(_cxC+_rCs*0.86).toFixed(1),y1:(_cyC+_rCs*0.50).toFixed(1),x2:(_cxC+_rCs*0.86).toFixed(1),y2:(_cyC+2.00*HOOK_DROP_K*s).toFixed(1),stroke:'#dfe6ec','stroke-width':Math.max(0.30,0.013*s).toFixed(2),opacity:0.95,'stroke-linecap':'round','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'hookR','data-yguide-keep':'1'},root);
         }
         window.__v65JibSecs=1; window.__v65JibStages=1;
       } else {
