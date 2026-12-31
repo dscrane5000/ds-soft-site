@@ -11616,12 +11616,27 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 var _shR3=Math.max(0.24*_dHd3, Math.min(0.9/s, 0.5*_dHd3));
                 var _rS3px=Math.max(1.4, _shR3*s), _rS=_rS3px/s;
                 var _S1old=S1, _S2old=S2;
-                /* v2.7.7 (정호 님 2026-12-31 12:47 "아래 팔 각도가 다르고 노란 지지대가 붐 쪽으로 길게 뻗어 있다" · 14:18 동그라미 "실측해 똑같이"):
-                   Y 브라켓은 붐에 고정된 강체다 — 두 노란 도르래(오른쪽 S1·왼쪽 S2)를 공식 p.18 실측 핀 그대로(Y 좌표계 고정) 둔다.
-                   · S1(오른쪽, 위 점선 지지대 끝): fig2 (−12.65,7.25) · fig3 (−13.33,6.90) · fig4 (−12.63,6.78) ← v2.7.2 동적 계산(Vp 에서 LSH 쪽 4.41 m)은 S1 을 1.6~2 m 붐 쪽으로 밀어 놓았다.
-                   · S2(왼쪽, 아래 팔 끝 armL 에 매달림): fig2 (−13.59,10.85) · fig3 (−15.38,10.81) · fig4 (−12.71,11.80) — armL (−11.09,11.05) 에서 (−2.50,−0.20) (붐 축 따라) 2.51 m.
-                   v2.7.2 의 동적 지지대(_k1g/_k2g/_cwPts) 계산은 쓰지 않는다. */
-                S1=_S1old; S2=_S2old;
+                /* v2.7.9 (정호 님 2026-12-31 16:48 "붐을 접어도 수평유지 해야되~" · 이전 칭찬 "유동 브라켓 움직이는 건 정말 잘했어. 항상 그렇게 해야 돼"):
+                   v2.7.7 에서 고정으로 바꿨던 두 노란 도르래(S1·S2)의 유동 회전을 복원한다.
+                   · 지지대 길이 k1 = |S1_geo − strV| · k2 = |S2_geo − armL| 는 공식 p.18 실측 그대로 (v2.7.7 핀·앵커 유지)
+                   · 방향만 실제 와이어 벡터를 따라 붐 길이(18.3~100 m)·붐 각도(0~82°) 어디서나 회전:
+                     - S1 = strV(_s1anc, 노란 V 스트럿 꼭짓점 핀) + k1·unit(LSH(붐 뿌리 16.02·11.05) − strV) → bendA/bendB 두 가닥과 일직선
+                     - S2 = armL(아래 팔 끝 핀) + k2·unit(cw 앵커 중심(고정 world) − armL) → cw1·cw3·cw4(또는 N3 cw1·cw3) 가닥과 일직선
+                   · 0.80×거리 클램프(짧은 붐에서 끝을 넘지 않게). v2.7.2 와 달리 앵커가 Vp 가 아니라 공식 V 스트럿 꼭짓점 핀이라 공식 위치와 같아진다. */
+                var _t1j=[LSH[0]-(Lb+jibBaseM), LSH[1]+1.52];
+                var _k1g=Math.sqrt((_S1old[0]-_s1anc[0])*(_S1old[0]-_s1anc[0])+(_S1old[1]-_s1anc[1])*(_S1old[1]-_s1anc[1]));
+                var _d1x=_t1j[0]-_s1anc[0], _d1y=_t1j[1]-_s1anc[1], _d1l=Math.sqrt(_d1x*_d1x+_d1y*_d1y)||1;
+                var _k1c=Math.min(_k1g, 0.80*_d1l);
+                S1=[_s1anc[0]+_d1x/_d1l*_k1c, _s1anc[1]+_d1y/_d1l*_k1c];
+                var _cwPts=_n3Y?[[-8.71,4.10],[-7.22,4.96]]:[[-8.82,4.10],[-7.65,4.40],[-7.11,4.96]];
+                var _cwCx=0, _cwCy=0; for(var _ci3=0;_ci3<_cwPts.length;_ci3++){ _cwCx+=_cwPts[_ci3][0]; _cwCy+=_cwPts[_ci3][1]; } _cwCx/=_cwPts.length; _cwCy/=_cwPts.length;
+                var _armLw=boomPt(Lb+jibBaseM+_pAL[0], _pAL[1]-1.52);
+                var _k2g=Math.sqrt((_S2old[0]-_pAL[0])*(_S2old[0]-_pAL[0])+(_S2old[1]-_pAL[1])*(_S2old[1]-_pAL[1]));
+                var _d2x=_cwCx-_armLw[0], _d2y=_cwCy-_armLw[1], _d2l=Math.sqrt(_d2x*_d2x+_d2y*_d2y)||1;
+                var _k2c=Math.min(_k2g, 0.80*_d2l);
+                var _s2W=[_armLw[0]+_d2x/_d2l*_k2c, _armLw[1]+_d2y/_d2l*_k2c];
+                (function(){ var _ca3=Math.cos(th), _sa3=Math.sin(th), _dx3=_s2W[0]-OFFD, _dy3=_s2W[1]-PIVH;
+                  S2=[_dx3*_ca3+_dy3*_sa3-(Lb+jibBaseM), -_dx3*_sa3+_dy3*_ca3+1.52]; })();
                 if(_tg){
                   J.poly(_tg.up, Y4, INK, 0.55, {'data-y-arm':'1','data-y-arm-k':'upper'});
                   J.poly(_tg.lo, Y4, INK, 0.55, {'data-y-arm':'1','data-y-arm-k':'lower'});
@@ -11653,22 +11668,19 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 J.circ(S2[0],S2[1], Math.max(0.5,Math.min(_shR3*0.30*s,1.2)), INK, null, 0, {'data-y-sheave-pin':'1'});
                 /* (3) 와이어 — 지브 쪽 (v2.3.3)
                    · toHead  : midU 핀 → 지브 머리 (T3YVEN3 실측 69.84,1.84 @ jl 71 → jl−1.10 · V2 119.46,1.29 @ 119 → jl−0.45)
-                   · topLeg  : armU 핀 → 회색 리듀서 위 꺾임 → NM 끝 (T3YVEN3 34.74,5.35→59.21,1.45 / V2 48.98,6.46→85.99,1.05)
+                   · topLeg  : armU 핀 → NM 머리 왼쪽 셰이브(nmL) rim 한 직선 (v2.7.9)
                    · leg     : midU ↔ midL · rearLeg : armL ↔ armU (p.18 실측) */
                 /* v2.7.5 (정호 님 2026-12-31 10:52~11:02 "위에 Y 가이딩에서 후크로 맨 위로 가는 거 왜 두 가닥이 다 빠졌어?" · "Y 가이딩에서 올라가다가 두 선이 합쳐졌잖아. 그게 하나가. 상부에 후크로 가는 거야."):
                    toHead(midU 핀 → 지브 머리) 복원 — v2.7.4 삭제분 되돌림. 공식 p.18 T3YVEN3: 위팔 중간 핀(midU) → 지브 머리 꼭대기 한 가닥. 지브 뿌리·어댑터 격자 위는 지나지 않는다(armU/midU 는 지브 뿌리 u 0.08~0.82 에서 이미 지브 위). */
                 J.line(_pMU[0],_pMU[1], _jlY+_yu.thDu, _yu.thV, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'toHead'});
-                var _kx=uGrey+_yu.kinkDu, _kxv=_yu.kinkV;
-                /* v2.3.9: topLegB 끝을 NM 머리 왼쪽 셰이브(nmL) rim 위로 정확히 (공식 p.18: kink→nmL rim) */
-                var _nmC=[(_n3Y? uGrey+2+yNM+1.20 : uGrey+2+yNM+0.55), (_n3Y? 0.92 : 0.66)], _nmR=(_n3Y? 0.36 : 0.27);
-                var _ndu=_nmC[0]-_kx, _ndv=_nmC[1]-_kxv, _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
+                /* v2.7.9 (정호 님 2026-12-31 16:48 캡처 흰 줄 "붐을 접어도 수평유지 해야되~"): 위팔 끝 핀(armU) → NM 머리 왼쪽 셰이브(nmL) rim 까지 꺾이지 않고 곧장 한 직선(topLeg) 하나.
+                   v2.7.5 의 세모 지붕(armU → 회색 리듀서 위 꺾임점(topLeg) → nmL rim(topLegB) · 꺾임점 → 지브 오른쪽 현(topLegC)) 삭제.
+                   끝점 = nmL 중심에서 armU 쪽 rim. toHead(midU → 지브 머리) 와 함께 위에서 만나는 두 가닥은 그대로. */
+                var _niH=(_n3Y || _jlY>=95.5);   /* v2.7.9: NI 머리 상태(T3YVEN·T3YV2VEN 96 m 이상 포함)에서는 nmL 이 NI 머리 블록의 셰이브(_u+1.20, 0.92, r 0.36) — 종전 _n3Y 만 보던 탓에 96 m 이상 비-N3 에서 0.65 m·0.26 m 어긋났다 */
+                var _nmC=[uGrey+2+yNM+(_niH? 1.20 : 0.55), (_niH? 0.92 : 0.66)], _nmR=(_niH? 0.36 : 0.27);
+                var _ndu=_nmC[0]-_pAU[0], _ndv=_nmC[1]-_pAU[1], _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
                 var _ex=_nmC[0]-_ndu/_ndl*_nmR, _exv=_nmC[1]-_ndv/_ndl*_nmR;
-                /* v2.7.5 (정호 님 2026-12-31 10:52~11:02): topLeg·topLegB·topLegC 복원 — v2.7.4 삭제분 되돌림.
-                   공식 p.18 T3YVEN3: 위팔 끝 핀(armU) → NA/NM 경계 회색 리듀서 위 꺾임점(topLeg) → NM 머리 왼쪽 셰이브(nmL) rim(topLegB) · 꺾임점 → 지브 오른쪽 현(topLegC).
-                   toHead 와 함께 두 가닥이 위에서 만나 하나로 이어진다. armU 는 지브 뿌리 u 0.82 위이므로 어댑터 격자·지브 뿌리를 가로지르지 않는다. */
-                J.line(_pAU[0],_pAU[1], _kx,_kxv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
-                J.line(_kx,_kxv, _ex,_exv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegB'});
-                J.line(_kx,_kxv, _kx,-0.92, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLegC'});
+                J.line(_pAU[0],_pAU[1], _ex,_exv, WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
                 J.line(_pMU[0],_pMU[1], _pML[0],_pML[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'leg'});
                 J.line(_pAL[0],_pAL[1], _pAU[0],_pAU[1], WCOL, wh, 0.95, {'data-y-wire':'1','data-y-wire-k':'rearLeg'});
                 /* v2.7.2: armL→S2 · Vp→S1 흰 와이어(midLeg·armS2)는 위 노란 유동 지지대(data-y-strut-head)로 바뀌었다 — Y 프레임 부품은 그대로, 도르래에 닿는 두 줄만 유동 지지대 */
