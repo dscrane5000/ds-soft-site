@@ -12322,7 +12322,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _hjBaseAdj=null;
       try{ if(model && model.id==='liebherr-ltm-1750-9-1' && jibBaseM>0.3 && state.jib>0){
         var _oJA=(typeof h1750OptInfo==='function')?h1750OptInfo():null;
-        if(_oJA && _oJA.isH && !_oJA.luff){
+        if(false && _oJA && _oJA.isH && !_oJA.luff){   /* v2.8.6 (정호 님 10:56·11:12 공식): 지브 밑동을 힌지 핀까지 끌어내리던 이동 삭제 —
+          파란 지브는 자기 밑동(흰 띠 자리)에 그대로 있고, 힌지 피벗 → 지브 밑동 모서리로 벌어지는 위 삼각 격자가 꺾임을 잇는다. */
           var _hTJ=0.775, _upJ=Math.max(1.15,Math.min(2.6,jibBaseM*0.46));
           var _oxJ=headX+jibBaseM*Math.cos(th), _oyJ=headY+jibBaseM*Math.sin(th);
           var _txJ=_oxJ-_upJ*Math.cos(th)+_hTJ*Math.sin(th), _tyJ=_oyJ-_upJ*Math.sin(th)-_hTJ*Math.cos(th);
@@ -13099,21 +13100,24 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           apoly([[0,rAt(0)+0.10],[0.55,rAt(0.55)+0.06],[0.55,-(rAt(0.55)+0.06)],[0,-(rAt(0)+0.10)]], _YEL, _INK, 0.35, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
           /* v2.5.4: 공식 p.22·p.23 — 지브 밑동(어댑터 꼭대기)에는 노란 칼라가 아니라 흰 띠(0.34 m)다. H 8종은 지브의 흰 띠, 비-H 6종은 띠 없음 */
           if(_h1750J && !(_isHk && _knIsN)) apoly(_isHk?[jibRel(-0.34,hT),jibRel(0,hT),jibRel(0,-hT),jibRel(-0.34,-hT)]:[[M-0.34,rAt(M-0.34)],[M,hT],[M,-hT],[M-0.34,-rAt(M-0.34)]], '#eef1f4', _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1'});
-          /* v2.8.4: 위 X 격자칸(파란 지브와 함께 꺾임) — 아래 힌지 가로대 ↔ 지브 밑동을 각도와 무관하게 빈틈 0으로 잇는다 */
+          /* v2.8.6 (정호 님 10:56·11:12 공식 p.9 대조): 꺾이는 위 삼각 격자 — 꼭짓점 = 힌지 피벗(_uH,−hT)(검은 점),
+             밑변 = 파란 지브 밑동(흰 띠 아래) 좌·우 모서리. 파란 지브와 함께 각도 jr 로 꺾인다.
+             · 왼쪽 대각 주재: 힌지 피벗 → 지브 밑동 왼쪽 모서리(_jbL)
+             · 오른쪽 현: 힌지 피벗 → 지브 밑동 오른쪽 모서리(_jbR)
+             · 안쪽 가새: 지브 밑동 오른쪽 아래(−0.34,−0.74) → 왼쪽 대각 중점 (공식 p.9 실측) */
           if(_isHk && !O.luff){
-            var _jbL=jibRel(0,hT), _jbR=jibRel(0,-hT);
-            apoly([[_uH,hT],_jbL,_jbR,[_uH,-hT]], 'none', 'none', 0, {'data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1','data-1750-upper':'1'});
-            aline(_uH,hT,_jbL[0],_jbL[1],_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1','data-1750-upper':'1'});
-            aline(_uH,-hT,_jbR[0],_jbR[1],_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1','data-1750-upper':'1'});
-            aline(_uH,hT,_jbR[0],_jbR[1],_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1'});
-            aline(_uH,-hT,_jbL[0],_jbL[1],_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1'});
-            aline(_uH,0,(_jbL[0]+_jbR[0])/2,(_jbL[1]+_jbR[1])/2,_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1'});
+            var _jbL=jibRel(0,hT), _jbR=jibRel(0,-hT), _hingeP=[_uH,-hT];
+            apoly([_hingeP,_jbL,_jbR], 'none', 'none', 0, {'data-jib':'1','data-jib-lattice':'1','data-jib-stage':'1','data-1750-upper':'1'});
+            aline(_hingeP[0],_hingeP[1],_jbL[0],_jbL[1],_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1','data-1750-upper':'1','data-1750-upper-k':'left'});
+            aline(_hingeP[0],_hingeP[1],_jbR[0],_jbR[1],_GL,wA,0.98,{'data-jib':'1','data-jib-adapter':'1','data-jib-chord':'1','data-1750-upper':'1','data-1750-upper-k':'right'});
+            var _ubL=jibRel(-0.34,-hT+0.035), _ubM=[(_hingeP[0]+_jbL[0])/2,(_hingeP[1]+_jbL[1])/2];
+            aline(_ubL[0],_ubL[1],_ubM[0],_ubM[1],_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1','data-1750-upper-k':'inner'});
           }
           if(_isHk && !O.luff){
-            /* v2.8.4: 힌지 핀(꺾이는 곳) — 노란 핀, 심은 작은 검정. v2.8.5: 루핑 H 는 _uH=M 이라 마스트 블록의 힌지 핀과 같은 자리 → 여기서는 그리지 않는다(이중 0) */
+            /* v2.8.6 (정호 님 10:56·11:12 "격자 오른쪽 모서리 검은 점이 정확한 힌지 축"): 공식 p.9 대로 오른쪽 면에는 작은 노란 직사각 블록만 두고
+               큰 노란 힌지 원은 뺀다. 꺾임 피벗은 그 자리(위 실린더 밑단 맞은편, 힌지 가로대 오른쪽 끝)의 작은 검정 점으로 표시. */
             var _hpq=bp2(_uH,-hT);
-            el('circle',{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pin',cx:X(_hpq[0]).toFixed(1),cy:Y(_hpq[1]).toFixed(1),r:Math.max(1.3,0.24*s).toFixed(2),fill:_YEL,stroke:_INK,'stroke-width':0.45},root);
-            el('circle',{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pinhole',cx:X(_hpq[0]).toFixed(1),cy:Y(_hpq[1]).toFixed(1),r:Math.max(0.35,0.075*s).toFixed(2),fill:_INK},root);
+            el('circle',{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pin',cx:X(_hpq[0]).toFixed(1),cy:Y(_hpq[1]).toFixed(1),r:Math.max(0.55,Math.min(1.0,0.09*s)).toFixed(2),fill:_INK,stroke:'none'},root);
           }
           /* 2) NZF 계열 — 공식 p.22(TFH)·p.23(TYVENZFH~) 실측: 유압 실린더는 격자 **왼쪽 현을 따라 세로로** 붙어 있다
              (폭 0.36 m · 길이 1.15 m, 지브 밑동 아래 1.06~2.22 m). 위로 회색 로드가 밑동까지, 왼쪽에 회색 스풀 원(r 0.20 m)+노란 레버, 오른쪽 현에 노란 브래킷 핀.
@@ -13122,13 +13126,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             /* v2.8.4 (정호 님 06:14~06:15 동그라미 · 공식 p.8 TNZFH 벡터 실측 ÷3.68): 왼쪽 면에 작은 노란 세로 실린더 1개 + 그 왼쪽에 노란 손잡이 바퀴(십자),
                오른쪽 면에 작은 노란 핀. v2.8.3 까지 있던 회색 스풀 원(검게 덮여 검은 원으로 보이던 것)·레버·케이블·3b 링크는 공식에 없다 → 제거.
                힌지(오른쪽 중간) 위 회전 격자칸에 붙어 파란 지브와 함께 돈다 → 지브 프레임 좌표. */
-            function _tvN(u,v){ return _isHk?jibRel(u-M,v):[u,v]; }
+            /* v2.8.6 (정호 님 10:56·10:58): NZF 롤러 겸 실린더(실린더·손잡이 바퀴·핀)도 어댑터 격자 왼쪽 현에 고정 — 지브와 함께 돌지 않는다.
+               은색 로드 끝만 꺾이는 지브 밑동 모서리를 따라간다(아래 rod). */
+            function _tvN(u,v){ return [u,v]; }
             function nAl(u1,v1,u2,v2,stroke,w,attrs){ var a=_tvN(u1,v1), b=_tvN(u2,v2); return aline(a[0],a[1],b[0],b[1],stroke,w,0.95,attrs); }
             function nAp(pts,fill,stroke,sw,attrs){ return apoly(pts.map(function(q){return _tvN(q[0],q[1]);}),fill,stroke,sw,attrs); }
             function nAc(u,v,r,fill,stroke,sw,minpx,attrs){ var a=_tvN(u,v), q=bp2(a[0],a[1]), o=attrs||{}; o.cx=X(q[0]).toFixed(1); o.cy=Y(q[1]).toFixed(1); o.r=Math.max(minpx||0.4,r*s).toFixed(2); o.fill=fill; if(stroke){ o.stroke=stroke; o['stroke-width']=(sw==null?0.4:sw); } return el('circle',o,root); }
             var _nzU1=M-0.30, _nzU0=M-1.15, _nzV0=0.36, _nzV1=0.72, _nzVc=(_nzV0+_nzV1)/2;
-            /* 회색 피스톤 로드 (지브 밑동 → 실린더 위) */
-            nAl(M-0.04,_nzVc-0.02, _nzU1,_nzVc-0.02, _WC, Math.max(0.55,0.022*s), {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'rod'});
+            /* 회색 피스톤 로드 (꺾이는 지브 밑동 → 실린더 위) — 지브가 꺾이면 각도만큼 길어진다 */
+            var _nzRodT=jibRel(-0.04,_nzVc-0.02);
+            nAl(_nzRodT[0],_nzRodT[1], _nzU1,_nzVc-0.02, _WC, Math.max(0.55,0.022*s), {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'rod'});
             /* 노란 세로 실린더 + 위·아래 캡 */
             nAp([[_nzU0,_nzV1],[_nzU1,_nzV1],[_nzU1,_nzV0],[_nzU0,_nzV0]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'cyl'});
             nAp([[_nzU1-0.05,_nzV1+0.04],[_nzU1+0.10,_nzV1+0.04],[_nzU1+0.10,_nzV0-0.04],[_nzU1-0.05,_nzV0-0.04]], _YEL, _INK, 0.3, {'data-jib':'1','data-jib-adapter':'1','data-1750-nzf':'1','data-1750-nzf-k':'cap'});
@@ -13176,8 +13183,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             var _pdx=Jv.P4[0]-Jv.C[0], _pdy=Jv.P4[1]-Jv.C[1], _pdl=Math.sqrt(_pdx*_pdx+_pdy*_pdy)||1;
             Jv.rimTop=[Jv.C[0]+_pdx/_pdl*_vP, Jv.C[1]+_pdy/_pdl*_vP];
             function _va(extra){ var o={'data-jib':'1','data-jib-adapter':'1','data-1750-ve':'1'}; if(extra) for(var kk in extra) o[kk]=extra[kk]; return o; }
-            var _rotV=!!(_isHk && !O.luff);
-            function _tv(p){ if(!_rotV) return p; return (p[0]>=_uH-0.02)?jibRel(p[0]-M,p[1]):p; }   /* 힌지 위 부품만 파란 지브와 함께 회전 */
+            /* v2.8.6 (정호 님 10:56·10:58 "실린더가 밀면 각도가 생기잖아"): 롤러 겸 실린더·셰이브·브래킷은 어댑터 격자에 고정(붐 축 좌표 그대로).
+               v2.8.4~5 는 이들을 지브와 함께 회전시켜 10°/20°/38° 에서 허공으로 떠 버렸다. */
+            var _rotV=false;
+            function _tv(p){ return p; }
             function bp2V(u,v){ var p=_tv([u,v]); return bp2(p[0],p[1]); }
             function apolyV(pts,fill,stroke,sw,attrs){ return apoly(pts.map(_tv),fill,stroke,sw,attrs); }
             function alineV(u1,v1,u2,v2,stroke,w,op,attrs){ var q1=_tv([u1,v1]), q2=_tv([u2,v2]); return aline(q1[0],q1[1],q2[0],q2[1],stroke,w,op,attrs); }
@@ -13186,16 +13195,21 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             function vbar(p,q,wd,fill,attrs,stcol,swd){ var du=q[0]-p[0], dv=q[1]-p[1], ln=Math.sqrt(du*du+dv*dv)||1, w2=Math.max(wd,1.35/s), nu=-dv/ln*w2*0.5, nv=du/ln*w2*0.5;
               apoly([[p[0]+nu,p[1]+nv],[q[0]+nu,q[1]+nv],[q[0]-nu,q[1]-nv],[p[0]-nu,p[1]-nv]], fill||_YEL, stcol||_INK, (swd==null?0.3:swd), attrs||_va()); }
             function avc(u,v,r,fill,stroke,sw,minpx,attrs){ var q=bp2(u,v), o=attrs||{}; o.cx=X(q[0]).toFixed(1); o.cy=Y(q[1]).toFixed(1); o.r=Math.max(minpx||1.0, r*s).toFixed(2); o.fill=fill; if(stroke){ o.stroke=stroke; o['stroke-width']=(sw==null?0.4:sw); } return el('circle',o,root); }
-            /* ① 회색 로드 (지브 밑동 좌현 → 실린더 위) */
-            alineV(Jv.rodT[0],Jv.rodT[1], Jv.cylT[0],Jv.cylT[1], _pl.G||'#8b8a89', Math.max(0.8,0.05*s), 1, _va({'data-1750-ve-k':'rod'}));
-            /* ② 편심 레버 (셰이브B 중심 → 실린더 밑동) — 셰이브 아래층 */
-            vbarV(Jv.shB, Jv.cylB, 0.30, _YEL, _va({'data-1750-ve-k':'lever'}));
+            /* ① 회색 피스톤 로드 (실린더 위 → 꺾이는 지브 밑동 왼쪽 모서리) — 실린더는 격자에 고정, 로드 끝만 지브 각도 jr 을 따라가며 길어진다.
+               공식 p.9 0°: (M−1.29,0.84) → (M−0.21,0.88) ≈ jibRel(−0.21,0.86). 0°→10°→20°→38° 로 갈수록 길어진다. */
+            var _rodT=jibRel(-0.21,0.86);
+            alineV(_rodT[0],_rodT[1], Jv.cylT[0],Jv.cylT[1], _pl.G||'#8b8a89', Math.max(0.8,0.05*s), 1, _va({'data-1750-ve-k':'rod'}));
+            /* ② 편심 레버(노란 날개) — 공식 p.9: 셰이브에서 왼쪽(v+)으로 뻗은 노란 자루 (v 1.04→2.02, u≈M−1.88..−1.82) */
+            vbarV([M-1.88,1.04], [M-1.82,2.02], 0.26, _YEL, _va({'data-1750-ve-k':'lever'}));
             /* ③ 노란 실린더 + 밑동 핀 */
             apolyV([[Jv.cylT[0],0.95],[Jv.cylT[0],0.59],[Jv.cylB[0],0.59],[Jv.cylB[0],0.95]], _YEL, _INK, 0.3, _va({'data-1750-ve-k':'cyl'}));
             avcV(Jv.cylB[0],Jv.cylB[1],0.16,_YEL,_INK,0.3,0.5,_va({'data-1750-ve-k':'cylpin'}));
-            /* ④ V 브래킷 (셰이브A 중심 → 좌·우 현, M−2.70) */
-            alineV(Jv.shA[0],Jv.shA[1], M-2.70, 0.778, _YEL, Math.max(0.55,0.02*s), 1, _va({'data-1750-ve-k':'vbrk'}));
-            alineV(Jv.shA[0],Jv.shA[1], M-2.70,-0.778, _YEL, Math.max(0.55,0.02*s), 1, _va({'data-1750-ve-k':'vbrk'}));
+            /* ④ 브래킷 링크 2개 (검은 가는 선 — 공식 p.9 item 482): 롤러 겸 실린더 조립체를 격자에 단단히 무는 핀 연결.
+               · 힌지 피벗(오른쪽 모서리 (M−2.6,−0.775)) → 셰이브A 중심
+               · 셰이브A 중심 → 왼쪽 현 위 끝(힌지 가로대 왼쪽 모서리 바로 아래 (M−2.62,0.80)) */
+            var _brkR=[M-2.6,-hT], _brkL=[M-2.62,0.80];
+            alineV(_brkR[0],_brkR[1], Jv.shA[0],Jv.shA[1], _INK, Math.max(0.5,0.022*s), 1, _va({'data-1750-ve-k':'bracket','data-1750-brk':'pivot'}));
+            alineV(_brkL[0],_brkL[1], Jv.shA[0],Jv.shA[1], _INK, Math.max(0.5,0.022*s), 1, _va({'data-1750-ve-k':'bracket','data-1750-brk':'chord'}));
             /* ⑤ 오른 현 브래킷 (M−1.49, v −0.11..−0.72) */
             apolyV([[M-1.56,-0.72],[M-1.56,-0.11],[M-1.42,-0.11],[M-1.42,-0.72]], _YEL, _INK, 0.3, _va({'data-1750-ve-k':'rbrk'}));
             /* ⑥ 겹친 노란 셰이브 A·B */
@@ -13797,9 +13811,10 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                        ③ veBoom : 붐 뿌리 앵커 (약 −1.33, 3.72) → 붐 머리 (L−0.69, v+0.25)            [웨이트 쪽 3 — 붐 밑동]
                        ④ veCW   : VE 셰이브A 림 → 카운터웨이트 윗면 (OFFD−5.37, PIVH+2.74)            [웨이트 쪽 1 — 웨이트 위, ZF·TNH 만]
                        (TYVENH·TYV2ENH 러핑은 공식 p.10 에 ④가 없다 — 대신 백스테이 2줄이 마스트 핀→CW 윗면) */
-                    var _Trot=!!(_oi280 && _oi280.isH && _oi280.ve && !_oi280.luff);
+                    /* v2.8.6: 롤러 겸 실린더가 격자에 고정이므로 접선점 T 도 고정 (M−1.911, v+1.494) — 0°·10°·20°·38° 모두 같은 자리 */
+                    var _Trot=false;
                     var _Tc=Math.cos(jr), _Ts=Math.sin(jr);
-                    var _Tloc=_Trot?[jibBaseM-1.911*_Tc+1.494*_Ts, 1.911*_Ts+1.494*_Tc]:[jibBaseM-1.911, 1.494];
+                    var _Tloc=[jibBaseM-1.911, 1.494];
                     var _Tp=boomPt(L+_Tloc[0], _Tloc[1]), _Tpx=[X(_Tp[0]), Y(_Tp[1])];
                     var _wRoot=[X(-1.33), Y(3.72)];
                     var _wMid=[X(OFFD-2.64), Y(PIVH+0.90)];
@@ -13811,38 +13826,39 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                       }
                     }
                     _h280d([_Tpx, _wMid], 'veWinch');
-                    /* v2.8.4 (정호 님 06:25 "놀러는 꺾이는 끝으로 더 올리고" · 06:42 "작은 동그라미 거기가 롤로야 … 두개 와이더가 거기서 합쳐져서") :
-                       꺾이는 끝 모서리 바로 위 노란 롤러(핀 검정). 붐 쪽 권상(veBoom)은 이 롤러 림에도 닿고, 주 권상(jib)은 이 롤러를 타고 지브 바깥 윗변으로 올라간다. */
-                    var _rlU=0.38, _rlV=trHalf195(_rlU)+0.44, _rlC=_h280jp(_rlU,_rlV), _rlRpx=Math.max(1.0,0.30*s);
-                    el('circle',{'data-y-sheave':'1','data-y-sheave-k':'hingeRoll','data-yguide-keep':'1','data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC[0].toFixed(1),cy:_rlC[1].toFixed(1),r:_rlRpx.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);   /* v2.8.5: data-yguide-keep — v204 와이어 정리에서 이 노란 롤러가 지워지고 있었다 */
-                    el('circle',{'data-1750-roller':'1','data-1750-roller-k':'hinge-pin',cx:_rlC[0].toFixed(1),cy:_rlC[1].toFixed(1),r:Math.max(0.35,0.085*s).toFixed(2),fill:'#0d1014'},root);
-                    var _vbx=_wRoot[0]-_rlC[0], _vby=_wRoot[1]-_rlC[1], _vbl=Math.sqrt(_vbx*_vbx+_vby*_vby)||1;
-                    _h280d([[_rlC[0]+_vbx/_vbl*_rlRpx, _rlC[1]+_vby/_vbl*_rlRpx], _wRoot], 'veBoom');
-                    /* v2.8.5: 권상 와이어 — VE 셰이브 접선점 T → 꺾이는 끝 노란 롤러(_rlC) 림 → 바깥쪽 호 → 지브 머리 셰이브(_h280ts) 한 직선.
-                       v2.8.4 의 '롤러 위 +0.32 m 튐'과 '윗현 따라가기 점' 지그재그 삭제. 파란 지브 몸통 가로지름 0. */
-                    var _jibPath=_h280roll(_Tpx, _rlC, _rlRpx, _h280ts);
-                    _h280d(_jibPath, 'jib');
+                    /* v2.8.6 (정호 님 10:56 "파란 지브 위 오른쪽 끝 허공 노란 롤러 공식에 전혀 없다" · 10:59 "붐 위 여분 와이어 불필요"):
+                       ① 허공 노란 롤러(hingeRoll)와 그 핀 삭제 — 공식 p.9 엔 롤러 겸 실린더의 셰이브(왼쪽)뿐.
+                       ② 붐 윗변을 타고 올라가던 veBoom 선과 붐 뿌리 앵커 점 삭제.
+                       ③ 주 권상(jib)은 롤러 겸 실린더 셰이브 림의 접선점 T → 지브 머리 주 후크 셰이브(_h280ts) 한 직선. 중간 경유점 0. */
+                    /* v2.8.6: T → 머리 셰이브 한 직선. 단 지브가 크게 꺾여(20°·38°) 그 직선이 지브 밑동 왼쪽 모서리 안쪽을 지나면
+                       지브 밑동 왼쪽 모서리(jibRel(0,trHalf(0)) = 흰 띠 꼭짓점, 지브에 붙은 점)를 한 번 거쳐 지브 윗변을 따라 머리 셰이브까지 직선으로 붙인다.
+                       (0°·10°: 직선 하나 — 공식 p.9/10:56 그대로. 20°: 거의 일직선(0.8°). 38°: 밑동 모서리에서만 꺾임.) */
+                    (function(){
+                      var _jTu=-1.911*Math.cos(jr)-1.494*Math.sin(jr), _jTv=-1.911*Math.sin(jr)+1.494*Math.cos(jr);
+                      var _jHu=jl+0.72, _jHv=0.90;
+                      var _vAt0=_jTv+(_jHv-_jTv)*(0-_jTu)/(_jHu-_jTu);
+                      var _half0=_h280hf(0.0);
+                      if(_vAt0 < _half0+0.005){ _h280d([_Tpx, _h280jp(0.0,_half0), _h280ts], 'jib'); }
+                      else { _h280d([_Tpx, _h280ts], 'jib'); }
+                    })();
                     /* 앵커 점(공식 도면의 노란 클램프 점) — 와이어 끝이 허공이 아니라 앵커에 붙어 있음을 표시 */
                     function _ancDot(px,py,k){ el('circle',{'data-hoist-anchor':'1','data-hoist-anchor-k':k,cx:px.toFixed(1),cy:py.toFixed(1),r:0.9,fill:'#faa002',stroke:'#0d1014','stroke-width':0.4},root); }
-                    _ancDot(_wMid[0],_wMid[1],'mid'); _ancDot(_wRoot[0],_wRoot[1],'root'); _ancDot(_h280w0[0],_h280w0[1],'cw');
+                    _ancDot(_wMid[0],_wMid[1],'mid'); _ancDot(_h280w0[0],_h280w0[1],'cw');
                   } else {
                     _h280d([_h280w0,_h280p0],'boom');
                     _h280P=[_h280p0];
                     if(jibBaseM>0.6){
                       var _adp280=(_oi280 && typeof H1750_ADP!=='undefined' && H1750_ADP[_oi280.id])?H1750_ADP[_oi280.id]:[0.635,1.8];
                       var _uR280=Math.max(0.4,Math.min(_adp280[1], jibBaseM*0.9));
-                      /* v2.8.5: 힌지형(isH)은 어댑터 고정부 윗현 끝(_uH, 힌지 가로대)까지만 붐 축 윗선을 따라간다 — 거기서 롤러로 접선 */
-                      var _uE280=(_oi280 && _oi280.isH)?Math.max(_uR280, jibBaseM-Math.max(1.15,Math.min(2.6,jibBaseM*0.46))):jibBaseM;
+                      /* v2.8.6 (정호 님 10:56): 공식 p.22 TFH — 권상 와이어는 어댑터 윗(왼쪽) 현 바깥을 따라 지브 밑동 앞까지, 그다음 지브 바깥 윗변을 따라 머리 셰이브로.
+                         중간 노란 롤러(hingeRoll)는 공식에 없어 삭제. */
+                      var _uE280=jibBaseM;
                       var _q280a=boomPt(L+Math.min(_uR280,_uE280),0.775+_h280of); _h280P.push([X(_q280a[0]),Y(_q280a[1])]);
                       if(_uE280-_uR280>0.3){ var _q280b=boomPt(L+_uE280,0.775+_h280of); _h280P.push([X(_q280b[0]),Y(_q280b[1])]); }
+                      /* 지브 밑동 왼쪽 모서리 바로 바깥(0.10 m) — 꺾임 각도 jr 을 따라가는 점 */
+                      _h280P.push(_h280jp(0.0, _h280hf(0.0)+_h280of));
                     }
-                    /* v2.8.4: 꺾이는 곳 노란 롤러 → 지브 바깥 윗변 (지브 몸통 가로지름 0) */
-                    var _rlC2=_h280jp(0.38, _h280hf(0.38)+0.44), _rlRp2=Math.max(1.0,0.32*s);
-                    el('circle',{'data-yguide-keep':'1','data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC2[0].toFixed(1),cy:_rlC2[1].toFixed(1),r:_rlRp2.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);
-                    el('circle',{'data-1750-roller':'1','data-1750-roller-k':'hinge-pin',cx:_rlC2[0].toFixed(1),cy:_rlC2[1].toFixed(1),r:Math.max(0.35,0.085*s).toFixed(2),fill:'#0d1014'},root);
-                    /* v2.8.5: 어댑터 윗현 끝 → 꺾이는 곳 롤러(_rlC2) 림 → 바깥쪽 호 → 지브 머리 셰이브(_h280ts) 한 직선 (v2.8.4 지그재그 삭제) */
-                    var _rollP280=_h280roll(_h280P[_h280P.length-1], _rlC2, _rlRp2, _h280ts);
-                    _h280P=_h280P.concat(_rollP280.slice(1));
+                    _h280P.push(_h280ts);
                     _h280d(_h280P,'jib');
                   }
                 }
