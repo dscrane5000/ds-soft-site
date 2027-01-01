@@ -13109,8 +13109,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             aline(_uH,-hT,_jbL[0],_jbL[1],_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1'});
             aline(_uH,0,(_jbL[0]+_jbR[0])/2,(_jbL[1]+_jbR[1])/2,_GL,wB,0.95,{'data-jib':'1','data-jib-adapter':'1','data-jib-brace':'1','data-1750-upper':'1'});
           }
-          if(_isHk){
-            /* v2.8.4: 힌지 핀(꺾이는 곳) — 노란 핀, 심은 작은 검정 */
+          if(_isHk && !O.luff){
+            /* v2.8.4: 힌지 핀(꺾이는 곳) — 노란 핀, 심은 작은 검정. v2.8.5: 루핑 H 는 _uH=M 이라 마스트 블록의 힌지 핀과 같은 자리 → 여기서는 그리지 않는다(이중 0) */
             var _hpq=bp2(_uH,-hT);
             el('circle',{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pin',cx:X(_hpq[0]).toFixed(1),cy:Y(_hpq[1]).toFixed(1),r:Math.max(1.3,0.24*s).toFixed(2),fill:_YEL,stroke:_INK,'stroke-width':0.45},root);
             el('circle',{'data-jib':'1','data-jib-adapter':'1','data-1750-hinge':'1','data-1750-hinge-k':'pinhole',cx:X(_hpq[0]).toFixed(1),cy:Y(_hpq[1]).toFixed(1),r:Math.max(0.35,0.075*s).toFixed(2),fill:_INK},root);
@@ -13259,7 +13259,14 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
               var pts=[[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],[q[0]-nx,q[1]-ny],[p[0]-nx,p[1]-ny]].map(function(z){return X(z[0]).toFixed(1)+','+Y(z[1]).toFixed(1);}).join(' ');
               return el('polygon',{points:pts,fill:_YEL,stroke:_INK,'stroke-width':0.5,'stroke-linejoin':'round','data-1750-mast':'1'},root); }
             function mwire(p,q,k){
-              /* v2.8.4 (정호 님 06:44 "와이어가 아니라고 했잖아" · 06:45 "굵은 막대도 노랑"): 루핑·백스테이는 얇은 흰 와이어가 아니라 노란 마디형 지지 로드 */
+              /* v2.8.5 (정호 님 09:49 "웨이트에서 올라가는 거 그냥 노란 걸로 했잖아. 그냥 선으로 와이어를 바꿔 주고."):
+                 카운터웨이트 쪽으로 내려가는 백스테이(cyRear·cyRear2)는 다시 가는 흰 와이어 #dfe6ec — 슬리브·검정 외곽선 없음.
+                 마스트 핀에서 지브 머리로 올라가는 luff 로드만 v2.8.4 노란 마디 로드 그대로. */
+              if(k!=='luff'){
+                el('line',{'data-1750-wire':'1','data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':k,x1:X(p[0]).toFixed(1),y1:Y(p[1]).toFixed(1),x2:X(q[0]).toFixed(1),y2:Y(q[1]).toFixed(1),stroke:'#dfe6ec','stroke-width':Math.max(0.55,0.020*s).toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
+                return;
+              }
+              /* v2.8.4 (정호 님 06:44 "와이어가 아니라고 했잖아" · 06:45 "굵은 막대도 노랑"): luff 로드는 노란 마디형 지지 로드 */
               var dxm=q[0]-p[0], dym=q[1]-p[1], lm=Math.sqrt(dxm*dxm+dym*dym)||1, ex=dxm/lm, ey=dym/lm, px=-ey, py=ex;
               var W=Math.max(1.35,0.085*s);
               el('line',{'data-1750-wire':'1','data-1750-rod':k,'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':k,x1:X(p[0]).toFixed(1),y1:Y(p[1]).toFixed(1),x2:X(q[0]).toFixed(1),y2:Y(q[1]).toFixed(1),stroke:_INK,'stroke-width':(W+0.8).toFixed(2),'stroke-linecap':'round'},root);
@@ -13754,6 +13761,24 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                 var _h280w0=[X(OFFD-5.37), Y(PIVH+2.74)];
                 var _h280d=function(pts,k){ var dd='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1); for(var ii=1;ii<pts.length;ii++) dd+=' L '+pts[ii][0].toFixed(1)+' '+pts[ii][1].toFixed(1);
                   el('path',{'data-hoist-wire':'1','data-hoist-k':k,d:dd,fill:'none',stroke:_h280c,'stroke-width':_h280w,'stroke-linecap':'round','stroke-linejoin':'round'},root); };
+                /* v2.8.5 (정호 님 09:49 "거기 격자 지붕에서 올라간 와이어 봐봐. 왜 거기서 꺾일 필요가 뭐가 있어."):
+                   꺾이는 곳 노란 롤러(_C, 반지름 _R px) 둘레를 매끄럽게 타고 지브 머리 주 후크 셰이브(_to = _h280ts)까지 중간 꺾임 없는 한 직선.
+                   · _from → 롤러 림 접선점 → 림 바깥쪽(+v, 지브 윗변 쪽) 짧은 호 → _to. 파란 지브 몸통(윗현) 가로지름 0.
+                   · 화면 좌표(y 아래 +) 기준. 지브 축 바깥(+v) 단위벡터 = (−sin(th−jr), −cos(th−jr)). */
+                var _h280roll=function(_from,_C,_R,_to){
+                  var _nx=-Math.sin(th-jr), _ny=-Math.cos(th-jr);
+                  var _tng=function(_P){ var ax=_P[0]-_C[0], ay=_P[1]-_C[1], al=Math.sqrt(ax*ax+ay*ay)||1, a0=Math.atan2(ay,ax), da=Math.acos(Math.max(-1,Math.min(1,_R/al)));
+                    var c1=a0+da, c2=a0-da, s1=Math.cos(c1)*_nx+Math.sin(c1)*_ny, s2=Math.cos(c2)*_nx+Math.sin(c2)*_ny, an=(s1>=s2)?c1:c2;
+                    return {a:an, p:[_C[0]+_R*Math.cos(an), _C[1]+_R*Math.sin(an)]}; };
+                  var t1=_tng(_from), t2=_tng(_to), out=[_from];
+                  var ad=t2.a-t1.a; while(ad>Math.PI) ad-=2*Math.PI; while(ad<-Math.PI) ad+=2*Math.PI;
+                  var mid=t1.a+ad*0.5;
+                  if(Math.cos(mid)*_nx+Math.sin(mid)*_ny<0) ad=(ad>0?ad-2*Math.PI:ad+2*Math.PI);
+                  var ns=4;
+                  for(var _k5=1;_k5<=ns;_k5++){ var aa=t1.a+ad*_k5/ns; out.push([_C[0]+_R*Math.cos(aa), _C[1]+_R*Math.sin(aa)]); }
+                  out.push(_to);
+                  return out;
+                };
                 if(_h280b){
                   _h280d([_h280w0,_h280ts],'boom');
                 } else {
@@ -13789,17 +13814,13 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                     /* v2.8.4 (정호 님 06:25 "놀러는 꺾이는 끝으로 더 올리고" · 06:42 "작은 동그라미 거기가 롤로야 … 두개 와이더가 거기서 합쳐져서") :
                        꺾이는 끝 모서리 바로 위 노란 롤러(핀 검정). 붐 쪽 권상(veBoom)은 이 롤러 림에도 닿고, 주 권상(jib)은 이 롤러를 타고 지브 바깥 윗변으로 올라간다. */
                     var _rlU=0.38, _rlV=trHalf195(_rlU)+0.44, _rlC=_h280jp(_rlU,_rlV), _rlRpx=Math.max(1.0,0.30*s);
-                    el('circle',{'data-y-sheave':'1','data-y-sheave-k':'hingeRoll','data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC[0].toFixed(1),cy:_rlC[1].toFixed(1),r:_rlRpx.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);
+                    el('circle',{'data-y-sheave':'1','data-y-sheave-k':'hingeRoll','data-yguide-keep':'1','data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC[0].toFixed(1),cy:_rlC[1].toFixed(1),r:_rlRpx.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);   /* v2.8.5: data-yguide-keep — v204 와이어 정리에서 이 노란 롤러가 지워지고 있었다 */
                     el('circle',{'data-1750-roller':'1','data-1750-roller-k':'hinge-pin',cx:_rlC[0].toFixed(1),cy:_rlC[1].toFixed(1),r:Math.max(0.35,0.085*s).toFixed(2),fill:'#0d1014'},root);
                     var _vbx=_wRoot[0]-_rlC[0], _vby=_wRoot[1]-_rlC[1], _vbl=Math.sqrt(_vbx*_vbx+_vby*_vby)||1;
                     _h280d([[_rlC[0]+_vbx/_vbl*_rlRpx, _rlC[1]+_vby/_vbl*_rlRpx], _wRoot], 'veBoom');
-                    /* v2.8.4 (정호 님 06:30 · 06:25): 권상 와이어가 파란 지브 몸통을 가로지르지 않는다 —
-                       꺾이는 끝 노란 롤러(위에서 그린 _rlC)를 타고 지브 바깥쪽 윗변을 따라 지브 머리 셰이브로 직선. */
-                    var _rdx=_Tpx[0]-_rlC[0], _rdy=_Tpx[1]-_rlC[1], _rdl=Math.sqrt(_rdx*_rdx+_rdy*_rdy)||1;
-                    var _jibPath=[_Tpx, [_rlC[0]+_rdx/_rdl*_rlRpx, _rlC[1]+_rdy/_rdl*_rlRpx], _h280jp(_rlU, _rlV+0.32)];
-                    var _ju=[Math.min(3.0,jl*0.35), jl*0.5, Math.max(0.6,jl-0.55)];
-                    for(var _ji8=0;_ji8<_ju.length;_ji8++){ if(_ju[_ji8]>0.05 && _ju[_ji8]<jl-0.02) _jibPath.push(_h280jp(_ju[_ji8], trHalf195(_ju[_ji8])+_h280of)); }
-                    _jibPath.push(_h280ts);
+                    /* v2.8.5: 권상 와이어 — VE 셰이브 접선점 T → 꺾이는 끝 노란 롤러(_rlC) 림 → 바깥쪽 호 → 지브 머리 셰이브(_h280ts) 한 직선.
+                       v2.8.4 의 '롤러 위 +0.32 m 튐'과 '윗현 따라가기 점' 지그재그 삭제. 파란 지브 몸통 가로지름 0. */
+                    var _jibPath=_h280roll(_Tpx, _rlC, _rlRpx, _h280ts);
                     _h280d(_jibPath, 'jib');
                     /* 앵커 점(공식 도면의 노란 클램프 점) — 와이어 끝이 허공이 아니라 앵커에 붙어 있음을 표시 */
                     function _ancDot(px,py,k){ el('circle',{'data-hoist-anchor':'1','data-hoist-anchor-k':k,cx:px.toFixed(1),cy:py.toFixed(1),r:0.9,fill:'#faa002',stroke:'#0d1014','stroke-width':0.4},root); }
@@ -13810,18 +13831,18 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
                     if(jibBaseM>0.6){
                       var _adp280=(_oi280 && typeof H1750_ADP!=='undefined' && H1750_ADP[_oi280.id])?H1750_ADP[_oi280.id]:[0.635,1.8];
                       var _uR280=Math.max(0.4,Math.min(_adp280[1], jibBaseM*0.9));
-                      var _q280a=boomPt(L+Math.min(_uR280,jibBaseM),0.775+_h280of); _h280P.push([X(_q280a[0]),Y(_q280a[1])]);
-                      if(jibBaseM-_uR280>0.3){ var _q280b=boomPt(L+jibBaseM,0.775+_h280of); _h280P.push([X(_q280b[0]),Y(_q280b[1])]); }
+                      /* v2.8.5: 힌지형(isH)은 어댑터 고정부 윗현 끝(_uH, 힌지 가로대)까지만 붐 축 윗선을 따라간다 — 거기서 롤러로 접선 */
+                      var _uE280=(_oi280 && _oi280.isH)?Math.max(_uR280, jibBaseM-Math.max(1.15,Math.min(2.6,jibBaseM*0.46))):jibBaseM;
+                      var _q280a=boomPt(L+Math.min(_uR280,_uE280),0.775+_h280of); _h280P.push([X(_q280a[0]),Y(_q280a[1])]);
+                      if(_uE280-_uR280>0.3){ var _q280b=boomPt(L+_uE280,0.775+_h280of); _h280P.push([X(_q280b[0]),Y(_q280b[1])]); }
                     }
                     /* v2.8.4: 꺾이는 곳 노란 롤러 → 지브 바깥 윗변 (지브 몸통 가로지름 0) */
                     var _rlC2=_h280jp(0.38, _h280hf(0.38)+0.44), _rlRp2=Math.max(1.0,0.32*s);
-                    el('circle',{'data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC2[0].toFixed(1),cy:_rlC2[1].toFixed(1),r:_rlRp2.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);
+                    el('circle',{'data-yguide-keep':'1','data-1750-roller':'1','data-1750-roller-k':'hinge',cx:_rlC2[0].toFixed(1),cy:_rlC2[1].toFixed(1),r:_rlRp2.toFixed(2),fill:'#faa002',stroke:'#0d1014','stroke-width':0.45},root);
                     el('circle',{'data-1750-roller':'1','data-1750-roller-k':'hinge-pin',cx:_rlC2[0].toFixed(1),cy:_rlC2[1].toFixed(1),r:Math.max(0.35,0.085*s).toFixed(2),fill:'#0d1014'},root);
-                    _h280P.push(_h280jp(0.38, _h280hf(0.38)+0.44+0.32));
-                    _h280P.push(_h280jp(Math.min(3.0,jl*0.35), _h280hf(Math.min(3.0,jl*0.35))+_h280of));
-                    if(jl>3){ var _mu280=jl*0.5; _h280P.push(_h280jp(_mu280, _h280hf(_mu280)+_h280of)); }
-                    var _tu280=Math.max(0.5,jl-0.55); _h280P.push(_h280jp(_tu280, _h280hf(_tu280)+_h280of));
-                    _h280P.push(_h280ts);
+                    /* v2.8.5: 어댑터 윗현 끝 → 꺾이는 곳 롤러(_rlC2) 림 → 바깥쪽 호 → 지브 머리 셰이브(_h280ts) 한 직선 (v2.8.4 지그재그 삭제) */
+                    var _rollP280=_h280roll(_h280P[_h280P.length-1], _rlC2, _rlRp2, _h280ts);
+                    _h280P=_h280P.concat(_rollP280.slice(1));
                     _h280d(_h280P,'jib');
                   }
                 }
