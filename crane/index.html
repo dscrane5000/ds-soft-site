@@ -12957,7 +12957,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
              블루 지브 바깥쪽(왼쪽, v+)에 세로 난간 2줄·가로 발판 3줄이 있는 2분단 사다리 상자.
              v2.8.8c (정호 님 16:13 흰 X): TNZFH(공식 p.22)에는 사다리가 없고 권상 와이어가 지브 왼쪽 바깥 현을
              그대로 타고 올라가므로 TNZFH 에서는 그리지 않는다. TNH(p.24 공식 사다리 있음) 등 나머지 H 옵션은 유지. */
-          if(_h1750J && _h1750T.id!=='tnzfh' && jl>2.5){
+          /* v2.8.9 (정호 님 16:42 · 공식 p.23): VE 고정 지브 4옵션(TYVENZFH·TYV2ENZFH·TYV23ENZFH·TYV23E3NZFH)에는
+             공식 p.23 그림처럼 파란 지브 밑동 흰 사다리가 없다 → TNZFH 와 함께 4옵션도 제외. TNH·TYVENH·TYV2ENH(p.24)는 유지. */
+          if(_h1750J && _h1750T.id!=='tnzfh' && _h1750T.id!=='tyvenzfh' && _h1750T.id!=='tyv2enzfh' && _h1750T.id!=='tyv23enzfh' && _h1750T.id!=='tyv23e3nzfh' && jl>2.5){
             var _lwW=Math.max(0.55,0.030*s), _l0=1.15, _l1=Math.min(jl-0.6,3.85);
             if(_l1>_l0+0.6){
               var _lmid=(_l0+_l1)/2, _lv0=trHalf195(_lmid)+0.10, _lv1=_lv0+0.42;
@@ -13291,6 +13293,42 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
             /* v2.8.8 (공식 p.23 TYVENZFH 벡터): 고정 VE 는 T 에서 위(지브) 1줄 + 아래(붐) 2가닥뿐이다 —
                Y 도르래에서 셰이브로 따로 그리던 headA·headB·headEye 는 luffing TYVENH·TYV2ENH 에서만 필요하므로 고정 VE 에서는 그리지 않는다. */
             if(O.luff){ yw(ey1,h1,'headA'); yw(ey2,h2,'headB'); yw(h1,h2,'headEye'); }
+            else {
+              /* v2.8.9 (정호 님 2026-01-01 16:42 "한가닥이 없잖어" · 공식 p.23): VE 고정 지브 4옵션 —
+                 지지 팔 끝 노란 도르래에서 하부 Y 마스트 끝 셰이브의 두 눈(wireHead[1]·[2], 공식 p.27 실측 붐 축 좌표)으로
+                 내려가는 Y 가이딩 와이어 2가닥. 두 줄 모두 도르래 림에 접하고(tangent) 눈과 같은 쪽 접점을 골라 서로 교차하지 않으며,
+                 도르래 림은 마스트 쪽으로 반원을 감아(headWrap) 한 줄로 이어진다. 지브 각도와 무관하게 도르래·마스트 좌표에 붙는다. */
+              try{
+                var _ygw=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW)?window.LTM1750_VEC_DRAW.yguide:null;
+                var _whv=(_ygw&&_ygw.wireHead)||null;
+                if(_whv && _whv.length>=3){
+                  var _e1=boomPt(_whv[1][0],_whv[1][1]), _e2=boomPt(_whv[2][0],_whv[2][1]);
+                  var _C=sp, _r=_rVm2;
+                  var _mx=((_e1[0]+_e2[0])/2-_C[0]), _my=((_e1[1]+_e2[1])/2-_C[1]);
+                  var _ml=Math.sqrt(_mx*_mx+_my*_my)||1; _mx/=_ml; _my/=_ml;
+                  var _nx=-_my, _ny=_mx;   /* 도르래→마스트 방향 +90° 수직: 두 눈이 이 축의 양쪽에 하나씩 놓인다 */
+                  function _tanV(P){
+                    var ax=P[0]-_C[0], ay=P[1]-_C[1], al=Math.sqrt(ax*ax+ay*ay)||1, ph=Math.atan2(ay,ax);
+                    var de=Math.acos(Math.max(-1,Math.min(1, _r/al)));
+                    var sp1=(P[0]-_C[0])*_nx+(P[1]-_C[1])*_ny; sp1=(sp1<0?-1:1);
+                    var c1=[_C[0]+_r*Math.cos(ph+de), _C[1]+_r*Math.sin(ph+de)];
+                    var c2=[_C[0]+_r*Math.cos(ph-de), _C[1]+_r*Math.sin(ph-de)];
+                    var s1=(c1[0]-_C[0])*_nx+(c1[1]-_C[1])*_ny; s1=(s1<0?-1:1);
+                    return (s1===sp1)?c1:c2;
+                  }
+                  var _t1=_tanV(_e1), _t2=_tanV(_e2);
+                  yw(_t1,_e1,'headA'); yw(_t2,_e2,'headB');
+                  var _a1=Math.atan2(_t1[1]-_C[1], _t1[0]-_C[0]), _a2=Math.atan2(_t2[1]-_C[1], _t2[0]-_C[0]), _am=Math.atan2(_my,_mx);
+                  var _da=_a2-_a1; while(_da<=-Math.PI) _da+=2*Math.PI; while(_da>Math.PI) _da-=2*Math.PI;
+                  var _mid=_a1+_da*0.5;
+                  if(Math.cos(_mid-_am)<0) _da=(_da>0?_da-2*Math.PI:_da+2*Math.PI);
+                  var _nA=10, _ds='M '+X(_t1[0]).toFixed(1)+' '+Y(_t1[1]).toFixed(1);
+                  for(var _ia=1;_ia<=_nA;_ia++){ var _aa=_a1+_da*_ia/_nA; _ds+=' L '+X(_C[0]+_r*Math.cos(_aa)).toFixed(1)+' '+Y(_C[1]+_r*Math.sin(_aa)).toFixed(1); }
+                  el('path',{'data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':'headWrap','data-1750-ve-wire':'1',d:_ds,fill:'none',stroke:_WC,'stroke-width':_wh.toFixed(2),opacity:0.95,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+                  if(typeof window!=='undefined') window.__v289VE={e1:[+X(_e1[0]).toFixed(2),+Y(_e1[1]).toFixed(2)], e2:[+X(_e2[0]).toFixed(2),+Y(_e2[1]).toFixed(2)], T1:[+X(_t1[0]).toFixed(2),+Y(_t1[1]).toFixed(2)], T2:[+X(_t2[0]).toFixed(2),+Y(_t2[1]).toFixed(2)], C:[+X(_C[0]).toFixed(2),+Y(_C[1]).toFixed(2)], r:Math.max(1.4,_vP*s)};
+                }
+              }catch(e){ try{ window.__v289err=String(e&&e.stack||e); }catch(x){} }
+            }
             if(typeof window!=='undefined'){
               var _cTv=_tv(Jv.C); window.__v271YS1750={u:Lb+_cTv[0], v:_cTv[1], r:_vP};
               var _sAp=bp2V(Jv.shA[0],Jv.shA[1]), _tAp=bp2V(Jv.T[0],Jv.T[1]);
@@ -13796,12 +13834,20 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         /* 메인 후크 — 좌·우 노란 셰이브 아래 림에서 수직 2가닥 */
         ln(F.Lc[0],F.Lc[1]+F.rs,F.Lc[0],topY,'foldMainL');
         ln(F.Rc[0],F.Rc[1]+F.rs,F.Rc[0],topY,'foldMainR');
-        /* 뒤(윈치)에서 노란 셰이브 2개로 직결 — 붐 머리 뒤 모서리 꺾임 없음 */
-        var w0=[X(OFFD-5.37), Y(PIVH+2.74)];
-        function rim(cx,cy,r){ var dx=w0[0]-cx, dy=w0[1]-cy, dl=Math.sqrt(dx*dx+dy*dy)||1; return [cx+dx/dl*r, cy+dy/dl*r]; }
-        var pL=rim(F.Lc[0],F.Lc[1],F.rs), pU=rim(F.Uc[0],F.Uc[1],F.rU);
-        ln(w0[0],w0[1],pL[0],pL[1],'boom',{fk:'foldFeedL'});
-        ln(w0[0],w0[1],pU[0],pU[1],'boom',{fk:'foldFeedUL'});
+        /* v2.8.9 (정호 님 16:45 "두군데서 올라가잖아" · 공식 164713·152211·p.23 실측): 두 가닥은 한 점이 아니라 두 곳에서 출발한다 —
+           바깥 줄(foldFeedUL → 왼쪽 위 셰이브 Uc): 회색 카운터웨이트 윗면 오른쪽 끝 (OFFD−5.05, PIVH+2.74) = (−5.05, 5.91)
+           안쪽 줄(foldFeedL  → 왼쪽 셰이브 Lc):     노란 상부 붐 밑동 바로 뒤 선회체 위 (OFFD−2.35, PIVH+0.67) = (−3.16, 3.84)
+           아래에서 서로 교차하지 않고 나란히 붐 머리 노란 셰이브 2개로 올라간다. */
+        var _cwV289=(typeof window!=='undefined' && window.LTM1750_VEC_DRAW && window.LTM1750_VEC_DRAW.cw)||null;
+        var _wxOut=_cwV289?(Number(_cwV289.front)-0.81):-5.05;   /* CW 윗면 오른쪽 끝: 앞 모서리 −4.24 에서 0.81 m 뒤 = −5.05 */
+        var _wxIn=-3.16;                                          /* 노란 상부 붐 밑동 바로 뒤 선회체 위 (붐 피벗 −0.81 기준 +2.35 m) */
+        var wOut=[X(_wxOut), Y(PIVH+2.74)];
+        var wIn=[X(_wxIn), Y(3.84)];
+        function rim(w0,cx,cy,r){ var dx=w0[0]-cx, dy=w0[1]-cy, dl=Math.sqrt(dx*dx+dy*dy)||1; return [cx+dx/dl*r, cy+dy/dl*r]; }
+        var pL=rim(wIn,F.Lc[0],F.Lc[1],F.rs), pU=rim(wOut,F.Uc[0],F.Uc[1],F.rU);
+        ln(wIn[0],wIn[1],pL[0],pL[1],'boom',{fk:'foldFeedL'});
+        ln(wOut[0],wOut[1],pU[0],pU[1],'boom',{fk:'foldFeedUL'});
+        if(typeof window!=='undefined') window.__v289FoldFeed={wIn:[+wIn[0].toFixed(2),+wIn[1].toFixed(2)], wOut:[+wOut[0].toFixed(2),+wOut[1].toFixed(2)], Cw:[+X(OFFD-5.37).toFixed(2),+Y(PIVH+2.74).toFixed(2)]};
         /* 초록 셰이브 → 작은 보조 후크(캡슐 + J) 한 가닥 */
         var gx=F.Gc[0]+F.rG, gy0=F.Gc[1], gy1=gy0+2.10*s+F.rG;
         el('line',{'data-y-wire':'1','data-yguide-keep':'1','data-y-wire-k':'foldAux','data-1750-wire':'1','data-h1750-fold-wire-k':'foldAux',x1:gx.toFixed(1),y1:gy0.toFixed(1),x2:gx.toFixed(1),y2:gy1.toFixed(1),stroke:COL,'stroke-width':ww,'stroke-linecap':'round'},root);
