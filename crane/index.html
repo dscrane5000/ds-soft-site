@@ -161,6 +161,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
   .ov-top.nojib .ov-cell{padding:0 3px}
   .ov-cell.off .ov-lab{opacity:.4}
   .ov-cell.off .cs{pointer-events:none; opacity:.32}
+  /* v2.21.0: 1750 루핑 H 3옵션 — 오른쪽 위 지브 각도 4° 고정(표시만). 슬라이더는 움직이지 못하게 잠근다(손가락·탭·키 불가). */
+  .ov-cell .cs.locked{pointer-events:none}
+  .ov-cell .cs.locked .cs-knob{opacity:.55}
   /* v36: 붐 각도·지브 각도 라벨 글씨 9.5 → 11px, 값 15 → 16px, ° 10 → 11px (정호 님 "조금만 더 키워 줘") */
   .ov-lab{flex:0 0 auto; display:flex; align-items:baseline; gap:1px; font-size:11px; font-weight:800; color:#cfd8e2;
     white-space:nowrap; letter-spacing:-.03em; pointer-events:none}
@@ -232,6 +235,15 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
   .cap-ov .cap-note:empty{display:none}
   .cap-ov.oob .cap-v b{font-family:var(--font-display); font-size:14px; color:var(--warn); line-height:1.15; letter-spacing:0}
   .cap-ov .cond{display:none}
+  /* v2.21.0: 1750 루핑 H 3옵션 — 지브 4° 고정 기하의 R 이 공식 표 반경 범위 밖이면 정격하중 칸에 그 표의 반경별 하중(r0~r1 줄)을 보여 준다 */
+  .cap-ov .cap-rows{display:none}
+  .cap-ov.caprows .cap-v{display:none}
+  .cap-ov.caprows .cap-rows{display:block; margin-top:1px; max-height:120px; overflow-y:auto; text-align:right}
+  .cap-ov .cap-rows .cr{display:flex; justify-content:space-between; gap:10px; font-style:normal; font-size:8px; line-height:1.3; color:#cfd8e2; white-space:nowrap}
+  .cap-ov .cap-rows .cr span:last-child{font-family:var(--font-num); font-weight:700; color:var(--yellow)}
+  html.zoom .cap-ov.caprows{max-width:250px}
+  html.zoom .cap-ov .cap-rows .cr{font-size:10.5px}
+  html.zoom .cap-ov.caprows .cap-rows{max-height:250px}
 
   /* ---------- dense control rows ---------- */
   .controls{padding:2px 5px 2px}
@@ -649,6 +661,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         <span class="cap-v"><b class="num" id="capNum">–</b><span class="unit" id="capUnit">t</span></span>
         <span class="cap-note" id="condNote"></span>
         <span class="cond" id="condChip">–</span>
+        <span class="cap-rows" id="capRows"></span>   <!-- v2.21.0: 1750 루핑 H 3옵션 — R 이 표 반경 범위 밖일 때 그 표의 반경별 하중(r0~r1 줄) -->
       </div>
       <div class="ov-left" id="ovLeft">
         <!-- v30: 위 구간 = 지브 길이, 아래 구간 = 메인 붐 길이 (v29 와 맞바꿈) -->
@@ -4378,7 +4391,6 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     if(savedAng!=null && isFinite(Number(savedAng))) state.ang=Math.max(ANG_MIN, Math.min(ANG_UI_MAX, Number(savedAng)));
     else if(savedRad!=null) state.ang=angleForRadius(savedRad - slewAxisX());   /* v71: 저장 radius 는 옛 원점(x=0) 기준이었으므로 회전축 기준으로 옮겨 역산 */
     else state.ang=angleForRadius(12);
-    try{ if(hLuffNow()) h1750LuffSync('default'); }catch(e){}   /* v2.19.0 */
   }
 
   /* ---------- math ---------- */
@@ -4396,11 +4408,12 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
   function fmtCap(v){ return (model&&FMT_CAP_L[model.id])?fmtL(v):fmt(v); }
 
   function jibLen(){ return state.jib>0 ? state.jib : 0; }
-  /* v2.19.0 (정호 님 확정 2027-01-02): LTM 1750-9.1 루핑 지브 H 3옵션(TNH·TYVENH·TYV2ENH) —
-     공식 표(TYVEN·TN·TYV2EN)의 84°/76°/66° 열은 지브 각도가 아니라 **원붐(메인 붐) 각도**다.
-     · 각도 칩(state.jibAngle 66/76/84) = 원붐 각도 = 표 열.
-     · 지브(루핑 지브 N)는 원붐 각도와 별개로 선택 반경에 맞게 움직인다 — 지브 수평각 α = state.ang(연속).
-     · H 보조 지브(Hilfsspitze·어댑터)는 붐 머리 고정 부품(숙임 없음).
+  /* v2.21.0 (정호 님 확정 2027-01-02 22:0x): LTM 1750-9.1 루핑 지브 H 3옵션(TNH·TYVENH·TYV2ENH) —
+     · 붐 각도(state.jibAngle)는 66°·76°·84° 세 칸만(표 열). 왼쪽 위 가로 슬라이더가 이 세 칸을 고른다(왼쪽 84 → 오른쪽 66).
+     · 지브는 원붐에 대해 4°(H1750_JIB_FIXED_DEG) 고정인 강체다 — 지브 수평각 state.ang = 붐 각도 − 4°.
+       붐 각도를 바꾸면 지브는 붐과 함께 같은 각도로 돈다(작업 반경 R 을 맞추려고 지브만 따로 움직이지 않는다).
+     · 작업 거리 R = 붐 길이·지브 길이·붐 각도·지브 4° 로 나오는 기하값(geoRadius) — 계산 표시만 한다.
+     · 지브 길이는 21~91 m 목록에서 그대로 조절한다(길이만 바뀌고 붐 각도·지브 4° 는 그대로).
      다른 기종·다른 옵션(1750 TN·TYVEN·TYV2EN·TYV23EN, 11200, 1500 등)과 접힘 상태는 종전 그대로. */
   /* v2.19.0 (정호 님 확정 2027-01-02 21:5x): H 보조 지브(초록 1.7 m) 고정 각도 — 공식 TD p.24 「Auslegersysteme」 도면 실측:
      · 초록 H 축은 파란 붐 머리 블록(색 139,179,197)의 축과 3.9°(≈4°) 차이 — 거의 일자.
@@ -4408,31 +4421,46 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
      · 아래 H1750_H_ROT_DEG: 앱 _H1750G 추적 형상(H 몸통 축 −44.2°·머리 대각 −46.6°)을 '머리 − 4° = −50.6°' 로 맞추는 회전량. */
   var H1750_H_FIXED_DEG=4.0;
   var H1750_H_ROT_DEG=-6.4;
+  var H1750_JIB_FIXED_DEG=4.0;              /* v2.21.0: 루핑 지브는 원붐에 대해 4° 고정 */
+  var H1750_BOOM_ANGS=[66,76,84];           /* v2.21.0: 붐 각도 3단계(표 열) */
   function is1750LuffH(ty){
     try{ return !!(model && model.id==='liebherr-ltm-1750-9-1' && ty && (ty.id==='tnh'||ty.id==='tyvenh'||ty.id==='tyv2enh')); }catch(e){ return false; }
   }
   function hLuffNow(){ try{ return !!(state.jib>0 && is1750LuffH(curJibType())); }catch(e){ return false; } }
-  /* 지브 수평각(state.ang)을 지금 표(원붐 각도 열·붐 길이·지브 길이)의 반경 범위 안으로 맞춘다.
-     mode 'keepR' = 바뀌기 전 반경 Rold 를 유지(가능한 범위 안에서), 'default' = 범위 밖이면 표 중간 반경 자세로. */
-  function h1750LuffSync(mode, Rold){
+  function h1750BoomSnap(v){
+    var arr=H1750_BOOM_ANGS, n=Number(v), best=arr[0], bd=1e9;
+    if(!isFinite(n)) return best;
+    for(var i=0;i<arr.length;i++){ var d=Math.abs(arr[i]-n); if(d<bd-1e-9 || (Math.abs(d-bd)<1e-9 && arr[i]<best)){ bd=d; best=arr[i]; } }
+    return best;
+  }
+  /* v2.21.0 (정호 님 확정 22:4x): '지브 각도 4°' 는 **수평 기준 절대 각도**다 — state.ang = 4° (지브가 거의 눕는 자세). 붐 대비가 아니다.
+     붐 각도(84/76/66°)를 바꾸면 원붐만 그 각도로 서고 지브는 붐과 함께 돌 뿐, 지브 수평각은 4° 그대로다(화면 숫자 = 그려진 축 각도 — 못 속이게).
+     예외: 지브 4° 로 둔 반경 R=(붐+어댑터)cos(붐각)+지브·cos4° 가 그 표(붐각 열·붐길이·지브길이)의 최대 반경 r1 보다 길어지면,
+     그 지브 길이 표의 최대 반경 r1 에 해당하는 지브 수평각 α = acos((r1 − (붐+어댑터수평거리))/지브길이) 를 계산해 state.ang 에 앉힌다
+     (그 자세의 고정 지브 각도 — 표 반경 안에 드는 가장 작은 조정값, 0.1° 올림해 R 이 r1 을 넘지 않게). 계산 근거는 보고에 적는다. */
+  function h1750JibAngFor(){
+    var a=H1750_JIB_FIXED_DEG;
     try{
-      if(!hLuffNow()) return;
-      var bp=jibTableForBoom(state.boom); var tb=bp?bp.t:null; if(!tb) return;
-      var jl=Number(state.jib)||0; if(!(jl>0)) return;
-      var base=geoRadius(90);   /* 지브를 수직(90°)로 세웠을 때 반경 = 붐·어댑터 수평 + 힌지 */
-      var rmin=Number(tb.radiiM[0]), rmax=Number(tb.radiiM[tb.radiiM.length-1]);
-      var cLo=(rmax-base)/jl, cHi=(rmin-base)/jl;
-      var aLo=(cLo>=1)?0:((cLo<=-1)?180:Math.acos(cLo)*180/Math.PI);
-      var aHi=(cHi>=1)?0:((cHi<=-1)?90:Math.acos(cHi)*180/Math.PI);
-      aLo=Math.max(0,Math.min(ANG_MAX,aLo)); aHi=Math.max(0,Math.min(ANG_MAX,aHi)); if(aHi<aLo) aHi=aLo;
-      var cur=Number(state.ang)||0, next=cur;
-      if(mode==='keepR' && isFinite(Rold)){ var c=(Rold-base)/jl; next=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI; }
-      else if(mode==='default' && (cur<aLo-1e-6 || cur>aHi+1e-6)){ var c2=(((rmin+rmax)/2)-base)/jl; next=Math.acos(Math.max(-1,Math.min(1,c2)))*180/Math.PI; }
-      next=Math.max(aLo,Math.min(aHi,next));
-      next=Math.round(next*10)/10;
-      if(Math.abs(next-cur)>1e-9){ state.ang=next; save('angle',state.ang); }
-      state.radius=geoRadius(state.ang); try{ save('radius',state.radius); }catch(e){}
+      if(!(state.jib>0)) return a;
+      var bp=jibTableForBoom(state.boom); var tb=bp?bp.t:null;
+      if(!tb || !tb.radiiM || !tb.radiiM.length) return a;
+      var rmax=Number(tb.radiiM[tb.radiiM.length-1]);
+      var r4=geoRadius(a);
+      if(r4>rmax+1e-9){
+        var base=geoRadius(90);                       /* 지브를 수직(90°)으로 세웠을 때 반경 = 붐·어댑터 수평거리 — 여기에 지브길이·cosα 를 더한 것이 R */
+        var c=(rmax-base)/Number(state.jib);           /* cosα = (표 최대 반경 r1 − 붐·어댑터 수평거리) / 지브 길이 */
+        var ang;
+        if(c>=1) ang=0; else if(c<=-1) ang=90; else ang=Math.acos(c)*180/Math.PI;
+        ang=Math.max(0, Math.min(90, ang));
+        ang=Math.ceil(ang*10-1e-6)/10;               /* 0.1° 올림 — R 이 표 최대 반경을 넘지 않게 */
+        a=ang;
+      }
     }catch(e){}
+    return a;
+  }
+  /* 어떤 경로로 state 가 바뀌어도 render 첫머리에서 다시 맞춘다: 붐 각도 66/76/84 · 지브 수평각(4° 또는 표 최대 반경에 맞춘 α). */
+  function h1750FixRigid(){
+    try{ if(!hLuffNow()) return; state.jibAngle=h1750BoomSnap(state.jibAngle); state.ang=h1750JibAngFor(); }catch(e){}
   }
   function jibOff(){
     if(!(state.jib>0)) return 0;
@@ -4448,7 +4476,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
   function jibOffAt(thA){
     if(!(state.jib>0)) return 0;
     try{
-      if(hLuffNow()) return deg2rad(Number(state.jibAngle)||0) - deg2rad(Number(state.ang)||0);
+      if(hLuffNow()) return deg2rad(Number(state.jibAngle)||0) - deg2rad(Number(state.ang)||0);   /* v2.21.0: 1750 루핑 H 3옵션 — 붐 각도(state.jibAngle) − 지브 수평각(state.ang = 4° 또는 표 최대 반경에 맞춘 α) */
     }catch(e){}
     return jibOff();
   }
@@ -4761,6 +4789,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
      하중표 목록·판정 글 같은 무거운 DOM 은 손을 뗄 때(render()) 한 번만 만진다. */
   function render(live){
     if(pendingMode || !model) return;
+    h1750FixRigid();   /* v2.21.0: 1750 루핑 H 3옵션 — 붐 각도 66/76/84 · 지브 4° 고정 */
     var t=T();
     var approx=jibApprox();
     var list0=boomList();
@@ -4801,10 +4830,10 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
        (v29까지는 state.radius 가 기준이고 각도를 거기서 거꾸로 구했다 — 지브 각도를 바꾸면 붐까지 돌았다.)
        v31: 화면 각도 범위는 기종과 무관하게 0°~82°(ANG_UI_MAX)다(정호 님: "모든 프레임이 82°부터 0°까지").
        데이터의 angleMaxDeg(84·83 등)는 내부 기하 계산·표 해석에만 쓴다. */
-    var angle=Math.max(ANG_MIN, Math.min(ANG_UI_MAX, isFinite(state.ang)?state.ang:angleForRadius(state.radius)));
+    var angle=hLuffNow() ? Math.max(0, Math.min(90, Number(state.ang)||0)) : Math.max(ANG_MIN, Math.min(ANG_UI_MAX, isFinite(state.ang)?state.ang:angleForRadius(state.radius)));   /* v2.21.0: 1750 루핑 H 3옵션의 state.ang 은 지브 수평각(4° 또는 표 최대 반경에 맞춘 α, 0~90°) — 붐 각도 상한 ANG_UI_MAX 로 자르지 않는다 */
     state.ang=angle;
     state.radius=geoRadius(angle);
-    try{ var _tyR19=curJibType(); window.__v2190={ver:'2190', jibType:String(state.jibType||''), hLuff:hLuffNow(), boomAngleDeg:Number(state.jibAngle)||0, jibElevDeg:Number(state.ang)||0, chartAng:jibChartAngle(state.jibAngle), jibAngles:JIB_ANGS.slice(), jrDeg:jibOffAt(0)*180/Math.PI, radius:state.radius}; }catch(e){}
+    try{ window.__v2210={ver:'2210', jibType:String(state.jibType||''), hLuff:hLuffNow(), boomAngleDeg:hLuffNow()?h1750BoomSnap(state.jibAngle):Math.round(angle), jibElevDeg:Number(state.ang)||0, chartAng:jibChartAngle(state.jibAngle), jibAngles:JIB_ANGS.slice(), boomAngles:H1750_BOOM_ANGS.slice(), jrDeg:jibOffAt(0)*180/Math.PI, jibAbsDeg:Number(state.ang)||0, radius:state.radius, jibLen:Number(state.jib)||0}; window.__v2190=window.__v2210; }catch(e){}
     var rDisp=round1(state.radius);
     var res=table?lookup(table,rDisp):null;
 
@@ -4824,11 +4853,11 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
        슬라이더 값도 지금 상태의 각도에 맞춘다(드래그 중에는 setSliderValue 가 손가락 값을 건드리지 않는다). */
     if(elAngle){
       if(hLuffNow()){
-        /* v2.19.0: 1750 루핑 H 3옵션 — 왼쪽 위 슬라이더 = 작업 거리 R(m), 표의 반경 범위(rMin~rMax) */
-        elAngle.min=rMin; elAngle.max=rMax; elAngle.step=0.5;
-        var _rShown=Math.max(rMin, Math.min(rMax, state.radius));
-        setSliderValue(elAngle, _rShown);
-        setSliderFill(elAngle, _rShown, rMin, rMax);
+        /* v2.21.0: 1750 루핑 H 3옵션 — 왼쪽 위 가로 = 붐 각도 3칸(66·76·84, invert 라 왼쪽 끝이 84° · 가운데 76° · 오른쪽 끝 66°) */
+        elAngle.min=H1750_BOOM_ANGS[0]; elAngle.max=H1750_BOOM_ANGS[H1750_BOOM_ANGS.length-1]; elAngle.step=0.5;
+        var _baShown=h1750BoomSnap(state.jibAngle);
+        setSliderValue(elAngle, _baShown);
+        setSliderFill(elAngle, _baShown, H1750_BOOM_ANGS[0], H1750_BOOM_ANGS[H1750_BOOM_ANGS.length-1]);
       } else {
         /* v31: 각도 슬라이더의 양끝은 표의 작업 거리 범위(rMin~rMax)와 무관하게 이 기종의 화면 전 범위다.
            하한 ANG_MIN(0°), 상한 ANG_UI_MAX(모든 기종 82° — 정호 님 지정). 예전에는 표 반경 범위로 양끝을
@@ -4839,7 +4868,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
         setSliderFill(elAngle, angle, ANG_MIN, ANG_UI_MAX);
       }
     }
-    if($('ovAngleVal')) $('ovAngleVal').textContent=hLuffNow()?fmt1(state.radius):String(Math.round(angle));
+    if($('ovAngleVal')) $('ovAngleVal').textContent=String(Math.round(hLuffNow()?h1750BoomSnap(state.jibAngle):angle));
     var tbAny=table||findTable(state.cw,state.mode,state.boom);
     function slewFull(tb){ if(!tb) return (state.mode==='rear'?t.slewRear:t.slew360); return String(tb.slewing)==='side'?t.slewSide:(String(tb.slewing)==='0'?t.slewRear:t.slew360); }
     function slewShort(tb){ if(!tb) return (state.mode==='rear'?t.slewRearS:t.slew360S); return String(tb.slewing)==='side'?t.slewSideS:(String(tb.slewing)==='0'?t.slewRearS:t.slew360S); }
@@ -4859,7 +4888,22 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
        table.counterweightPos==='rear' 인 표에만 붙으므로 다른 기종 화면은 바뀌지 않는다(정호 님 지시: 첫 화면 정격하중 카드에 'REAR 위치 기준'). */
     var cwPosNote=(table && table.counterweightPos==='rear')?(MT('cwRearNote')||''):'';
     var cwPosPrefix=cwPosNote?(cwPosNote+' · '):'';
-    if(!table || !res || res.status!=='ok'){
+    /* v2.21.0: 1750 루핑 H 3옵션(TNH·TYVENH·TYV2ENH) — 지브가 붐에 4° 고정이라 기하 R 은 공식 표 반경 범위 밖(대개 표 최소 반경보다 짧음).
+       이때 정격하중 칸을 '표 범위 밖' 빈칸으로 두지 않고, 그 붐 각도 열·붐 길이·지브 길이 표의 반경별 하중(r0~r1 줄)을 그대로 보여 준다.
+       도해의 R 점선·R 값은 고정 기하로 계산된 현재 반경(참고)이다. */
+    var _hLcapRows=!!(hLuffNow() && table && table.radiiM && table.radiiM.length && !(res && res.status==='ok'));
+    var _capRowsEl=$('capRows');
+    if(_capRowsEl){
+      if(_hLcapRows){ var _crh=''; for(var _ci=0;_ci<table.radiiM.length;_ci++){ _crh+='<i class="cr"><span>'+fmt(table.radiiM[_ci])+' m</span><span>'+fmtCap(table.capacityT[_ci])+' t</span></i>'; } _capRowsEl.innerHTML=_crh; }
+      else _capRowsEl.innerHTML='';
+    }
+    elReadout.classList.toggle('caprows', _hLcapRows);
+    if(_hLcapRows){
+      elReadout.classList.remove('oob');
+      $('capUnit').style.display='none';
+      elCap.textContent='';
+      $('condNote').textContent = cwPosPrefix + (colRef?colRef+' · ':'') + ((res&&res.status==='above') ? sub(t.aboveMax,{max:fmt(res.max)}) : sub(t.belowMin,{min:fmt(res.min)})) + approxRef;
+    } else if(!table || !res || res.status!=='ok'){
       elReadout.classList.add('oob');
       elCap.textContent=t.capOutside;
       $('capUnit').style.display='none';
@@ -5226,13 +5270,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
     if(jc){ jc.style.display=has?'':'none'; jc.classList.remove('off'); }
     if(!has) return;
     var t=T();
-    /* v2.19.0: 1750 루핑 H 3옵션 — 왼쪽 각도 슬라이더 = 지브 각도(수평 기준), 오른쪽 66/76/84 칩 = 원붐 각도 */
-    try{
-      var _hl19=is1750LuffH(curJibType());
-      var _l1=document.querySelector('#ovAngleCell .ov-lab span[data-i18n]'); if(_l1) _l1.textContent=_hl19?t.workingRadius:t.boomAngle;
-      var _u1=document.querySelector('#ovAngleCell .ov-lab i'); if(_u1) _u1.textContent=_hl19?'m':'°';
-      var _l2=document.querySelector('#ovJibAngleCell .ov-lab span[data-i18n]'); if(_l2) _l2.textContent=_hl19?t.boomAngle:t.jibAngle;
-    }catch(e){}
+    /* v2.21.0: 상단 두 슬라이더 라벨은 마크업 기본값 그대로 — 왼쪽 = 붐 각도, 오른쪽 = 지브 각도(4° 고정) */
     /* 지브 길이 — JIB_LENS 칸 번호(0=접힘, 1..=9.5 m …). 손가락은 칸 사이를 부드럽게 움직이고 값은 가까운 칸에 스냅 */
     var ls=$('jibLenSlider');
     if(ls){
@@ -5250,6 +5288,20 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
     /* 지브 각도 — JIB_ANGS 칸 번호(표에 실린 각도만) */
     var as=$('jibAngleSlider');
     if(as){
+      var _lck=(function(){ try{ return !!(state.jib>0 && is1750LuffH(curJibType())); }catch(e){ return false; } })();
+      var av=$('ovJibAngleVal');
+      if(_lck){
+        /* v2.21.0: 1750 루핑 H 3옵션 — 지브 각도는 원붐에 4° 고정. 오른쪽 위 슬라이더는 화면에 그대로 두고 4° 표시만(손가락·탭·키로 움직이지 못하게 잠금). */
+        as.min=0; as.max=0; as.step=1;
+        setSliderValue(as,0);
+        setSliderFill(as,0,0,0);
+        if(av) av.textContent=fmt(Number(state.ang)||0);   /* v2.21.0: 실제 지브 수평각(4° 또는 표 최대 반경에 맞춘 α) — 그려진 축 각도와 같은 값 */
+        if(ac){ ac.classList.remove('off'); ac.classList.add('locked'); }
+        as.tabIndex=-1;
+        as.setAttribute('aria-disabled','true');
+        as.setAttribute('aria-valuetext',fmt(Number(state.ang)||0)+'°');
+        try{ if(document.activeElement===as) as.blur(); }catch(e){}
+      } else {
       var m=JIB_ANGS.length, ai=JIB_ANGS.indexOf(state.jibAngle);
       if(ai<0){ var bd=1e9; ai=0; for(var k=0;k<m;k++){ var d=Math.abs(JIB_ANGS[k]-state.jibAngle); if(d<bd){ bd=d; ai=k; } } }
       as.min=0; as.max=Math.max(0,m-1);
@@ -5258,10 +5310,11 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
       var on=state.jib>0;
       /* v43: 지브 틸트에 3.5°(GR-600EX·GR-800EX)처럼 소수 각도가 있으므로 반올림 대신 fmt 로 보여 준다.
          v51: 각도가 인쇄되지 않은 지브 표만 있으면(JIB_ANGS 가 비면) 칸을 끄고 – 로 표시. */
-      var av=$('ovJibAngleVal'); if(av) av.textContent=(on && m>0)?fmt(state.jibAngle):'–';
-      if(ac) ac.classList.toggle('off',(!on)||m===0);
+      if(av) av.textContent=(on && m>0)?fmt(state.jibAngle):'–';
+      if(ac){ ac.classList.remove('locked'); ac.classList.toggle('off',(!on)||m===0); }
       as.tabIndex=(on && m>0)?0:-1;
       as.setAttribute('aria-disabled',(on && m>0)?'false':'true');
+      }
     }
   }
 
@@ -16168,9 +16221,11 @@ if(_useOff){
     v=dedupeJibType(v);
     if(!v || v===state.jibType) return;
     var wasJib=state.jib;
+    var _wasHL21=hLuffNow();   /* v2.21.0 */
     state.jibType=v;
     refreshTypeTables();
     applyJibType(false);
+      try{ if(_wasHL21 && !hLuffNow() && _wasHL21!==null){ state.ang=Math.max(ANG_MIN,Math.min(ANG_UI_MAX,Number(state.jibAngle)||state.ang)); save('angle',state.ang); } }catch(e){}   /* v2.21.0: TNH·TYVENH·TYV2ENH 에서 다른 옵션으로 나가면 붐은 그 각도 그대로 */
     if(showJibTypeRow() && wasJib>0 && state.jib===0 && JIB_LENS.length>1){ state.jib=Number(JIB_LENS[1]); save('jib',state.jib); }
     if(state.jib>0) ensureJibBoom();
     buildJibChips();
@@ -16322,7 +16377,6 @@ if(_useOff){
     ensureJibCw();
     ensureJibBoom();
     buildJibChips();
-    try{ if(hLuffNow()) h1750LuffSync('default'); }catch(e){}   /* v2.19.0 */
   }
   function applyBaseGuards(notify){
     var t=T(), msg=null;
@@ -16544,7 +16598,7 @@ if(_useOff){
       beginDrag('touch',VERT?ptrLocalY(tS):ptrLocalX(tS),null);
     },{passive:false});
     wrap.addEventListener('keydown',function(ev){
-      var sp=opt.keyStep||opt.step||st.step||0.1, d=0;
+      var sp=(typeof opt.keyStep==='function')?opt.keyStep():opt.keyStep||opt.step||st.step||0.1, d=0;   /* v2.21.0: keyStep 이 함수면 그때그때 계산(1750 루핑 H 3옵션 붐 각도 3칸) */
       if(ev.key==='Home'){ setVal(st.min); if(opt.live)opt.live(st.val); if(opt.commit)opt.commit(st.val); ev.preventDefault(); return; }
       else if(ev.key==='End'){ setVal(st.max); if(opt.live)opt.live(st.val); if(opt.commit)opt.commit(st.val); ev.preventDefault(); return; }
       else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown') d=-sp;
@@ -16574,19 +16628,19 @@ if(_useOff){
     v=Math.max(lo,Math.min(hi,v));
     var m=magnetBoom(v); if(m!=null) v=m;
     v=Math.round(v*100)/100;
-    var _R0=hLuffNow()?geoRadius(Number(state.ang)||0):NaN;   /* v2.19.0 */
     if(v!==state.boom){ state.boom=v; save('boom',state.boom); }
-    if(live) scheduleLive(); else { if(hLuffNow()) h1750LuffSync('keepR',_R0); render(); }
+    if(live) scheduleLive(); else render();
   }
   /* v30: 붐 각도(°)가 기준값이다. 이 슬라이더는 메인 붐 각도만 바꾼다 — 지브는 붐 끝에 따라 돌 뿐
      지브 각도 값(state.jibAngle)은 건드리지 않는다. 후크 센터·작업 거리 R·정격하중은 render 에서
      geoRadius(angle) 로 다시 계산된다. 손을 뗄 때(commit) 저장한다. */
-  /* v2.19.0: 1750 루핑 H 3옵션 — 왼쪽 위 슬라이더는 '작업 거리 R(m)'. R 에 맞춰 지브(루핑)가 움직인다(지브 각도는 화면에 내보내지 않는다). */
-  function setLuffRadius(r, live){
-    r=Number(r); if(!isFinite(r)) return;
-    r=Math.max(curRMin, Math.min(curRMax, r));
-    var a=angleForRadius(r);
-    state.ang=a; state.radius=geoRadius(a);
+  /* v2.21.0: 1750 루핑 H 3옵션 — 왼쪽 위 가로 슬라이더(붐 각도 3칸). 값은 66/76/84 중 가장 가까운 칸으로 스냅하고
+     지브는 붐 − 4° 로 따라간다(붐과 함께 강체). R·정격하중은 render 에서 geoRadius 로 다시 계산된다. */
+  function setH1750BoomAngle(v, live){
+    var b=h1750BoomSnap(v);
+    if(b!==state.jibAngle){ state.jibAngle=b; save('jibAngle',state.jibAngle); }
+    h1750FixRigid();
+    state.radius=geoRadius(state.ang);
     if(live) scheduleLive();
     else { save('angle',state.ang); save('radius',state.radius); render(); }
   }
@@ -16615,7 +16669,6 @@ if(_useOff){
   function selectJibLen(v){
     v=Number(v);
     if(!isFinite(v) || Math.abs(v-state.jib)<1e-9) return false;
-    var _R0=hLuffNow()?geoRadius(Number(state.ang)||0):NaN;   /* v2.19.0 */
     state.jib=v; save('jib',state.jib);
     if(state.jib>0){
       ensureJibBoom();   /* v19: 표 단계 스냅 대신 지브 표 범위 안으로만 */
@@ -16629,7 +16682,6 @@ if(_useOff){
         state.jibAngle=bestA; save('jibAngle',state.jibAngle);
       }
       syncJibChoice();
-      if(hLuffNow()) h1750LuffSync('keepR',_R0);   /* v2.19.0 */
     }
     return true;
   }
@@ -16637,9 +16689,8 @@ if(_useOff){
   function selectJibAngle(v){
     v=Number(v);
     if(!isFinite(v) || v===state.jibAngle) return false;
-    var _R0=hLuffNow()?geoRadius(Number(state.ang)||0):NaN;   /* v2.19.0: 원붐 각도(표 열)를 바꿔도 작업 반경 유지 */
     state.jibAngle=v; save('jibAngle',state.jibAngle);
-    if(hLuffNow()) h1750LuffSync('keepR',_R0);
+    if(hLuffNow()){ h1750FixRigid(); save('angle',state.ang); }   /* v2.21.0: 붐 각도 칸을 고르면 지브 수평각 = 4°(또는 표 최대 반경에 맞춘 α) */
     return true;
   }
 
@@ -16692,9 +16743,10 @@ if(_useOff){
        v28~v29 는 오른쪽으로 밀면 각도가 올라가는 반대 방향이었다. 지브 각도 슬라이더는 그대로다. */
     upgradeSlider('angleSlider',{
       step:0.5, invert:true,
-      text:function(v){ return hLuffNow()?(fmt1(v)+' m'):(Math.round(v)+'°'); },
-      live:function(v){ if(hLuffNow()) setLuffRadius(v,true); else setBoomAngle(v,true); },
-      commit:function(v){ if(hLuffNow()) setLuffRadius(v,false); else setBoomAngle(v,false); }
+      keyStep:function(){ try{ return hLuffNow()?9:0.5; }catch(e){ return 0.5; } },   /* v2.21.0: 3칸(84·76·66)일 때 한 번에 다음 칸으로 */
+      text:function(v){ return hLuffNow()?(h1750BoomSnap(v)+'°'):(Math.round(v)+'°'); },
+      live:function(v){ if(hLuffNow()) setH1750BoomAngle(v,true); else setBoomAngle(v,true); },
+      commit:function(v){ if(hLuffNow()) setH1750BoomAngle(v,false); else setBoomAngle(v,false); }
     });
     elAngle=$('angleSlider');
     /* v29/v30: 위쪽 오른쪽 가로 = 지브 각도, 왼쪽 레일 위 세로 = 지브 길이.
@@ -16703,14 +16755,16 @@ if(_useOff){
        정호 님(2026-12-19): "아니 아니요. 지금 지브 각도는 맞아, 이게." — 뒤집기는 붐 각도 하나만. */
     upgradeSlider('jibAngleSlider',{
       step:0.001, keyStep:1,
-      text:function(v){ if(!(state.jib>0)||!JIB_ANGS.length) return '–'; var i=Math.max(0,Math.min(JIB_ANGS.length-1,Math.round(v))); return fmt(JIB_ANGS[i])+'°'; },
+      text:function(v){ if(!(state.jib>0)||!JIB_ANGS.length) return '–'; try{ if(is1750LuffH(curJibType())) return fmt(Number(state.ang)||0)+'°'; }catch(e){} var i=Math.max(0,Math.min(JIB_ANGS.length-1,Math.round(v))); return fmt(JIB_ANGS[i])+'°'; },   /* v2.21.0: 1750 루핑 H 3옵션은 4° 고정 */
       live:function(v){
+        try{ if(is1750LuffH(curJibType())) return; }catch(e){}   /* v2.21.0: 1750 루핑 H 3옵션 — 지브 각도는 4° 고정, 움직이지 않는다 */
         if(!(state.jib>0) || !JIB_ANGS.length) return;
         var i=Math.max(0,Math.min(JIB_ANGS.length-1,Math.round(v)));
         var a=Number(JIB_ANGS[i]);
         if(a!==state.jibAngle){ selectJibAngle(a); scheduleLive(); }
       },
       commit:function(v){
+        try{ if(is1750LuffH(curJibType())){ render(); return; } }catch(e){}   /* v2.21.0: 잠금 — 값이 움직이지 않게 되돌린다 */
         if(state.jib>0 && JIB_ANGS.length){
           var i=Math.max(0,Math.min(JIB_ANGS.length-1,Math.round(v)));
           selectJibAngle(Number(JIB_ANGS[i]));
@@ -16766,7 +16820,7 @@ if(_useOff){
       var v=dedupeJibType(b.dataset.jibtype);
       if(v===state.jibType) return;
       var wasJib=state.jib;
-      var _wasHL19=hLuffNow();   /* v2.19.0 */
+      var _wasHL19=hLuffNow();   /* v2.21.0 */
       state.jibType=v;   /* v69: 종류 칩은 숨김 — 저장하지 않는다(기종마다 기본 종류로 리셋) */
       refreshTypeTables();
       applyJibType(false);
