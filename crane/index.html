@@ -13992,6 +13992,14 @@ if(_useOff){
                 var wBp=bp2(_yB[0],_yB[1]), wJ=bp2(_yJ[0],_yJ[1]);
                 var px1=X(wBp[0]), py1=Y(wBp[1]), px2=X(wJ[0]), py2=Y(wJ[1]);
                 var pT=[X(_yT[0]), Y(_yT[1])];
+                /* v2.23.0 (정호 님 2027-01-02 16:46 "와이어, Y 격자 위에 꺾인 거, 그거" · "항상 수평을 유지하게. 붐을 접어도 수평을 유지하게."):
+                   루핑 로드(노란 유동 파이프)는 받침(마스트 핀 B) 고정·길이 유지, 방향만 B→와이어 끝점(pT)으로 매 자세 회전 → 로드 끝 = 흰 와이어 시작점이라 꺾임 0(일직선).
+                   TNH·TYV2ENH(이 블록을 쓰는 H 루핑 옵션)만. 다른 옵션·기종은 종전 그대로. */
+                if(O.isH && O.luff){
+                  var _ldx=pT[0]-px1, _ldy=pT[1]-py1, _lln=Math.sqrt(_ldx*_ldx+_ldy*_ldy)||1;
+                  var _rln0=Math.sqrt((px2-px1)*(px2-px1)+(py2-py1)*(py2-py1))||1;
+                  if(_lln>_rln0+0.5){ px2=px1+_ldx/_lln*_rln0; py2=py1+_ldy/_lln*_rln0; }
+                }
                 var rdx=px2-px1, rdy=py2-py1, rln=Math.sqrt(rdx*rdx+rdy*rdy)||1, rex=rdx/rln, rey=rdy/rln;
                 var W=Math.max(1.35,0.085*s);
                 el('line',{'data-1750-wire':'1','data-1750-rod':'luff','data-yguide-keep':'1','data-y-wire':'1','data-y-wire-k':'luff',x1:px1.toFixed(1),y1:py1.toFixed(1),x2:px2.toFixed(1),y2:py2.toFixed(1),stroke:_INK,'stroke-width':(W+0.8).toFixed(2),'stroke-linecap':'round'},root);
@@ -15489,6 +15497,8 @@ if(_useOff){
                · 가는 색면 막대(두께 0.30 m 미만 — Y 로프 피팅 235/236·힌지 링크 249/253·Y 팔 260 등)는 검정 테두리가
                  노란 면을 덮어 어둡게 보이므로 테두리도 같은 면 색으로 그린다 */
             if(_fc==='#0d1014') _fc='#faa002';
+            /* v2.23.0 (정호 님 2027-01-02 16:41 "격자가 흰색이야. 격자 집이."): 공식 p.24 격자 어댑터(694~699·773~779)는 흰 철골 대신 앱 격자 관례색 초록 #27a04a — TNH·TYV2ENH 격자 집과 같은 초록. */
+            if(!_fc && ((e.i>=694 && e.i<=699) || (e.i>=773 && e.i<=779))) _sc='#27a04a';
             if(!_fc && _sc==='#0d1014') _sc=((e.sw>=0.25 && e.sw<=0.40) && !(e.i>=409 && e.i<=470))?'#eef1f4':'#0d1014';  /* v2.9.8: 아래 Y 가이드 암(409~470)의 가는 선(462·463)은 노란 몸체 안 검정 잉크 유지 */
             if(_fc && e.fill && _sc==='#0d1014' && _thinBar(e.d) && !((e.i>=409 && e.i<=470)||(e.i>=472 && e.i<=479))){ _sc=_fc; }  /* v2.9.7: Y 가이드 브래킷·롤러 부품(472·473 실린더, 476·477 핀, 478·479 삼각 구멍)은 공식 검정 윤곽 유지 / v2.9.8: 아래 Y 가이드 암 부품(409~470)도 공식 검정 윤곽 유지 */
             if(_fc){ at.fill=_fc; } else { at.fill='none'; }
