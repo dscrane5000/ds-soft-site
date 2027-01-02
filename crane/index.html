@@ -11453,7 +11453,8 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var headPts=[[-0.70, d*0.46],[-0.70,-d*0.46],[0.02,-d*0.50],[0.14,-d*0.34],[0.14, d*0.34],[0.02, d*0.50]]
         .map(function(q){ return [hx+q[0]*ca+(-q[1])*sa, hy+q[0]*sa+q[1]*ca]; })
         .map(function(p){ return X(p[0]).toFixed(IS_RT?1:2)+','+Y(p[1]).toFixed(IS_RT?1:2); }).join(' ');
-      el('polygon',{points:headPts,fill:BOOM_FLAT||'#ffb42a',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);
+      var _v212t7cap=!!(model && model.id==='liebherr-ltm-11200-9-1' && String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').toLowerCase().indexOf('t7')===0);
+      if(!_v212t7cap) el('polygon',{points:headPts,fill:BOOM_FLAT||'#ffb42a',stroke:'#5f6b78','stroke-width':0.9,'stroke-linejoin':'round','data-boom':'head'},root);   /* v2.12.0: 11200 T7 계열은 공식 p.16 T7 붐 머리(_v212T7HeadDraw)가 붐 끝을 덮는다 */
       if(fine){
         [-0.14,-0.46].forEach(function(uu){
           var px=OFFD+(L+uu)*ca, py=PIVH+(L+uu)*sa;
@@ -12519,9 +12520,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
           /* 노란 칼라 — 꼭대기(얇게) · 밴드 · 붐 머리 연결 칼라(+원형 러그 2) */
           tpoly([[-0.05,_hwB],[0.22,_hwB],[0.22,-_hwB],[-0.05,-_hwB]], _CY, _NK, 0.30, _CL);
           tpoly([[-_T-0.03,_hwB],[-_T-0.23,_hwB],[-_T-0.23,-_hwB],[-_T-0.03,-_hwB]], _CY, _NK, 0.30, _CL);
-          tpoly([[-_BB+0.02,1.02],[-_BB-0.93,1.02],[-_BB-0.93,-1.02],[-_BB+0.02,-1.02]], _CY, _NK, 0.5, {'data-jib':'1','data-jib-adapter':'1','data-jib-collar':'1','data-jib-boomcollar':'1'});
-          tcirc(-_BB-0.45,1.04,0.33,_CY,_NK,0.4,{'data-jib':'1','data-jib-adapter':'1','data-jib-boomcollar':'1','data-jib-lug':'1'});
-          tcirc(-_BB-0.45,-1.04,0.33,_CY,_NK,0.4,{'data-jib':'1','data-jib-adapter':'1','data-jib-boomcollar':'1','data-jib-lug':'1'});
+          /* v2.12.0 (정호 님 2027-01-02 15:04): 붐 머리 연결 칼라·러그 2개 삭제 — 그 자리에 공식 p.16 T7 붐 머리를 _v212T7HeadDraw 가 그린다 */
           /* 지브 밑동 작은 노란 셰이브 2개 (어댑터 끝 고정 — 사양별 공식 실측) + 노란 꺾쇠 */
           var _sm0=_SP7.small[0], _sm1=_SP7.small[1];
           tbar(0.02,1.05, _sm0[0], _sm0[1]-0.10, 0.10, _CY, _NK, 0.40, {'data-jib':'1','data-jib-yhead':'1'});
@@ -13714,6 +13713,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     var _v234HeadNI=!!(_JIBON199 && window.__v234JibHeadNI===1);   /* v2.3.4: LTM 11200 t3y* NI 있음 — 지브 쪽 머리 그림이 셰이브·후크 와이어를 그린다 */
     var _v235T7H=!!(_JIBON199 && window.__v235T7Head===1);   /* v2.3.5: LTM 11200 T7YVE* 고정 지브 — 셰이브 2개·후크 위치는 지브 블록이 정한다 */
     var _HEAD190=!_JIBON199;
+    var _v212T7=!!(model && model.id==='liebherr-ltm-11200-9-1' && String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'').toLowerCase().indexOf('t7')===0);   /* v2.12.0: 11200 T7 계열 6옵션(t7·t7y·t7yvef·t7yvev2·t7yvev3v2_6_5·t7yvev3v2_8) */
     /* v2.4.3: LTM 1750-9.1 H 보조 붐 10옵션 판별 — TH/TYH=붐 머리(boom), 나머지 8종=지브 끝(jib) */
     var _h1750cls='';
     if(model && model.id==='liebherr-ltm-1750-9-1'){
@@ -13744,6 +13744,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     var hbw=_JIBON199?Math.max(4.5,Math.min(6.0,0.55*s)):((2/3)*_headPx232/(_HKSMALL199?0.86:0.994));
     /* v2.8.8: 접힘 1750 H 메인 후크 블록은 공식 p.10 처럼 붐 머리 폭만 한 큰 블록(약 0.82 m) */
     if(_h1750Fold) hbw=Math.max(hbw, 0.82*s/0.994);
+    if(_v212T7 && _HEAD190) hbw=0.82*s/0.994;   /* v2.12.0: 공식 p.16 T7 접힘 후크 블록 폭 0.82 m (블록 몸체 0.994·hbw) */
     var hbh=hbw*1.02, hk=hbw*0.70;
     var ropeM=Math.max(2.4,Math.min(7,state.radius*0.07+tipY*0.05));
     var ropeNeed=(hbh*2.51+0.6)/Math.max(0.1,s);
@@ -14133,6 +14134,51 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       el('circle',{'data-v259-sheave-pin':'1',cx:X(_c2[0]).toFixed(1),cy:Y(_c2[1]).toFixed(1),r:Math.max(0.6,_shR*0.30*s).toFixed(2),fill:INK2},root);
       root=_rt0;
     }
+    var _T7H212={"headPoly":[["M",0.005,-0.6066],["L",0.1289,-0.7996],["L",0.292,-1.0434],["C",0.3092,-1.0701,0.3326,-1.0922,0.3603,-1.1081],["L",0.3575,-1.1924],["L",0.3467,-1.2667],["C",0.4185,-1.2905,0.496,-1.2907,0.5679,-1.2666],["L",0.5565,-1.1138],["C",0.6039,-1.0883,0.6386,-1.0442,0.6526,-0.9929],["L",0.6316,-0.9928],["L",0.8599,-0.9928],["C",0.924,-0.993,0.9758,-0.9409,0.9757,-0.8768],["C",0.976,-0.8592,0.9717,-0.842,0.964,-0.826],["L",0.9375,-0.7912],["L",0.6523,-0.5416],["L",0.652,0.3967],["L",0.9263,0.5889],["C",0.9785,0.6257,0.9913,0.6976,0.9548,0.7498],["C",0.9263,0.7903,0.8731,0.8082,0.8256,0.7945],["C",0.8131,0.7905,0.7994,0.7974,0.7948,0.8099],["L",0.7615,0.902],["C",0.7518,0.9282,0.7231,0.9415,0.6968,0.9322],["C",0.6767,0.9252,0.6636,0.9061,0.6635,0.8848],["L",0.6635,0.7594],["C",0.6637,0.7482,0.6565,0.7389,0.6461,0.7357],["L",0.4034,0.6555],["L",-0.0006,0.5244],["L",0.005,-0.6066]],"rearCheek":[["M",0.0818,0.5623],["L",0.1,0.7263],["C",0.1012,0.736,0.1098,0.7438,0.1197,0.7442],["C",0.1313,0.7441,0.1455,0.7294,0.1453,0.7182],["L",0.3165,0.9456],["C",0.3714,1.0102,0.475,1.0183,0.5461,0.9714],["L",0.5759,0.9431],["L",0.6749,0.9501],["L",0.6937,0.6815],["L",0.2081,0.5358],["L",0.053,0.5175],["L",0.0818,0.5623]],"rearSheave":{"c":[0.4573,0.8244],"r":0.3186},"frontSheave":{"c":[0.454,-0.9402],"r":0.3186},"rearPin":{"c":[0.4573,0.8243],"r":0.0885},"frontPin":{"c":[0.454,-0.9403],"r":0.0885},"centerPin":{"c":[0.332,-0.0499],"r":0.1889},"lines":[[0.0311,0.388,0.6523,0.3877],[0.0092,-0.5418,0.6523,-0.5416],[0.8489,-0.6567,0.849,0.4874]]};
+
+    /* ===== v2.12.0 (정호 님 2027-01-02 14:58~15:04): LTM 11200-9.1 T7 계열 6옵션 붐 끝 = 공식 p.16 T7 붐 머리 그대로 =====
+       공식 Technical Data p.16 fig1(T7 접힘) · fig4(T7YVEF) 붐 머리는 같은 도형(27점 노란 판 + 뒤 셰이브 곡면 + 노란 셰이브 2개 + 가운데 핀 링 + 짧은 선 3개).
+       실측: 1 m = 3.205 pt(붐 피벗→붐 끝 단면 320.506 pt = 100 m) · 원점 = 붐 끝 단면 중심 · u = 붐 축 위(+), v = 왼쪽(+).
+       그리는 순서도 공식 PDF 그대로(뒤→앞): 앞 셰이브 → 뒤 셰이브 → 뒤 곡면 → 머리 판 → 선 2 → 핀 링 → 핀 2 → 위 가로선. */
+    function _v212T7HeadDraw(){
+      var D=_T7H212;
+      var YEL2='#faa002', INK2='#0d1014';
+      var grp=el('g',{'data-v212-t7head':'1'},root); var _rt0=root; root=grp;
+      var _lw=(0.34/3.205)*s;
+      function pp(u,v){ var p=boomPt(L+u,v); return [X(p[0]),Y(p[1])]; }
+      function dstr(cmds){
+        var out='';
+        for(var i=0;i<cmds.length;i++){ var c=cmds[i];
+          if(c[0]==='M'){ var p=pp(c[1],c[2]); out+='M '+p[0].toFixed(4)+' '+p[1].toFixed(4)+' '; }
+          else if(c[0]==='L'){ var p2=pp(c[1],c[2]); out+='L '+p2[0].toFixed(4)+' '+p2[1].toFixed(4)+' '; }
+          else { var a=pp(c[1],c[2]), b=pp(c[3],c[4]), d=pp(c[5],c[6]); out+='C '+a[0].toFixed(4)+' '+a[1].toFixed(4)+' '+b[0].toFixed(4)+' '+b[1].toFixed(4)+' '+d[0].toFixed(4)+' '+d[1].toFixed(4)+' '; }
+        }
+        return out+'Z';
+      }
+      function cir(c,r,fill,stroke,at){
+        var p=pp(c[0],c[1]); var o=at||{};
+        o.cx=p[0].toFixed(4); o.cy=p[1].toFixed(4); o.r=(r*s).toFixed(4); o.fill=fill;
+        if(stroke){ o.stroke=stroke; o['stroke-width']=_lw.toFixed(3); }
+        return el('circle',o,root);
+      }
+      function ln(u1,v1,u2,v2,at){
+        var a=pp(u1,v1), b=pp(u2,v2); var o=at||{};
+        o.x1=a[0].toFixed(4); o.y1=a[1].toFixed(4); o.x2=b[0].toFixed(4); o.y2=b[1].toFixed(4);
+        o.stroke=INK2; o['stroke-width']=_lw.toFixed(3); o['stroke-linecap']='round';
+        return el('line',o,root);
+      }
+      cir(D.frontSheave.c, D.frontSheave.r, YEL2, INK2, {'data-v212-part':'front-sheave'});
+      cir(D.rearSheave.c,  D.rearSheave.r,  YEL2, INK2, {'data-v212-part':'rear-sheave'});
+      el('path',{'data-v212-part':'rear-cheek','d':dstr(D.rearCheek),fill:YEL2,stroke:INK2,'stroke-width':_lw.toFixed(3),'stroke-linejoin':'round'},root);
+      el('path',{'data-v212-part':'head','d':dstr(D.headPoly),fill:YEL2,stroke:INK2,'stroke-width':_lw.toFixed(3),'stroke-linejoin':'round'},root);
+      ln(D.lines[1][0],D.lines[1][1],D.lines[1][2],D.lines[1][3],{'data-v212-part':'lineB'});
+      ln(D.lines[0][0],D.lines[0][1],D.lines[0][2],D.lines[0][3],{'data-v212-part':'lineA'});
+      cir(D.centerPin.c, D.centerPin.r, 'none', INK2, {'data-v212-part':'center-pin'});
+      cir(D.rearPin.c,  D.rearPin.r,  INK2, null, {'data-v212-part':'rear-pin'});
+      cir(D.frontPin.c, D.frontPin.r, INK2, null, {'data-v212-part':'front-pin'});
+      ln(D.lines[2][0],D.lines[2][1],D.lines[2][2],D.lines[2][3],{'data-v212-part':'top-line'});
+      root=_rt0;
+    }
     var _jibShRs=_shRj*s, _jibShC=_hp(-0.12,0.0);
     if(_h1750OnJib){ _jibShC=_hp(_H1750G.big[0],_H1750G.big[1]); _jibShRs=_H1750G.big[2]*s; _h1750Draw(); }
     var _jibShX=X(_jibShC[0]), _jibShY=Y(_jibShC[1]);
@@ -14146,13 +14192,16 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
       var _h1750FG=null;
       if(_h1750Fold){ _h1750FG=_h1750FoldGeom(); _sh1x=_h1750FG.Lc[0]; _sh1y=_h1750FG.Lc[1]; _shRs=_h1750FG.rs; _sh2x=_h1750FG.mid[0]; _sh2y=_h1750FG.Rc[1]; }
       else { _sh1x=X(_sh1[0]); _sh1y=Y(_sh1[1]); _sh2x=X(_sh2[0]); _sh2y=Y(_sh2[1]); }
+      if(_v212T7){ var _q212B=boomPt(L+0.4573,0.8244), _q212F=boomPt(L+0.4540,-0.9402); _sh1x=X(_q212B[0]); _sh1y=Y(_q212B[1]); _sh2x=X(_q212F[0]); _sh2y=Y(_q212F[1]); _shR=0.3186; _shRs=0.3186*s; }   /* v2.12.0: 공식 p.16 T7 셰이브 중심·반지름 */
       /* v215 (정호 님 22:21 "붐끝 머리, 동그라미 2개 없애. 그거 다."): 붐 머리의 노란 보조 셰이브 원 2개(위·아래)와 그 중심 점을 그리지 않는다 — 전 기종.
          자리 값(_sh1·_sh2)은 후크를 매다는 기준으로 그대로 둔다. */
       /* v2.4.2: LTM 1750-9.1 TH·TYH — 붐 머리에 H 보조 붐(공식 p.22 실측)을 그리고 후크는 H 끝 셰이브에 매단다 */
       if(_h1750OnBoom && !_h1750Fold){ _h1750Draw(); var _hqB=_hp(_H1750G.big[0]+_H1750G.off[0],_H1750G.big[1]+_H1750G.off[1]); _sh2x=X(_hqB[0]); _sh2y=Y(_hqB[1]); }
       if(_h1750Fold){ _h1750FoldHeadDraw(_h1750FG); }
+      else if(_v212T7){ /* v2.12.0: T7 접힘 머리는 권상 와이어 뒤에 그린다(아래 호출) */ }
       else if(_is11200H || (_is1750H && !_h1750H)) _v25911200HeadDraw();   /* v2.7.1: 1750 붐 머리도 11200 T7식 머리 틀 통일 */
     }
+    if(!_HEAD190 && _v212T7 && _JIBON199) _v212T7HeadDraw();   /* v2.12.0: 11200 T7YVE* 펼침 — 어댑터가 올라서는 붐 끝에도 같은 공식 T7 붐 머리를 그린다 */
     /* 후크는 아래(앞) 셰이브 바로 밑에 매달린다 (리브헤르) — 타 제조사는 종전처럼 붐 끝 바로 밑 */
     /* v199: 지브 상태 후크는 지브 머리 도르래 바깥쪽(오른쪽) 접선에서 한 가닥 내려온 자리 — 살짝 떠서 매달린 모양 */
     /* v206 (2026-12-28 정호 님 "지브 머리 도르래에 붙어 당기며, 떠 있지 않게" + 와이어 제거): 후크 블록을 머리 셰이브에 바짝 매단다.
@@ -14162,6 +14211,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     /* v209 (정호 님 "전체 전 기종 조정. 저번에는 후크가 좀 내려와 있었거든?"): v207 이전처럼 머리 밑으로 조금 내려와 매달린 자리
        (loadH — 팁에서 로프 길이만큼 아래)에 후크를 건다. 와이어는 그대로 없다. */
     var hbBot=Y(loadH);
+    if(_v212T7 && _HEAD190){ hbBot=_sh2y+(1.882+2.561*0.825)*s; }   /* v2.12.0: 공식 p.16 T7 — 후크 블록 윗면 = 앞 셰이브 중심 1.882 m 아래 (블록 0.82×1.45 m), 후크 바닥 4.07 m 아래 */
     if(_v235T7H){
       /* v2.3.5: T7YVE* — 앞 셰이브 아래 수직 와이어 1.22 m + 반지름 0.43 m → 블록 위까지 1.65 m. 블록 폭 0.82 m · 높이 1.43 m · 갈고리 0.44 m (p.16 fig4 실측) */
       var _h235=window.__v235Hook;
@@ -14554,6 +14604,7 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
         }
       }catch(e){ try{ window.__v259err=String(e&&e.stack||e); }catch(x){} }
     })();
+    if(_v212T7 && _HEAD190) _v212T7HeadDraw();   /* v2.12.0: T7 접힘 붐 머리 = 공식 p.16 T7 그대로 — 권상 와이어 위에 그려 셰이브 사이 선이 머리 판 뒤로 지나간다 */
     /* 훅 블록 — 모두 중심선 대칭 */
     var hkg=el('g',{'data-hook':'1'},root); var pvh=root; root=hkg;
     /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
