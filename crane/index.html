@@ -4403,6 +4403,21 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
     if(ty && ty.angleKind==='luff') return 0;
     return deg2rad(state.jibAngle);
   }
+  /* v2.17.0 (정호 님 2027-01-02 14:29 "지브 각도를 바꾸면 왜 지브가 안 움직여?" · 16:41 "1750 TYVENH, 그 각도는 움직이는데 붐대가 안 움직인다"):
+     LTM 1750-9.1 TYVENH(루핑 지브)만 — 지브 각도 칩 66/76/84° 는 '최대 권상각' = 수평에서 잰 지브 각도다.
+     붐 각도(th)는 그대로 두고 지브만 그 각도로 꺾는다: 붐 축 기준 오프셋 jr = th − 권상각.
+     → 지브 방향(th−jr) = 권상각. 후크·작업반경 R·정격하중이 따라 변한다(고정 지브의 '지브 각도' 칩과 같은 규칙).
+     다른 기종·다른 옵션(1750 TN·TYVEN·TYV2EN·TYV23EN·TNH·TYV2ENH 등 루핑 지브 포함)은 종전 jibOff() 그대로. */
+  function jibOffAt(thA){
+    if(!(state.jib>0)) return 0;
+    try{
+      if(model && model.id==='liebherr-ltm-1750-9-1'){
+        var ty=curJibType();
+        if(ty && ty.id==='tyvenh' && ty.angleKind==='luff') return thA - deg2rad(Number(state.jibAngle)||0);
+      }
+    }catch(e){}
+    return jibOff();
+  }
   /* UI 지브 각도(0·25·45°) → 기종 하중표에 실제로 있는 각도.
      표에 그 각도가 있으면 그대로, 없으면 그보다 낮은 쪽에서 가장 가까운 표 각도,
      더 낮은 표 각도조차 없으면 가장 낮은 표 각도(예: GR의 0° → 5°). */
@@ -4451,9 +4466,9 @@ w.addEventListener('appinstalled',function(){w.__dsInstallPrompt=null;try{w.disp
        후크 x = OFF + 붐길이·cosθ (+ 지브) 이므로 R = (OFF + 붐cos + 지브) − (OFF + SLEW_DX) = 붐cos + 지브 − SLEW_DX. */
     var th=deg2rad(angleDeg);
     var r=OFF + state.boom*Math.cos(th);
-    if(state.jib>0) r += state.jib*Math.cos(th - jibOff());
+    if(state.jib>0) r += state.jib*Math.cos(th - jibOffAt(th));   /* v2.17.0: TYVENH 는 지브 방향 = 권상각(수평 기준) */
     /* v2.4.9 (정호 님 2026-12-30 12:29~12:43 "6.5 m·8 m 거기에는 후크 센터가 틀려"): LTM 11200-9.1 T7YVE* 4옵션 — 후크는 지브 끝(jl)이 아니라 지브 머리 앞 셰이브(shF: 좌표 u,v)에서 수직으로 내려온다. 작업반경 R 도 그 후크 중심 x 로 계산한다(어댑터 jibBaseM 은 종전대로 붐 축 cos(th)). */
-    (function(){ try{ var sp=(typeof t7veSpec==='function')?t7veSpec():null; if(sp){ var _tj=th-jibOff(); r += (sp.shF[0]-state.jib)*Math.cos(_tj) - sp.shF[1]*Math.sin(_tj); } }catch(e){} })();
+    (function(){ try{ var sp=(typeof t7veSpec==='function')?t7veSpec():null; if(sp){ var _tj=th-jibOffAt(th); r += (sp.shF[0]-state.jib)*Math.cos(_tj) - sp.shF[1]*Math.sin(_tj); } }catch(e){} })();
     var _adR=t7veAdapterM(); if(_adR) r += _adR*Math.cos(th);   /* v2.3.7: T7YVE* 어댑터(jibBaseM)는 붐 축 그대로 — 작업반경에도 더한다 */
     var _ad1750=h1750AdapterM(); if(_ad1750) r += _ad1750*Math.cos(th);   /* v2.4.3: 1750 H 지브 어댑터(extra)도 붐 축 그대로 — 작업반경에 더한다 */
     return r - slewAxisX();
@@ -4642,7 +4657,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
   /* ---------- boom height at horizontal distance ---------- */
   function tipPoint(angleDeg){
     var th=deg2rad(angleDeg==null?(isFinite(state.ang)?state.ang:angleForRadius(state.radius)):angleDeg);
-    var jr=jibOff();
+    var jr=jibOffAt(th);   /* v2.17.0: 각도별 jr (TYVENH 권상각) */
     var hx=OFF+state.boom*Math.cos(th), hy=PIVH+state.boom*Math.sin(th);
     var jl=state.jib>0?state.jib:0;
     var ad=t7veAdapterM();
@@ -5463,7 +5478,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
     var Hz=Math.max(120, Math.round(Wz*pxH/pxW*10)/10);
     W=Wz; H=Hz;
     var poseAng=Math.max(ANG_MIN, Math.min(ANG_UI_MAX, isFinite(state.ang)?state.ang:64));
-    var thZ=deg2rad(poseAng), Lz=Math.max(1, Number(state.boom)||10), jlZ=jibLen(), jrZ=jibOff();
+    var thZ=deg2rad(poseAng), Lz=Math.max(1, Number(state.boom)||10), jlZ=jibLen(), jrZ=jibOffAt(thZ);
     var bdxZ=rtBoomBackDx(V);   /* v75: 그려지는 붐 피벗(model x = OFF+bdxZ) */
     var hxZ=OFF+bdxZ+Lz*Math.cos(thZ), hyZ=PIVH+Lz*Math.sin(thZ);
     var _adZ=(typeof t7veAdapterM==='function')?t7veAdapterM():0;   /* v2.3.7: T7YVE* 어댑터는 붐 축 그대로 */
@@ -5888,7 +5903,7 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
     /* v75: 붐 그리기 피벗 오프셋 — 숫자 피벗 OFF(작업반경·하중표)는 그대로, 그리는 붐만 뒤로 옮긴다 */
     var BOOM_DRAW_DX=rtBoomBackDx(V), OFFD=OFF+BOOM_DRAW_DX;
     var headX=OFFD+L*Math.cos(th), headY=PIVH+L*Math.sin(th);
-    var jl=jibLen(), jr=jibOff();
+    var jl=jibLen(), jr=jibOffAt(th);   /* v2.17.0: th 별 jr — TYVENH 는 지브가 권상각(수평 기준)으로 꺾인다 */
     /* v2.9.6 (2027-01-02 정호 님 "지브 시작점을 공식 p.24 자리로"): LTM 1750-9.1 TYVENH 지브 힌지 = 공식 p.24 828 쐐기 좁은 끝 중심
        = 붐 축 방향 +9.9744505 m · 붐 축 아래(오른쪽) 1.837756 m (공식 p.24 붐 49.1 m·84° 벡터 실측). 다른 기종·다른 옵션은 이 값을 쓰지 않는다. */
     var TYV296_HU=9.9744505, TYV296_HV=-1.837756;
@@ -13904,16 +13919,22 @@ if(_useOff){
         var hpx=X(_jArcA[0]), hpy=Y(_jArcA[1]);
         /* v68: 지브 오프셋 각도 호(지브 길이 치수선·화살표는 넣지 않는다) */
         var _jarcR=Math.max(12, 0.5*s*2.0);
-        var _ax1=hpx+_jarcR*Math.cos(th), _ay1=hpy-_jarcR*Math.sin(th);
-        var _ax2=hpx+_jarcR*Math.cos(th-jr), _ay2=hpy-_jarcR*Math.sin(th-jr);
+        /* v2.17.0: TYVENH 지브 각도(권상각 66/76/84°)는 수평에서 잰 각도 — 호를 수평(0°)에서 지브 방향까지 긋는다.
+           다른 기종·다른 옵션은 종전대로 붐 축에서 지브까지의 오프셋 호. */
+        var _jArcEv=_tyv296Hinge;
+        var _jA0=_jArcEv?deg2rad(Number(state.jibAngle)||0):th;
+        var _jA1=_jArcEv?0:(th-jr);
+        var _ax1=hpx+_jarcR*Math.cos(_jA0), _ay1=hpy-_jarcR*Math.sin(_jA0);
+        var _ax2=hpx+_jarcR*Math.cos(_jA1), _ay2=hpy-_jarcR*Math.sin(_jA1);
         el('path',{'data-jib-arc':'1',d:'M '+_ax1.toFixed(1)+' '+_ay1.toFixed(1)+' A '+_jarcR.toFixed(1)+' '+_jarcR.toFixed(1)+' 0 0 1 '+_ax2.toFixed(1)+' '+_ay2.toFixed(1),
           fill:'none',stroke:JP.main,'stroke-width':0.9,opacity:.8},root);
-        var _jaEl0=el('text',{x:hpx+ar2*0.7*Math.cos(th-jr/2),y:hpy-ar2*0.7*Math.sin(th-jr/2)+3.5,'text-anchor':'middle',fill:JP.text,'font-size':10,'font-weight':'700','font-family':'Barlow Condensed, Pretendard, sans-serif','data-jibloc':'ang'},root);
+        var _jAm=(_jA0+_jA1)/2;
+        var _jaEl0=el('text',{x:hpx+ar2*0.7*Math.cos(_jAm),y:hpy-ar2*0.7*Math.sin(_jAm)+3.5,'text-anchor':'middle',fill:JP.text,'font-size':10,'font-weight':'700','font-family':'Barlow Condensed, Pretendard, sans-serif','data-jibloc':'ang'},root);
         _jaEl0.textContent=state.jibAngle+'°';
-        _v55JaInf={el:_jaEl0, hpx:hpx, hpy:hpy, th:th, jr:jr, ar2:ar2, jl:jl, W:W, H:H,
+        _v55JaInf={el:_jaEl0, hpx:hpx, hpy:hpy, th:th, jr:jr, ar2:ar2, jl:jl, W:W, H:H, mid:_jAm,
                    b0:{x1:X(OFFD),y1:Y(PIVH),x2:hpx,y2:hpy},
-                   b1:{x1:hpx,y1:hpy,x2:X(headX+jl*1.05*Math.cos(th)),y2:Y(headY+jl*1.05*Math.sin(th))},
-                   jb:{x1:hpx,y1:hpy,x2:X(headX+jl*Math.cos(th-jr)),y2:Y(headY+jl*Math.sin(th-jr))}};
+                   b1:{x1:hpx,y1:hpy,x2:X(_jArcA[0]+jl*1.05*Math.cos(th)),y2:Y(_jArcA[1]+jl*1.05*Math.sin(th))},
+                   jb:{x1:hpx,y1:hpy,x2:X(_jArcA[0]+jl*Math.cos(th-jr)),y2:Y(_jArcA[1]+jl*Math.sin(th-jr))}};
       }
       /* v57 의 지브 단 경계선 루프는 v62 텔레스코픽 그리기로 합쳐졌다(data-jib-sec 는 위에서 그림). */
       var _jTipX=X(headX+jl*ca2), _jTipY=Y(headY+jl*sa2);
@@ -15093,9 +15114,15 @@ if(_useOff){
         function _wp(x,y){ return [X(OFFD+x), Y(PIVH+y)]; }          /* 피벗 기준 세계 좌표 오프셋(m) */
         var A0=boomPt(L+D.uA[0], D.uA[1]);                            /* Y 암 끝 세계 좌표 */
         var HU=TYV296_HU, HV=TYV296_HV;                               /* v2.9.6: 공식 p.24 지브 힌지 (붐 축 +9.9744505 m·아래 1.837756 m) */
-        var T0=boomPt(L+HU+jl+D.tA[0], HV+D.tA[1]);                   /* 초록 셰이브 림 아래 보조 후크 기준점 — 지브 끝과 함께 움직인다 */
+        /* v2.17.0: 지브 각도 칩(권상각)을 바꾸면 지브가 그 각도로 꺾인다 — 지브 끝 머리·매단 것·꺾임점·#5 지브 쪽 끝은
+           힌지(HU,HV)를 축으로 jr 만큼 돈 지브 프레임(축 = th−jr = 권상각)에서 그린다.
+           붐 머리·어댑터(D.boom)·hangA·아래 Y 가이드 암·웨이트 도르래는 종전대로 붐/세계 기준(변화 없음). */
+        var _jcJ=Math.cos(jr), _jsJ=Math.sin(jr);
+        function _jv(s,w){ return [HU+s*_jcJ+w*_jsJ, HV-s*_jsJ+w*_jcJ]; }   /* 지브 프레임(힌지 원점 · s 지브 축 · w 지브 왼쪽) → 붐 축 좌표 (u,v) */
+        var _Tq=_jv(jl+D.tA[0], D.tA[1]);
+        var T0=boomPt(L+_Tq[0], _Tq[1]);                              /* 초록 셰이브 림 아래 보조 후크 기준점 — 지브 끝과 함께 움직인다 */
         function _mB(u,v){ var q=boomPt(L+u,v); return [X(q[0]),Y(q[1])]; }
-        function _mJ(du,dv){ var q=boomPt(L+HU+jl+du,HV+dv); return [X(q[0]),Y(q[1])]; }
+        function _mJ(du,dv){ var q=_jv(jl+du,dv); var qq=boomPt(L+q[0],q[1]); return [X(qq[0]),Y(qq[1])]; }
         /* v2.10.0 (정호 님 2027-01-02 "웨이트에서 가는 선이 왜 붐대 밑으로 확 쳐져 있냐 · 빨리 와이어 위로 올려"):
            Y 로프 블록·매단 사슬(hangA)과 #298 블록 끝점은 세계 수직이 아니라 붐과 함께 회전하는 붐-프레임 델타로 그린다.
            공식 p.24 도면은 붐각 θo=84.019942°(D.b) 한 자세뿐이므로, 그 자세에서 공식 벡터와 정확히 같고(델타 그대로),
@@ -15133,7 +15160,7 @@ if(_useOff){
           }
           return o;
         }
-        var grp=el('g',{'data-tyvenh-official':'1','data-tyvenh-ver':'2110'},_root0);   /* v2.9.9: TYVENH 동적 와이어 지브 쪽 끝점 jl 이중 가산 수정 + 와이어 앵커 공식 PDF 끝점 정밀값 */
+        var grp=el('g',{'data-tyvenh-official':'1','data-tyvenh-ver':'2170'},_root0);   /* v2.9.9: TYVENH 동적 와이어 지브 쪽 끝점 jl 이중 가산 수정 + 와이어 앵커 공식 PDF 끝점 정밀값 */
         function _set(list, fn, part){
           for(var i=0;i<list.length;i++){
             var e=list[i];
@@ -15195,8 +15222,9 @@ if(_useOff){
            P0 = 파이프 끝 = #246 시작점 (접합 오차 0). 공식 p.24 자세(θo)에서의 파이프 방향은 그대로. */
         var _v21=D.v2110, ARM_B=_v21.arm_base, ARM_P0=_v21.arm_p0_official, ARM_R=_v21.arm_len;
         var _nKink=(jl+AN.r246_kink[0])>1.0;
-        var _nextU=_nKink?(HU+jl+AN.r246_kink[0]):(HU+jl+AN.r246_tip[0]);
-        var _nextV=_nKink?(HV+AN.r246_kink[1]):(HV+AN.r246_tip[1]);
+        var _nq=_nKink?_jv(jl+AN.r246_kink[0], AN.r246_kink[1]):_jv(jl+AN.r246_tip[0], AN.r246_tip[1]);   /* v2.17.0: 지브 프레임 회전 반영 */
+        var _nextU=_nq[0];
+        var _nextV=_nq[1];
         var _armDir=Math.atan2(_nextV-ARM_B[1], _nextU-ARM_B[0]);
         var _armA0=Math.atan2(ARM_P0[1]-ARM_B[1], ARM_P0[0]-ARM_B[0]);
         var _armDA=_armDir-_armA0, _armC=Math.cos(_armDA), _armS=Math.sin(_armDA);
@@ -15241,7 +15269,7 @@ if(_useOff){
         window.__v298={yarm_n:_ya1.length+_ya2.length, ya1:_ya1.length, ya2:_ya2.length, y408:!!(D.y408)};
         window.__v299={ver:'299', jl:jl, L:L, HU:HU, HV:HV, th:th, s:s, PivS:[X(OFFD),Y(PIVH)], A0:[X(A0[0]),Y(A0[1])], T0:[X(T0[0]),Y(T0[1])], p5t:[_p5t[0],_p5t[1]], pTip:[_pTip[0],_pTip[1]], hasKink:_hasKink, err:null};
         window.__v2100={ver:'2100', jl:jl, L:L, th:th, THO:THO, DTH:DTH, s:s, PivS:[X(OFFD),Y(PIVH)], A0:[X(A0[0]),Y(A0[1])], boom_n:D.boom.length, hoistHidden:(function(){var n=0;var es=_root0.querySelectorAll('[data-hoist-wire]');for(var i=0;i<es.length;i++){if(es[i].style.display==='none')n++;}return n;})(), err:null};
-        window.__v2110={ver:'2110', jl:jl, L:L, th:th, HU:HU, HV:HV, armDeltaDeg:_armDA*180/Math.PI, armDirDeg:_armDir*180/Math.PI, P0:[_P0n[0],_P0n[1]], next:[_nextU,_nextV], hasKink:_nKink, boom_n:D.boom.length};
+        window.__v2110={ver:'2110', jl:jl, L:L, th:th, HU:HU, HV:HV, jr:jr, jrDeg:jr*180/Math.PI, armDeltaDeg:_armDA*180/Math.PI, armDirDeg:_armDir*180/Math.PI, P0:[_P0n[0],_P0n[1]], next:[_nextU,_nextV], hasKink:_nKink, boom_n:D.boom.length};
         var _obw=boomPt(L,0); try{ hbx0=X(T0[0]); }catch(e){}   /* v2.9.5: 반경 R 점선은 새 보조 후크(초록 셰이브 림 아래) 중심 x 를 지난다 */ window.__v295={L:L, jl:jl, th:th, s:s, A0:[X(A0[0]),Y(A0[1])], T0:[X(T0[0]),Y(T0[1])], ObS:[X(_obw[0]),Y(_obw[1])], PivS:[X(OFFD),Y(PIVH)], n:grp.childNodes.length, hidden:_nh, err:null};
         window.__v296={L:L, jl:jl, th:th, s:s, HU:HU, HV:HV, jibBaseM:MM, A0:[X(A0[0]),Y(A0[1])], T0:[X(T0[0]),Y(T0[1])], ObS:[X(_obw[0]),Y(_obw[1])], PivS:[X(OFFD),Y(PIVH)], n:grp.childNodes.length, hidden:_nh, err:null};
       }catch(e){ try{ window.__v295err=String(e&&e.stack||e); }catch(x){} }
@@ -15481,7 +15509,7 @@ if(_useOff){
       })();
       (function(){
         if(!(state.jib>0)) return;
-        var jlG=jibLen(), jrG=jibOff(), jStG=(JIB_LENS&&JIB_LENS.length)?JIB_LENS.indexOf(state.jib):-1;
+        var jlG=jibLen(), jrG=jibOffAt(th), jStG=(JIB_LENS&&JIB_LENS.length)?JIB_LENS.indexOf(state.jib):-1;
         if(!(jStG>0 && jlG>0)) return;
         var caG=Math.cos(th-jrG), saG=Math.sin(th-jrG), nxG=-saG, nyG=caG;
         var jTipXG=X(headX+jlG*caG), jTipYG=Y(headY+jlG*saG);
@@ -15612,7 +15640,8 @@ if(_useOff){
          이상적인 자리(호 안쪽 중간, 0.7×호반지름)에서 가까운 순서로 둘레를 넓혀 가며 처음 비는 곳을 잡는다. */
       if(_v55JaInf && _v55JaInf.el){
         var ji=_v55JaInf, jaEl=ji.el;
-        var ix=ji.hpx+ji.ar2*0.7*Math.cos(ji.th-ji.jr/2), iy=ji.hpy-ji.ar2*0.7*Math.sin(ji.th-ji.jr/2)+3.5;
+        var _jMid=(ji.mid!=null)?ji.mid:(ji.th-ji.jr/2);   /* v2.17.0: TYVENH 는 호의 중간각(수평~권상각) */
+        var ix=ji.hpx+ji.ar2*0.7*Math.cos(_jMid), iy=ji.hpy-ji.ar2*0.7*Math.sin(_jMid)+3.5;
         var jOthers=[_v54PhBox,_v55StRef,hlab,hnum,wtxt,_baF, gtxt, rtxt, root.querySelector('[data-bld-drag] rect'), root.querySelector('[data-veh]')];
         var jLines=[ji.b0,ji.b1,ji.jb];
         var jrad=[0.7*ji.ar2,0.85*ji.ar2,0.55*ji.ar2,1.0*ji.ar2,1.2*ji.ar2,1.45*ji.ar2,1.75*ji.ar2,2.1*ji.ar2,2.5*ji.ar2,3.0*ji.ar2,3.6*ji.ar2,4.3*ji.ar2,5.2*ji.ar2,6.2*ji.ar2];
