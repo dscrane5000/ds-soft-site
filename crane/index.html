@@ -5520,6 +5520,9 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
     var maxX=Math.max(cxZ+txZ+jHeadPad, cxZ+OFF+bdxZ+0.4, cxZ+Math.max(Number(V.bumper)||7, EXTz.B)+1.4, cxZ+bodyRZ+0.6);
     if(bldOnZ) maxX=Math.max(maxX, state.bldD+bldWZ+0.5);
     var maxY=Math.max(tyZ+0.9, hyZ+0.5, jyZ+0.5, (Number(V.cab2Top)||3.4)+0.6, 5.0);
+    /* v2.18.0 (17-e, 정호 님 21:15): 11200 Y 가이딩(Y 옵션)의 붐 뿌리 고정 Y 팔(피벗 기준 u 15.4 m · v 15.0 m) 꼭대기도 확대 프레임에 넣는다 —
+       붐을 최소로 접으면(20 m·27°) Y 격자·Y 팔이 프레임 밖으로 나가 화면에서 사라지던 것 방지. */
+    if(model && model.id==='liebherr-ltm-11200-9-1'){ var _yt12z=(typeof curJibType==='function')?curJibType():null; if(_yt12z && String(_yt12z.id||'').charAt(2)==='y'){ var _yarmTopZ=PIVH+15.4*Math.sin(thZ)+15.0*Math.cos(thZ); if(_yarmTopZ+0.9>maxY) maxY=_yarmTopZ+0.9; } }
     if(model && model.id==='liebherr-ltm-1400-6-1') maxY=Math.max(maxY, 6.85);   /* v86: 140 t 발라스트 탑 꼭대기 6.54 + 여유 */
     else if(model && ltmDrawTop(model.id)) maxY=Math.max(maxY, ltmDrawTop(model.id));   /* v87: 대형 LTM 발라스트 탑 꼭대기 + 여유 */
     if(bldOnZ) maxY=Math.max(maxY, state.bldH+0.9);
@@ -11609,6 +11612,8 @@ window.T3YFOLD={"t3y":{"O":[465.052,555.19],"a":[0.07236,-0.99738],"K":3.17968,"
               var B=mkY(function(u,v){ return boomPt(u,v); });
               /* v2.4.0: T3Y 지브 뿌리(쐐기)는 붐 축에서 오른쪽(−v) 1.52 m — 공식 p.18·p.51. Y 틀·칼라·셰이브 좌표는 지브 뿌리 기준 uv 그대로, 여기서 v−1.52 로 붐 축 위에 올린다 */
               var J=mkY(function(u,v){ return boomPt(Lb+jibBaseM+u, v-1.52); });
+              /* v2.18.0 (17-e): 붐 뿌리 고정 부분(1번 붐대 Y 팔 boomY·붐 뿌리로 내려가는 와이어)은 붐 머리가 아니라 선회 피벗 기준 고정 — T3YOFF 좌표는 52.2 m 붐 기준이므로 피벗 좌표 = 52.2+jibBaseM+u */
+              var JR=mkY(function(u,v){ return boomPt(52.2+jibBaseM+u, v-1.52); });
               function bar(m,p1,p2,h1,h2,fill,stroke,w,attrs){
                 var dx=p2[0]-p1[0], dv=p2[1]-p1[1], ln=Math.sqrt(dx*dx+dv*dv)||1, nx=-dv/ln, nv=dx/ln;
                 m.poly([[p1[0]+nx*h1,p1[1]+nv*h1],[p2[0]+nx*h2,p2[1]+nv*h2],[p2[0]-nx*h2,p2[1]-nv*h2],[p1[0]-nx*h1,p1[1]-nv*h1]], fill, stroke, w, attrs);
@@ -11697,13 +11702,13 @@ if(_useOff){
       /* v2.16.0: 붐 아래 Y 팔 셰이브의 핀 고리 — 공식 p.18 은 동그란 검은 고리(cubic 4개)인데 벡터 추출이 4점 다이아몬드로 남겨 사각형으로 그려졌다 → 공식처럼 원으로 */
       if(_yp.length===4 && _O.boomSh){ var _cx4=(_yp[0][0]+_yp[1][0]+_yp[2][0]+_yp[3][0])/4, _cy4=(_yp[0][1]+_yp[1][1]+_yp[2][1]+_yp[3][1])/4;
         if(Math.hypot(_cx4-_O.boomSh[0], _cy4-_O.boomSh[1])<0.25){ var _rr4=0; for(var _q4=0;_q4<4;_q4++) _rr4+=Math.hypot(_yp[_q4][0]-_cx4,_yp[_q4][1]-_cy4); _rr4/=4;
-          J.circ(_cx4,_cy4,_rr4*s, Y4, INK, _sw, {'data-y-boomarm':'1','data-y-boomarm-k':'pin'}); continue; } }
-      J.poly(_yp, Y4, INK, _sw, {'data-y-boomarm':'1'}); }
-    for(_i=0;_i<_O.boomY.gray.length;_i++){ J.poly(_O.boomY.gray[_i], '#9c9c9c', INK, _sw, {'data-y-boomarm':'1'}); }
+          JR.circ(_cx4,_cy4,_rr4*s, Y4, INK, _sw, {'data-y-boomarm':'1','data-y-boomarm-k':'pin'}); continue; } }
+      JR.poly(_yp, Y4, INK, _sw, {'data-y-boomarm':'1'}); }
+    for(_i=0;_i<_O.boomY.gray.length;_i++){ JR.poly(_O.boomY.gray[_i], '#9c9c9c', INK, _sw, {'data-y-boomarm':'1'}); }
     /* v2.16.0: 붐 아래 Y 셰이브에서 붐 뿌리로 내려오는 와이어 — 아래 끝을 공식 끝점(붐 고정 좌표)이 아니라 붐 몸체 왼쪽 모서리(붐 뿌리)에 붙인다:
        붐 길이·각도가 바뀌어도 늘 붐 밑동에 닿는다 (공식 p.18 fig2: 붐 밑동 왼쪽 모서리 (148.2,720.5)). */
     (function(){ var _w0=_O.boomY.wire[0]; if(!_w0||!_w0.length) return;
-      var _a0=_Jxy(_w0[0][0],_w0[0][1]), _b0=boomPt(1.5,0.66);
+      var _a0w=boomPt(52.2+jibBaseM+_w0[0][0], _w0[0][1]-1.52), _a0=[X(_a0w[0]),Y(_a0w[1])], _b0=boomPt(1.5,0.66);
       el('line',{'data-y-wire':'1','data-y-wire-k':'lshDown',x1:X(_a0[0]).toFixed(2),y1:Y(_a0[1]).toFixed(2),x2:X(_b0[0]).toFixed(2),y2:Y(_b0[1]).toFixed(2),stroke:WCOL,'stroke-width':_sw.toFixed(3),opacity:0.95,'stroke-linecap':'round'},root); })();
     /* (2) 정적 와이어 — 뒤 팔(armL↔armU) · 들어오는 두 줄(Vp↔셰이브 · armL↔셰이브) · 셰이브↔1번 붐대 셰이브 2가닥 */
     _wire(_O.wires.rearLeg, 'rearLeg');
@@ -11811,6 +11816,12 @@ if(_useOff){
     var _ndu=_nmC[0]-_pAU[0], _ndv=_nmC[1]-_pAU[1], _ndl=Math.sqrt(_ndu*_ndu+_ndv*_ndv)||1;
     var _ex=_nmC[0]-_ndu/_ndl*_nmR, _exv=_nmC[1]-_ndv/_ndl*_nmR;
     J.line(_pAU[0],_pAU[1], _ex,_exv, WCOL, _sw, 0.95, {'data-y-wire':'1','data-y-wire-k':'topLeg'});
+    /* v2.18.0 (17-c, 정호 님 2027-01-02 20:36~20:37): T3YVEN·T3YV2VEN(비N3 포함) — Y 격자 가운데 핀(midU) → 지브 머리 왼쪽 위 셰이브(nmL) 흰 권상 와이어.
+       지금까지 N3 옵션에만 있었다. 공식 p.18 T3YVEN(item 1797: (147.7,530.6)→(251.8,186.9) = midU 핀 → NM 머리 nmL) 한 직선. */
+    if(!_n3O){
+      var _tdu=_nmC[0]-_pMU[0], _tdv=_nmC[1]-_pMU[1], _tdl=Math.sqrt(_tdu*_tdu+_tdv*_tdv)||1;
+      J.line(_pMU[0],_pMU[1], _nmC[0]-_tdu/_tdl*_nmR, _nmC[1]-_tdv/_tdl*_nmR, WCOL, _sw, 0.95, {'data-y-wire':'1','data-y-wire-k':'toHead'});
+    }
   })();
 } else {
                 /* (2) 위 Y 틀 — v2.4.0 (정호 님 2026-12-29 21:24~21:28 "원 안 전체를 공식 p.18 그대로"): 공식 p.18 4도면(T3YVEN·T3YVEN3·T3YV2VEN·T3YV2VEN3) 벡터 실측 그대로
@@ -11949,14 +11960,19 @@ if(_useOff){
                 (function(){
                   var FD=window.T3YFOLD[((_tidY||'').indexOf('t3yv2')===0)?'t3yv':'t3y'];
                   var sw=Math.max(0.16,0.1154*s);
-                  function P(q){ var p=boomPt(Lb+q[0], q[1]); return [X(p[0]),Y(p[1])]; }
+                  /* v2.18.0 (17-e, 정호 님 2027-01-02 20:38·21:15): 붐 뿌리(1번 붐대) 고정 Y 격자·Y 마스트(u < −10 m, 공식 p.17 T3Y/T3YV: u −35.9~−51.8)는
+                     붐 머리가 아니라 붐 뿌리(선회 피벗) 기준 고정 — 붐을 접어(길이 20 m 등)도 땅으로 내려가지 않는다. T3YFOLD 좌표는 52.2 m 붐 기준이므로 피벗 좌표 = 52.2+u.
+                     붐 머리에 붙은 머리 틀·셰이브(공식 u −0.6~+9.2)만 현재 붐 길이 Lb 를 따라 붐 머리에 붙는다. 두 곳을 잇는 와이어(1786·1787 / 1967·1968)는 점마다 규칙 적용(고정 끝↔머리 끝). */
+                  function P(q){ var uu=q[0]; var p=(uu < -10) ? boomPt(52.2+uu, q[1]) : boomPt(Lb+uu, q[1]); return [X(p[0]),Y(p[1])]; }
                   for(var i=0;i<FD.prims.length;i++){
                     var pr=FD.prims[i];
                     if(pr.i===1747 || pr.i===1933) continue;   /* v2.16.0: 권상 와이어 — 굵은 권상선(윈치→붐 머리)이 같은 선을 그리므로 겹치지 않게 뺀다 */
                     if(pr.t==='c'){
                       var c=P(pr.c), isY=(pr.k==='cy');
                       el('circle',{'data-y-fold17':'1','data-y-fold17-k':('c'+pr.i),cx:c[0].toFixed(2),cy:c[1].toFixed(2),r:Math.max(0.12,pr.r*s).toFixed(3),fill:isY?Y4:'#9c9c9c',stroke:INK,'stroke-width':sw.toFixed(3)},root);
-                      if(isY) el('circle',{'data-y-fold17':'1','data-y-fold17-k':('dot'+pr.i),cx:c[0].toFixed(2),cy:c[1].toFixed(2),r:Math.max(0.10,0.085*s).toFixed(3),fill:INK},root);
+                      /* v2.18.0 (정호 님 2027-01-02 21:12): 붐 뿌리 큰 노란 Y 팔 끝머리 링(공식 p.17 item 1794/1975: r 0.357 m · 검은 테두리 원, 중심 점 아님) → 노란 원 위에 검은 링 테두리 */
+                      if(isY && pr.c[0]<-10 && pr.r>0.32 && pr.r<0.40){ el('circle',{'data-y-fold17':'1','data-y-fold17-k':('ring'+pr.i),'data-y-ring2250':'1',cx:c[0].toFixed(2),cy:c[1].toFixed(2),r:Math.max(0.10,pr.r*0.92*s).toFixed(3),fill:'none',stroke:INK,'stroke-width':Math.max(0.55,0.10*s).toFixed(2)},root); }
+                      else if(isY) el('circle',{'data-y-fold17':'1','data-y-fold17-k':('dot'+pr.i),cx:c[0].toFixed(2),cy:c[1].toFixed(2),r:Math.max(0.10,0.085*s).toFixed(3),fill:INK},root);
                     } else {
                       var pts=[], ln=0, prev=null;
                       for(var k=0;k<pr.pts.length;k++){ var p;
@@ -12031,8 +12047,10 @@ if(_useOff){
           /* 3) 핀 눈 머리 + 핀 */
           ypoly([[17.2,12.02],[17.36,14.93],[16.72,14.96],[16.52,14.96],[16.33,14.92],[16.15,14.83],[15.91,14.64],[15.77,14.4],[15.72,14.11],[15.73,13.88],[15.81,13.68],[15.95,13.49],[15.98,13.14],[16.18,12.91],[16.38,11.99],[17.2,11.96]],YCOL,INK,0.55,{'data-y-eye':'1'});
           var ev=boomPt(16.54,14.10);
-          el('circle',{'data-y-pin':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:(0.34*s).toFixed(2),fill:'#2a2a2a',stroke:INK,'stroke-width':0.45},root);
-          el('circle',{'data-y-lug-hole':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:Math.max(0.6,0.14*s).toFixed(2),fill:'#10161c',stroke:INK,'stroke-width':0.30},root);
+          /* v2.18.0 (정호 님 2027-01-02 21:12 "큰 노란 Y 격자 위 상부 큰 노란에 동그란 삥(링) 구멍 없는 거"): 공식 p.16 T7Y·p.17 T3Y 실측 — 노란 Y 팔 끝머리에는 검은 동그란 링(노란 바탕에 검은 테두리 원, 안은 노란색)이 있다.
+             종전에는 검은 채운 원(r 0.34)+작은 구멍(r 0.14)이라 링 구멍이 안 보였다 → 공식 p.17 T3Y item 239(원 r 0.346 m·검은 테두리)처럼 노란 원 + 검은 테두리 링. */
+          el('circle',{'data-y-pin':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:(0.34*s).toFixed(2),fill:YCOL,stroke:INK,'stroke-width':Math.max(0.55,0.10*s).toFixed(2)},root);
+          el('circle',{'data-y-lug-hole':'1','data-y-ring2250':'1',cx:X(ev[0]).toFixed(1),cy:Y(ev[1]).toFixed(1),r:(0.27*s).toFixed(2),fill:'none',stroke:INK,'stroke-width':Math.max(0.45,0.14*s).toFixed(2)},root);
           /* 4) 가이딩 와이어 — 밝은 회색 #d0cece · v176: 1750 과 같은 가는 선(max(0.55,0.020·s)) · 셰이브↔Y 끝 2가닥 · Y 끝→앵커 1가닥 · 앵커→셰이브 1가닥(UP_DEF) */
           var wh=Math.max(0.55,0.020*s).toFixed(2);
           /* v181: T3Y 계열(t3y·t3yven·t3yven3·t3yv2ven·t3yv2ven3)은 공식 p.46 T3YVEN3 실측 — Y 머리 셰이브가 붐 머리 왼쪽에 매달림(u L−1.14 · v +5.61),
@@ -12853,6 +12871,13 @@ if(_useOff){
             var _Tp=jPt(_shT[0], _shT[1]);
             el('line',{'data-yguide-keep':'1','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'luffA',x1:X(_Ax).toFixed(2),y1:Y(_Ay).toFixed(2),x2:X(_Sp[0]).toFixed(2),y2:Y(_Sp[1]).toFixed(2),stroke:'#dfe6ec','stroke-width':_ww.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
             el('line',{'data-yguide-keep':'1','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'luffB',x1:X(_Sp[0]).toFixed(2),y1:Y(_Sp[1]).toFixed(2),x2:X(_Tp[0]).toFixed(2),y2:Y(_Tp[1]).toFixed(2),stroke:'#dfe6ec','stroke-width':_ww.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
+            /* v2.18.0 (17-a, 정호 님 2027-01-02 20:28 "T7은 다 빠졌어" · 공식 p.16 fig4 / p.17 fig1 T7YVE* 실측 item 1826):
+               지브 꼭대기 위(왼) 셰이브 _shT → 앞(오른) 셰이브 _shF 를 잇는 흰 권상 줄 — p.16 fig4·p.17 fig1 에서 위 셰이브에서 꺾여 앞 셰이브로 내려오는 한 줄.
+               공식: (138.6,334.9)→(144.5,338.9)→(145.0,340.0)→(144.9,346.6)→(142.9,346.6) — 위 셰이브에서 앞 셰이브 rim 으로 탄젠트 한 줄. */
+            var _Fp0=jPt(_shF[0],_shF[1]);
+            var _tdx=_Fp0[0]-_Tp[0], _tdy=_Fp0[1]-_Tp[1], _tdl=Math.sqrt(_tdx*_tdx+_tdy*_tdy)||1;
+            var _tpA=[_Tp[0]+_tdx/_tdl*_rsh, _Tp[1]+_tdy/_tdl*_rsh], _tpB=[_Fp0[0]-_tdx/_tdl*_rsh, _Fp0[1]-_tdy/_tdl*_rsh];
+            el('line',{'data-yguide-keep':'1','data-jib':'1','data-jib-wire':'1','data-jib-wire-k':'tipToFront',x1:X(_tpA[0]).toFixed(2),y1:Y(_tpA[1]).toFixed(2),x2:X(_tpB[0]).toFixed(2),y2:Y(_tpB[1]).toFixed(2),stroke:'#dfe6ec','stroke-width':_ww.toFixed(2),opacity:0.95,'stroke-linecap':'round'},root);
             el('circle',{'data-yguide-keep':'1','data-jib':'1','data-jib-wire-k':'luffAnc',cx:X(_Ax).toFixed(2),cy:Y(_Ay).toFixed(2),r:Math.max(1.0,0.06*s),fill:'#dfe6ec'},root);
           })();
           /* 앞(오른쪽) 셰이브 rim → 후크 블록까지 수직 2가닥 */
@@ -14859,8 +14884,10 @@ if(_useOff){
             return out;
           }
           var _pH1=[_c1[0]-_saH*_rS1, _c1[1]-_caH*_rS1];
+          if(_v213T3){ var _pw2250=boomPt(L+3.41, 1.20); _pH1=[X(_pw2250[0]),Y(_pw2250[1])]; }   /* v2.18.0 (17-b): 공식 p.17 T3 item 1629 끝점 (뒤 셰이브 왼쪽 위 rim, uv 3.41·1.20) */
           P.push(_pH1);
           el('path',{'data-hoist-wire':'1','data-hoist-k':'boom',d:_hpath(P),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+          if(!_v213T3){
           var _dx12=_c2[0]-_c1[0], _dy12=_c2[1]-_c1[1], _dl12=Math.sqrt(_dx12*_dx12+_dy12*_dy12)||1;
           var _a1=_angOf(_c1,_pH1), _a2=Math.atan2(_dy12,_dx12);
           var _w1=_fwdArc(_c1,_rS1,_a1,_a2);
@@ -14883,6 +14910,7 @@ if(_useOff){
           if(_v212T7){
             el('path',{'data-hoist-wire':'1','data-hoist-k':'wrapL',d:_hpath([[ _c2[0]-_rS2, _c2[1] ],[ _c2[0]-_rS2, _blkShY ]]),fill:'none',stroke:HCOL,'stroke-width':HW,'stroke-linecap':'round','stroke-linejoin':'round'},root);
           }
+          }   /* v2.18.0 (17-b): T3 계열은 아래 _v213T3 머리 위 overlay 가 공식 p.17 T3 경로(두 셰이브 잇는 직선 + 후크 2가닥)를 그린다 */
           /* v2.7.4 (정호 님 2026-12-31 09:57 "후크로 가는 거는 한 가닥이어야 돼 … 리브헤르는 도면에 후크가 하나야. 하나라 한 가닥."):
              앞 셰이브 왼쪽 접선으로 되돌아 올라가던 return 가닥은 삭제 — 후크 블록으로 내려오는 권상 와이어는 wrap 끝(앞 셰이브 바깥 접선 → 후크 블록 꼭대기) 한 가닥뿐.
              v2.7.2~v2.7.3 의 wrap+return 2가닥 루프가 지적받은 "두 줄". 반경 점선(hbx0)·셰이브 2개·머리 틀·윈치→붐 머리 직선은 그대로. */
@@ -14958,6 +14986,40 @@ if(_useOff){
     if(_v212T7 && _HEAD190) _v212T7HeadDraw();   /* v2.12.0: T7 접힘 붐 머리 = 공식 p.16 T7 그대로 — 권상 와이어 위에 그려 셰이브 사이 선이 머리 판 뒤로 지나간다 */
     var _t3yOffNow=(window.T3YOFF && window.T3YOFF[String((typeof curJibType==='function'&&curJibType()&&curJibType().id)||state.jibType||'')] && ((typeof jibLen==='function'?jibLen():0)>0.5 || window.T3YFOLD));   /* v2.15.0: T3YOFF 4옵션 펼침은 공식 p.18 격자·칼라(T3YOFF)가 붐 머리를 덮으므로 p.17 T3 머리 틀을 겹쳐 그리지 않는다 */
     if(_v213T3 && !_t3yOffNow) _v213T3HeadDraw();   /* v2.13.0: T3 계열 접힘·펼침 모두 공식 p.17 T3 붐 머리 — 권상 와이어 위에 그려 셰이브 사이 선이 머리 판 뒤로 지나간다 */
+    /* ===== v2.18.0 (17-b, 정호 님 2027-01-02 20:30~20:33): LTM 11200-9.1 T3 계열 전 옵션 접힘 — 붐 머리 흰 권상 와이어 공식 p.17 T3 실측(item 1629·1633·1634) 그대로 =====
+       경로: 뒤(왼) 셰이브(3.41,1.20) → 뒤 셰이브 위를 감아 → 앞(오른) 셰이브와의 바깥 공통 접선 직선 → 앞 셰이브 바깥(오른)을 감아 내려가 →
+             후크 블록 오른 가닥 (3.14486,-2.00284)→(0.72425,-2.17891) · 블록 왼 가닥 (0.89986,-1.55795)→(3.16543,-1.45025) 로 올라와 앞 셰이브 왼 rim 에서 끝.
+       지금까지는 앞 셰이브 바깥 접선 한 가닥뿐이었고 두 셰이브 잇는 선은 머리 판 뒤에 가려졌으며 호가 타원 고리처럼 보였다(정호 님 20:30 사진 camera-d41ff…). */
+    if(_v213T3 && _HEAD190){
+      (function(){
+        var _hc1=[3.46265,0.89575], _hr1=0.3523, _hc2=[3.46606,-1.70725], _hr2=0.42017;
+        var _wA=[3.41,1.20];
+        var _ropeR=[[3.14486,-2.00284],[0.72425,-2.17891]];
+        var _ropeL=[[0.89986,-1.55795],[3.16543,-1.45025]];
+        var _dx=_hc2[0]-_hc1[0], _dv=_hc2[1]-_hc1[1], _dl=Math.sqrt(_dx*_dx+_dv*_dv)||1;
+        var _al=Math.atan2(_dv,_dx), _ac=Math.acos(Math.max(-1,Math.min(1,(_hr1-_hr2)/_dl)));
+        var _nA=_al+_ac, _nB=_al-_ac, _thn=(Math.cos(_nA)>=Math.cos(_nB))?_nA:_nB;
+        var _nx=Math.cos(_thn), _ny=Math.sin(_thn);
+        var _T1=[_hc1[0]+_nx*_hr1, _hc1[1]+_ny*_hr1], _T2=[_hc2[0]+_nx*_hr2, _hc2[1]+_ny*_hr2];
+        var _uvp2250=function(q){ var p=boomPt(L+q[0], q[1]); return [X(p[0]),Y(p[1])]; };
+        var _uvs2250=function(q){ var p=_uvp2250(q); return p[0].toFixed(2)+','+p[1].toFixed(2); };
+        var _arc2250=function(c,r,a0,a1){ var dd=a1-a0; while(dd>Math.PI) dd-=2*Math.PI; while(dd<-Math.PI) dd+=2*Math.PI;
+          var n=Math.max(6,Math.ceil(Math.abs(dd)/0.14)), out=[];
+          for(var k=1;k<=n;k++){ var aa=a0+dd*k/n; out.push(_uvs2250([c[0]+r*Math.cos(aa), c[1]+r*Math.sin(aa)])); }
+          return out; };
+        var _aWin=Math.atan2(_wA[1]-_hc1[1], _wA[0]-_hc1[0]);
+        var _aT1=Math.atan2(_T1[1]-_hc1[1], _T1[0]-_hc1[0]);
+        var _aRS=Math.atan2(_ropeR[0][1]-_hc2[1], _ropeR[0][0]-_hc2[0]);
+        var _pts2250=[_uvs2250(_wA)].concat(_arc2250(_hc1,_hr1,_aWin,_aT1));
+        _pts2250.push(_uvs2250(_T2));
+        _pts2250=_pts2250.concat(_arc2250(_hc2,_hr2,_thn,_aRS));
+        _pts2250.push(_uvs2250(_ropeR[1]));
+        var _sw2250=Math.max(0.42,0.016*s).toFixed(2);
+        el('path',{'data-hoist-wire':'1','data-hoist-k':'t3wrap','data-t3hoist2250':'1',d:'M'+_pts2250.join('L'),fill:'none',stroke:'#dfe6ec','stroke-width':_sw2250,'stroke-linecap':'round','stroke-linejoin':'round'},root);
+        var _pL0=_uvp2250(_ropeL[0]), _pL1=_uvp2250(_ropeL[1]);
+        el('line',{'data-hoist-wire':'1','data-hoist-k':'t3ret','data-t3hoist2250':'1',x1:_pL0[0].toFixed(2),y1:_pL0[1].toFixed(2),x2:_pL1[0].toFixed(2),y2:_pL1[1].toFixed(2),stroke:'#dfe6ec','stroke-width':_sw2250,'stroke-linecap':'round'},root);
+      })();
+    }
     /* 훅 블록 — 모두 중심선 대칭 */
     var hkg=el('g',{'data-hook':'1'},root); var pvh=root; root=hkg;
     /* v152: KATO KR-10H-L2 — 실차 사진의 빨간 훅 블록(붉은 셰이브 판·붉은 고리). 다른 기종은 종전 회색 그대로. */
